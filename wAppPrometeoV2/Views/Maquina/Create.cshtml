@@ -1,0 +1,129 @@
+﻿@model Prometeo.TblGeMaquina
+@using Microsoft.AspNet.Identity;
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+@if (@User.Identity.GetUserName().ToUpper() != "OPER")
+{
+
+<h2>Crear nueva máquina</h2>
+
+<section class="content">
+
+    <div class="class=" col-md-6">
+        <div class="box box-info">
+            <div class="box-header with-border">
+                <h3 class="box-title">Registro Máquina</h3>
+            </div>
+
+            <form class="input-horizontal">
+                <div class="box-body">
+
+                    <div class="input-group">
+                        <label for="CCiMaquina" class="control-label">Código</label>
+                        @Html.EditorFor(model => model.CCiMaquina, new { htmlAttributes = new { @id = "txtCCIMaquina", @class = "form-control" } })
+                    </div>
+
+                    <div class="input-group">
+                        <label for="CDsMaquina" class="control-label">Descripción</label>
+                        @Html.EditorFor(model => model.CDsMaquina, new { htmlAttributes = new { @id = "txtCDSMaquina", @class = "form-control" } })
+                    </div>
+
+                    <label for="NNuTonelaje" class="control-label">Num. Tonelaje</label>
+                    <div class="input-group">
+                        @Html.EditorFor(model => model.NNuTonelaje, new { htmlAttributes = new { @id = "NNuTonelaje", @class = "form-control" } })
+                    </div>
+
+                    <div class="input-group">
+                        <label for="CTxObservacion" class="control-label">Observación</label>
+                        @Html.EditorFor(model => model.CTxObservacion, new { htmlAttributes = new { @id = "txtCTXObservacion", @class = "form-control" } })
+                    </div>
+
+                    <div class="checkbox">
+                        <label>
+                            <input id="chkEstado" type="checkbox" , checked> Activo
+                        </label>
+                    </div>
+                </div>
+
+                <div class="box-footer">
+                    <input type="submit" onclick="return EjecutaGrabar();"
+                           value="Grabar" class="btn btn-primary" />
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+}
+else
+{
+<h2> El usuario no tiene permisos para realizar esta operación </h2>
+}
+
+<script type="text/javascript">
+ 
+    function EjecutaGrabar() {
+
+        var CCiMaquina = document.getElementById("txtCCIMaquina").value;
+        var CDsMaquina = document.getElementById("txtCDSMaquina").value;
+        var NNuTonelaje = document.getElementById("NNuTonelaje").value;
+        var CTxObservacion = document.getElementById("txtCTXObservacion").value;
+        var CCeDetDefinicion = $('input[name="chkEstado"]').is(':checked')
+        var CDsCCeDetDefinicion = "A";
+
+        if (CCeDetDefinicion != false) {
+            CDsCCeDetDefinicion = "I";
+        }
+
+        var jsonCad = "{'Registro':'I', 'CCiMaquina':'" + CCiMaquina + "'";
+        jsonCad = jsonCad + ", 'CDsMaquina': '" + CDsMaquina + "'";
+        jsonCad = jsonCad + ", 'NNuTonelaje': '" + NNuTonelaje + "'";
+        jsonCad = jsonCad + ", 'CTxObservacion': '" + CTxObservacion + "'";
+        jsonCad = jsonCad + ", 'CCeDetDefinicion': '" + CDsCCeDetDefinicion + "'";
+        jsonCad = jsonCad + "}";
+
+        swal({
+            title: "Máquina ",
+            text: "Esta seguro que desea grabar los datos",
+            type: "info",
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true
+        }, function (isConfirm) {
+            if (isConfirm) {
+                $.ajax(
+                    {
+                        type: "POST",
+                        url: "/Maquina/Create/",
+                        data: jsonCad,
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        success: function (data) {
+
+                            if (data.bResultado) {
+                                swal("Saved", data.Message, "success");
+
+                                window.setTimeout(function () {
+                                    location.href = '@Url.Action("Index", "Maquina")';
+                                }, 4000);
+
+                            }
+                            else {
+                                swal("Cancelled", data.Message, "error");
+                            }
+                        }
+                    }
+                )
+            }
+        });
+        return false;
+    }
+</script>
+
+<div>
+    @Html.ActionLink("Regresar", "Index")
+</div>

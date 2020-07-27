@@ -1,0 +1,115 @@
+﻿@model IEnumerable<Prometeo.TblGeMaquina>
+
+<h2>Máquinas</h2>
+
+<p>
+    @Html.ActionLink("Crear", "Create")
+</p>
+
+
+
+@*<div><a href="@Url.Action("ExportaDataMaquina")"> Report PDF </a></div>*@
+@*<button id="button1" class="sbw-travel-button">Export PDF</button>*@
+
+<a href="/Maquina/ExportaDataMaquina/" target="_blank" class="btn btn-primary" style="margin-top:20px;">Download_PDF</a>
+
+
+<div class="content">
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Mantenimiento Máquina </h3>
+            </div>
+            <div class="box-body with-border">
+                <table id="example2" class="table table-striped table-bordered dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th>Cod. Maquina</th>
+                            <th>Descripción</th>
+                            <th>Tonejale</th>
+                            <th>Observación</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+<script>
+
+    $(document).ready(function () {
+
+        $('#example2').DataTable().destroy();
+        $.ajax({
+            type: "POST",
+            url: "/Maquina/GetMaquina/",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (data) {
+                $('#example2').DataTable({
+                    "autoWidth": false,
+                    "info": false,
+                    "JQueryUI": true,
+                    "ordering": true,
+                    "paging": true,
+
+                    "scrollY": "250px",
+                    "scrollX": true,
+
+                    "scrollCollapse": true,
+                    "responsive": true,
+                    "processing": true,
+                    "data": data.data,
+                    "columns": [
+                        { "data": "CCiMaquina", "className": 'CCiMaquina', "title": "Cod. Máquina" },
+                        { "data": "CDsMaquina", "className": 'CDsMaquina', "title": "Descripción" },
+                        { "data": "NNuTonelaje", "className": 'NNuTonelaje', "title": "Tonejale" },
+
+                        { "data": "CTxObservacion", "className": 'CTxObservacion', "title": "Observación" },
+                        { "data": "CCeMaquina", "className": 'CCeMaquina', "title": "Estado" },
+                        {
+                            "render": function (data, type, row) {
+                                var myUrl = '@Url.Action("Edit", "Maquina")/' + row.CCiMaquina;
+                                return '<a href=\"' + myUrl + '\" class=\"btn btn-default btn-sm\">Edit</a>';
+
+                            }
+                        }
+                    ],
+                });
+            }
+        });
+    });
+
+     $('#button1').click(function () {
+        $.ajax({
+            type: 'GET',
+            url: "/Maquina/ExportaDataMaquina/",
+            datatype: "html",
+            success: function (data) {
+               //window.location = '/Reportes/Download/MaquinaList.pdf';
+            }
+        });
+        return false;
+    });
+
+    function GetReporte() {
+        $.ajax({
+            type: "GET",
+            url: "/Maquina/ExportaDataMaquina/",
+
+            contentType: "application/json; charset=utf-8",
+            dataType: "html",
+            success: function (data) {
+                window.location = '/Reportes/Download/MaquinaList.pdf';
+                // console.log(data.RutaReporte);
+            }
+        });
+
+
+    }
+</script>

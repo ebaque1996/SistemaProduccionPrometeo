@@ -1,0 +1,172 @@
+﻿<section class="sidebar" id="mySidebar">
+    <ul class="sidebar-menu">
+        <li class="header"> @ViewBag.DBName</li>
+
+        <li>
+            <a href="@(Url.Action("Index","Home"))">
+                <i class="fa fa-home fa-fw"></i> <span>Inicio</span>
+            </a>
+        </li>
+
+
+        <li class="treeview">
+            <a href="#">
+                <span> Mantenimientos </span>
+                <i class="fa fa-angle-left pull-right"></i>
+            </a>
+            <ul class="treeview-menu">
+                <li> <a href="@(Url.Action("Index","Maquina"))"> <i class="#"></i><span> Máquinas </span></a></li>
+                <li> <a href="@(Url.Action("Index2","MaquinaArticulo"))"> <i class="#"></i><span> Relación Máquina-Artículo </span></a></li>
+
+                <li>
+                    <a href="#">
+                        <i class="#"></i> Motivos
+                        <span class="pull-right-container"> <i class="fa fa-angle-left pull-right"></i> </span>
+                    </a>
+                    <ul class="treeview-menu">
+                        <li> <a href="@(Url.Action("DetMotivoParada","MotivoParada"))"> <i class="#"></i><span> Parada Máquina </span></a></li>
+                        <li> <a href="@(Url.Action("RegMotivoDetScraps","MotivoScraps"))"> <i class="#"></i><span> Scraps </span></a></li>
+                    </ul>
+                </li>
+
+
+                <li>
+                    <a href="#">
+                        <i class="#"></i> Definiciones
+                        <span class="pull-right-container"> <i class="fa fa-angle-left pull-right"></i> </span>
+                    </a>
+
+                    <ul class="treeview-menu">
+                        <li><a href="@(Url.Action("Index","CabDefiniciones"))"><i class="fa fa-circle-o"></i> Definiciones Generales</a></li>
+                        <li><a href="@(Url.Action("Index","Definiciones"))"><i class="fa fa-circle-o"></i> Detalle Definiciones </a></li>
+                    </ul>
+                </li>
+            </ul>
+
+        </li>
+
+        <!-- Transacciones -->
+        <li class="treeview">
+            <a href="#">
+                <span> Transacciones </span>
+                <i class="fa fa-angle-left pull-right"></i>
+            </a>
+            <ul class="treeview-menu">
+                <li>
+                    <a href="#">
+                        <i class="#"></i> Ordenes de Fabriación
+                        <span class="pull-right-container"> <i class="fa fa-angle-left pull-right"></i> </span>
+                    </a>
+
+                    <ul class="treeview-menu">
+                        <li>
+                            <a href="@(Url.Action("RegOrdenFabricacion","OrdenFabricacion"))">
+                                <i class="fa fa-circle-o"></i> Crear OF
+                            </a>
+                        </li>
+                        <li>
+                            <a href="@(Url.Action("EditOrdenFabricacion","OrdenFabricacion"))">
+                                <i class="fa fa-circle-o"></i> Planificación Producción
+                            </a>
+                        </li>
+                        @*<li>
+                            <a href="@(Url.Action("Index","Requisicion"))">
+                                <i class="fa fa-circle-o"></i> Requisicion
+                            </a>
+                        </li>
+                        <li>
+                            <a href="@(Url.Action("Devolucion", "Requisicion"))">
+                                <i class="fa fa-circle-o"></i> Devolucion
+                            </a>
+                        </li>*@
+                    </ul>
+                </li>
+                <li>
+                    <a href="#">
+                        <i class="#"></i> Produccion
+                        <span class="pull-right-container"> <i class="fa fa-angle-left pull-right"></i> </span>
+                    </a>
+                    <ul class="treeview-menu">
+
+                         @*<li>
+                             <a href="@(Url.Action("RegActProduccion","Produccion"))">
+                                 <i class="fa fa-circle-o"></i> Reg Actividad Prod Empleado
+                             </a>
+                        </li>*@
+                        <li>
+                            <a href="@(Url.Action("index","Recibo"))">
+                                <i class="fa fa-circle-o"></i> Recibo de Producción
+                            </a>
+                        </li>
+                       
+
+                    </ul>
+                </li>
+            </ul>
+        </li>
+
+        <!-- Procesos -->
+        <li class="treeview">
+            <a href="#">
+                <span> Procesos </span>
+                <i class="fa fa-angle-left pull-right"></i>
+            </a>
+            <ul class="treeview-menu">
+                <li>
+                    <a href="#">
+                        <i class=""></i> Ordenes de Fabriación
+                        <span class="pull-right-container"> <i class="fa fa-angle-left pull-right"></i> </span>
+                    </a>
+
+                    <ul class="treeview-menu">
+                        <li>
+                            <a href="@(Url.Action("GeneraOrdenFabricacionSAP","OrdenFabricacion"))">
+                                <i class="fa fa-circle-o"></i> Enviar OF - SAP
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="@(Url.Action("CambioMoldeMasivo","OrdenFabricacion"))">
+                                <i class="fa fa-circle-o"></i> Cambio Masivo Maq-Art
+                            </a>
+                        </li>
+                    </ul>
+
+                </li>
+            </ul>
+        </li>
+
+
+        <li class="treeview">
+            <a href="#">
+                <span> Consultas / Informes </span>
+                <i class="fa fa-angle-left pull-right"></i>
+            </a>
+
+            <ul class="treeview-menu">
+                <li>
+                    <a href="#">
+                        <i class="#"></i> Producción
+                        <span class="pull-right-container"> <i class="fa fa-angle-left pull-right"></i> </span>
+                    </a>
+
+                    <ul class="treeview-menu">
+                        <li> 
+                            <a href="@(Url.Action("ProgramaDiario","Produccion"))">
+                                <i class="fa fa-circle-o"></i> Programa Diario de Producción
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <li> <a href="@(Url.Action("Index","Nomina"))">
+                    <i class="#"></i><span> Prod. Empleado RRHH </span>
+                     </a>
+                </li>
+            </ul>
+
+
+
+        </li>
+    </ul>
+</section>
+

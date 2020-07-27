@@ -1,0 +1,292 @@
+﻿@using Microsoft.AspNet.Identity
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+@if (ViewBag.GeneraSap == "S")
+{
+
+    <h2> Cambio Molde Masivo </h2>
+
+    <div class="content">
+        <div class="row">
+            <div class="box box-default">
+
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Datos de Consulta </h3>
+                </div>
+                <div class="box-body">
+                    <div class="form-group">
+                        <input type="text" id="txtSelectMaquinaOr" />
+                        <input type="text" id="txtMaquinaOr" hidden />
+                    </div>
+                </div>
+
+                <div class="box-footer">
+                    <input type="button"
+                           class="btn btn-primary"
+                           id="btnBusqueda"
+                           value="Consultar" />
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="box box-default">
+                <div class="box-body">
+                    <div class="form-group">
+                        <input type="text" id="txtSelectMaquinaDes" />
+                        <input type="text" id="txtMaquinaDes" hidden />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <div class="box box-default">
+                    <div class="box-body">
+                        <input type="button" class="btn btn-primary" id="btnGeneraOF" value="Grabar" />
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row">
+            <div class="box box-default">
+                <div class="box-header with-border">
+                    <h4 class="box-title"> Lista de Ordenes de Fabricación </h4>
+                </div>
+                <div class="box-body">
+                    <table id="example2" class="table table-striped table-bordered dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th> Id OF </th>
+                                <th> Doc Entry SAP </th>
+                                <th> Num OF SAP </th>
+                                <th> Màquina </th>
+                                <th> Cod. Artículo </th>
+                                <th> Descripción </th>
+                                <th> Estado OF </th>
+                                <th> Cantidad </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <h2> El usuario no tiene permisos para realizar esta operación </h2>
+}
+
+<script>
+
+    $(document).ready(function () {
+    $("#txtSelectMaquinaOr").on("select2-selecting", function (e) { document.getElementById('txtMaquinaOr').value = e.val; });
+    $("#txtSelectMaquinaDes").on("select2-selecting", function (e) { document.getElementById('txtMaquinaDes').value = e.val; });
+
+    $('#txtSelectMaquinaOr').select2({
+        width: '50%',
+        allowClear: true,
+        // minimumInputLength: 3,
+        placeholder: "Máquina Origen",
+
+        ajax: {
+            //url: '/OrdenFabricacion/GetMaquina',
+            url: '/OrdenFabricacion/GetMaquinasCambioMolde',
+            dataType: 'json',
+
+            data: function (term, page) {
+                return {
+                    q: term, // search term
+                };
+            },
+            results: function (data, page) { // parse the results into the format expected by Select2.
+                // since we are using custom formatting functions we do not need to alter the remote JSON data
+                return { results: data.items };
+            },
+            cache: true
+        },
+        dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+        escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+    });
+
+    $('#txtSelectMaquinaDes').select2({
+        width: '50%',
+        allowClear: true,
+        // minimumInputLength: 3,
+        placeholder: "Máquina Destino",
+
+        ajax: {
+            //url: '/OrdenFabricacion/GetMaquina',
+            url: '/OrdenFabricacion/GetMaquinasCambioMolde',
+            dataType: 'json',
+
+            data: function (term, page) {
+                return {
+                    q: term, // search term
+                };
+            },
+            results: function (data, page) { // parse the results into the format expected by Select2.
+                // since we are using custom formatting functions we do not need to alter the remote JSON data
+                return { results: data.items };
+            },
+            cache: true
+        },
+        dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+        escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+    });
+
+    $('#txtSelectMaquinaOr').on("change", function (e) {
+        if ($(txtSelectMaquinaOr).select2('data') == null) {
+            document.getElementById('txtMaquinaOr').value = null;
+        }
+    });
+
+    $('#txtSelectMaquinaDes').on("change", function (e) {
+        if ($(txtSelectMaquinaDes).select2('data') == null) {
+            document.getElementById('txtMaquinaDes').value = null;
+        }
+    });
+
+     $('#btnGeneraOF').click(function ()
+     {
+        var txtMaquinaDes = document.getElementById("txtMaquinaDes").value;
+        var table = $('#example2').DataTable();
+        var dataSelected = table.rows(".selected").data().toArray();
+
+        if (dataSelected.length <= 100) {
+            newData = new Array();
+
+            $.each(dataSelected, function (index,value) {
+                var ofab = {};
+                ofab.NNuIdOF = value.NNuIdOF;
+                ofab.DocEntry = value.DocEntry;
+                ofab.ItemCode = value.ItemCode;
+                newData.push(ofab);
+            });
+
+            var myJsonData = { detOrdenFabricacion: newData, txtMaquinaDes: txtMaquinaDes };
+
+            swal({
+                title: "Ordenes de Fabricación ",
+                text: "Desea actualizar la máquina de las OF seleccionadas",
+                type: "info",
+                showCancelButton: true,
+                closeOnConfirm: false,
+                showLoaderOnConfirm: true
+            }, function (isConfirm) {
+                if (isConfirm) {
+                    $.ajax(
+                        {
+                            type: "POST",
+                            url: "/OrdenFabricacion/ActualizarMaquinaOF",
+                            data: JSON.stringify(myJsonData),
+                            contentType: "application/json; charset=utf-8",
+                            dataType: "json",
+                            success: function (data) {
+
+                                if (data.bResultado) {
+                                    swal("Saved", data.Message, "success");
+
+                                    window.setTimeout(function () {
+                                        location.href = '@Url.Action("CambioMoldeMasivo", "OrdenFabricacion")';
+                                    }, 1500);
+                                }
+                                else {
+                                    swal("Cancelled", data.Message, "error");
+
+                                    if (!data.login) {
+                                        window.setTimeout(function () {
+                                            location.href = '@Url.Action("Login", "Account")';
+                                        }, 1500);
+                                    }
+
+                                    GenerarTabla();
+
+                                }
+                            }
+                        }
+                    )
+                }
+            });
+        } else {
+            swal("Cancelled", "Solo se pueden enviar hasta 100 órdenes de fabricación", "error");
+        }
+
+    });
+
+    $('#btnBusqueda').click(function () {
+        GenerarTabla();
+    });
+
+    $('#example2 tbody').on('click', 'tr', function () {
+        var table1 = $('#example2').DataTable();
+        var row = table1.row(this.closest('tr')).data();
+
+        $(this).toggleClass('selected');
+
+    });
+
+    function GenerarTabla() {
+        var txtMaquina = document.getElementById("txtMaquinaOr").value;
+
+        var jsonCad = "{'CCiMaquina':'" + txtMaquina + "'}"
+        var table1 = $("#example2").dataTable();
+        table1.fnDestroy();
+
+        $.ajax(
+            {
+                type: "POST",
+                url: "../OrdenFabricacion/GetOFCambioMaquina/",
+                data: jsonCad,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+
+                    $('#example2').DataTable({
+                        "autoWidth": false,
+                        //"info": true,
+                        "JQueryUI": true,
+                        "ordering": true,
+                        "paging": false,
+                        "scrollY": "500px",
+                        "Select": true,
+                        "scrollCollapse": true,
+                        "responsive": true,
+                        "processing": true,
+                        "dom": 'Blfrtip',
+                        "buttons": [
+                            'selectAll',
+                            'selectNone'
+                        ],
+                        "language": {
+                            buttons: {
+                                selectAll: "Seleccionar todo",
+                                selectNone: "Borrar Selección"
+                            }
+                        },
+                        "data": data.data,
+                        "columns": [
+                            { "data": "NNuIdOF", "className": 'NNuIdOF', "title": "Id OF" },
+                            { "data": "DocEntry", "className": 'DocEntry', "title": "Doc Entry SAP", "visible": false },
+                            { "data": "DocNum", "className": 'DocNum', "title": "Num OF SAP" },
+                            { "data": "CCiMaquina", "className": 'CCiMaquina', "title": "Máquina" },
+                            { "data": "ItemCode", "className": 'ItemCode', "title": "Cod. Articulo" },
+                            { "data": "ItemName", "className": 'ItemName', "title": "Descripción" },
+                            { "data": "CCeDetProduccion", "className": 'CCeDetProduccion', "title": "Estado OF", "visible": false },
+                            { "data": "NNuCantPlanificada", "className": 'NNuCantPlanificada', "title": "Cantidad" },
+                        ],
+                    });
+                }
+            });
+    }
+</script>

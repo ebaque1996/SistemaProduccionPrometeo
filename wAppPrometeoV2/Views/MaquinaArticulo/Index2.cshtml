@@ -1,0 +1,541 @@
+﻿@using System
+@using System.Web.Helpers
+@model IEnumerable<Prometeo.TblProRelaMaquinaMolde>
+@using Microsoft.AspNet.Identity;
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+@if (@User.Identity.GetUserName().ToUpper() != "OPER")
+{
+    <h2> Relación de Máquina - Molde</h2>
+
+    <div class="content">
+        <div class="row">
+            <div class="box box-default">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Parametros de Consulta </h3>
+                </div>
+                <div class="box-body">
+                    <div class="form-group">
+                        <input type="text" id="txtSelectMaquina" />
+                        <input type="text" id="txtMaquina" hidden />
+                    </div>
+                </div>
+                <div class="box-footer">
+                    <input type="button"
+                           class="btn btn-primary"
+                           id="btnBusqueda"
+                           value="Consultar" />
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="row">
+            <div class="box box-default">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Detalle </h3>
+                </div>
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary"
+                           id="btnAddMaq" value="Add Row" />
+
+                    <div class="box-body">
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">Máquina</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="text" class="form-control"
+                                               id="txtMaquinaDet" placeholder="Máquina" disabled />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">Prioridad:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="text" class="form-control" id="txtNNuPrioridad"
+                                               placeholder="Prioridad" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">Producto</label>
+                                    </div>
+                                    @*<div class="col-md-8">
+                                        <select class="js-example-basic-single js-states form-control"
+                                            id="txtSelectcCiProducto"></select>
+
+                                    </div>*@
+                                    
+                                    <div class="col-md-8">
+                                        <input type="text" id="txtSelectcCiProducto" placeholder="Producto SAP" />
+                                        <input type="text" id="txtCCiProducto" hidden />
+                                        <input type="text" id="txtCDsProducto" hidden />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">Tiempo Subida</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="number" id="txtNNuTiempoSubida" class="form-control" placeholder="Tiempo Subida" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">Tiempo Bajada</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="number" id="txtNNuTiempoBajada" class="form-control" placeholder="Tiempo Bajada" />
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+
+
+                        
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="tblRelaMaqMolde" class="display" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Cod. Máquina</th>
+                                    <th>Cod. Producto</th>
+                                    <th>Desc. Producto</th>
+                                    <th>Estado</th>
+                                    <th>Prioridad</th>
+                                    <th>Tiempo Subida</th>
+                                    <th>Tiempo Bajada</th>
+                                    <th> </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+else
+{
+    <h2> El usuario no tiene permisos para realizar esta operación </h2>
+}
+
+<script type="text/javascript">
+    var txtCDsProducto = '';
+    var txtCCiProducto = '';
+
+    table = $('#tblRelaMaqMolde').DataTable({
+        paging: false
+        , orderable: false
+        , searching: false
+        , searching: true
+    });
+
+
+    $(document).ready(function () {
+        $("#txtSelectMaquina").on("select2-selecting", function (e) {
+            document.getElementById('txtMaquina').value = e.val;
+            document.getElementById('txtMaquinaDet').value = e.val;
+        });
+        $("#txtSelectcCiProducto").on("select2-selecting", function (e) {
+            document.getElementById('txtCCiProducto').value = e.val;
+        });
+    })
+
+
+
+
+    $('#txtSelectcCiProducto').on("change", function (e) {
+        if ($(txtSelectcCiProducto).select2('data') != null) {
+            txtCDsProducto = $(txtSelectcCiProducto).select2('data').text;
+            txtCCiProducto = document.getElementById('txtCCiProducto').value;
+
+        } else {
+            txtCDsProducto = "";
+            $("#txtSelectcCiProducto").select2("val", "");
+            document.getElementById('txtCCiProducto').value = null;
+        }
+
+    });
+
+    $('#btnAddMaq').on('click', function () {
+        var table = $('#tblRelaMaqMolde').DataTable().data();
+        var txtMaquinaDet = document.getElementById('txtMaquinaDet').value;
+        txtCCiProducto = document.getElementById('txtCCiProducto').value;
+        var txtNNUPrioridad = document.getElementById('txtNNuPrioridad').value;
+        // var txtNVtTiempoCambioMolde = document.getElementById('txtNVtTiempoCambioMolde').value;
+        var txtNVtTiempoCambioMolde = 0;
+        var txtNNuTiempoSubida = document.getElementById('txtNNuTiempoSubida').value;
+        var txtNNuTiempoBajada = document.getElementById('txtNNuTiempoBajada').value;
+
+        // txtCDsProducto;
+
+        if (txtNNUPrioridad == null || txtNNUPrioridad == "") { txtNNUPrioridad = 0; }
+        if (txtNVtTiempoCambioMolde == null || txtNVtTiempoCambioMolde == "") { txtNVtTiempoCambioMolde = 0; }
+        if (txtNNuTiempoSubida == null || txtNNuTiempoSubida == "") { txtNNuTiempoSubida = 0; }
+        if (txtNNuTiempoBajada == null || txtNNuTiempoBajada == "") { txtNNuTiempoBajada = 0; }
+
+        var jsonCad = "{'CCiMaquina':'" + txtMaquinaDet + "'";
+        jsonCad = jsonCad + ", 'CCiProducto': '" + txtCCiProducto + "'"
+        jsonCad = jsonCad + ", 'CDsProducto': '" + txtCDsProducto + "'"
+        jsonCad = jsonCad + ", 'NNuPrioridad': " + txtNNUPrioridad
+        jsonCad = jsonCad + ", 'NVtTiempoCambioMolde': " + txtNVtTiempoCambioMolde
+        jsonCad = jsonCad + ", 'NNuTiempoSubida': " + txtNNuTiempoSubida
+        jsonCad = jsonCad + ", 'NNuTiempoBajada': " + txtNNuTiempoBajada
+        jsonCad = jsonCad + "}";
+
+        var sText = 'Esta seguro que desea registrar ' + txtCCiProducto + ' - ' + txtCDsProducto
+        sText = sText + ' a la máquina ' + txtMaquinaDet + '?';
+
+
+        swal({
+            title: "Relación Máquina-Molde ",
+            text: sText,
+            type: "info",
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true
+        }, function (isConfirm) {
+            if (isConfirm) {
+
+                $.ajax({
+                    type: "POST",
+                    url: "/MaquinaArticulo/InsertCustomer",
+                    data: jsonCad,
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+
+                    error: function (xhr, result, status) {
+                        //alert('pilas ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
+                        swal("error", data.responseText, "error");
+                    }, success: function (data) {
+                        swal("Saved", "Datos Grabados Correctamete", "success");
+
+                        GeneraConsulta(data.items);
+
+                        $("#txtSelectcCiProducto").select2("val", "");
+                        document.getElementById('txtNNuPrioridad').value = null;
+                        document.getElementById('NVtTiempoCambioMolde').value = null;
+                        document.getElementById('txtNNuTiempoSubida').value = null;
+                        document.getElementById('txtNNuTiempoBajada').value = null;
+                    }
+
+                });
+
+            }
+
+        });
+
+
+
+    });
+
+    $('#btnBusqueda').click(function () {
+        var txtMaquina = document.getElementById("txtMaquinaDet").value;
+        if (txtMaquina == null) { txtMaquina = "" }
+        var jsonCad = "{'CCiMaquina':'" + txtMaquina + "'";
+        jsonCad = jsonCad + "}";
+
+
+        if (txtMaquina == "") {
+            swal({
+                title: "Relación Máquina-Molde",
+                text: "campo Máquina, se encuentra en blanco",
+                type: "error"
+            });
+            return false;
+        }
+
+        $.ajax({
+            type: "POST",
+            url: "../MaquinaArticulo/ConsultaRelaMaqArticulo",
+            data: jsonCad,
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (data) {
+
+                GeneraConsulta(data.items);
+
+            }
+        });
+
+
+    });
+
+    table.on('click', '.btnDeleteRow', function () {
+        var table = $('#tblRelaMaqMolde').DataTable();
+        var data = table.row($(this).parents('tr')).data();
+        var newData = new Array();
+
+        newData.push(data);
+        var myJsonData = { deta: newData };
+
+
+        var txtMaquinaDet = data.CCiMaquina;
+        var txtCCiProducto = data.ItemCode;
+        var txtCDsProducto = data.ItemName;
+        var txtNNuSecuencia = data.NNuSecuencia;
+
+        var jsonCad = "{'CCiMaquina':'" + txtMaquinaDet + "'";
+        jsonCad = jsonCad + ", 'CCiProducto': '" + data.ItemCode + "'"
+        jsonCad = jsonCad + ", 'NNuSecuencia': " + data.NNuSecuencia + ""
+        jsonCad = jsonCad + "}";
+
+
+        var sText = 'Esta seguro que desea eliminar ' + txtCCiProducto + ' - ' + txtCDsProducto
+        sText = sText + ' de la máquina ' + txtMaquinaDet + '?';
+
+
+        swal({
+            title: "Relación Máquina-Molde ",
+            text: sText,
+            type: "info",
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true
+        }, function (isConfirm) {
+            if (isConfirm) {
+
+                $.ajax({
+                    type: "POST",
+                    url: "/MaquinaArticulo/DeleteRelacionMaqMolde",
+                    data: jsonCad,
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+
+                    error: function (xhr, result, status) {
+                        //alert('pilas ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
+                        swal("error", data.responseText, "error");
+                    }, success: function (data) {
+                        if (data.bResultado) {
+                            swal("Saved", data.strMessage, "success");
+                            GeneraConsulta(data.items);
+
+                            $("#txtSelectcCiProducto").select2("val", "");
+                            document.getElementById('txtNNuPrioridad').value = null;
+                            document.getElementById('txtNVtTiempoCambioMolde').value = null;
+                            document.getElementById('txtNVtTiempoCambioMolde').value = null;
+                            document.getElementById('txtNVtTiempoCambioMolde').value = null;
+                        }
+                        else {
+                            swal("Relación Máquina-Molde", data.strMessage, "error");
+                        }
+                    }
+
+                });
+
+            }
+
+        });
+
+    });
+
+
+
+    function GeneraConsulta(data) {
+
+        var table1 = $("#tblRelaMaqMolde").dataTable();
+        table1.fnDestroy();
+
+
+        table1 = $('#tblRelaMaqMolde').DataTable({
+            orderable: false,
+            rowReorder: true,
+            retrieve: true,
+            searching: true,
+            scrollY: true,
+            scrollX: true,
+            scrollCollapse: false,
+            fixedColumns: true,
+            paging: true,
+            select: { style: 'single' },
+            "data": data,
+            "language": {
+                "decimal": ".",
+                "thousands": ","
+            },
+            responsive: true,
+            "columns": [
+                  { "data": "CCiMaquina", "className": 'CCiMaquina', "title": "Cod. Máquina", orderable: false }
+                , { "data": "ItemCode", "className": 'ItemCode', "title": "Cod. Articulo", orderable: false }
+                , { "data": "ItemName", "className": 'ItemName', "title": "Dsc. Articulo", orderable: false }
+                , { "data": "CCeRelaMaquinaMolde", "className": 'CCeRelaMaquinaMolde', "title": "Estado", orderable: false }
+                , { "data": "NNuPrioridad", "className": 'NNuPrioridad', "title": "Prioridad", orderable: false }
+                , { "data": "NNuTiempoSubida", "className": 'NNuTiempoSubida', "title": "Tiempo Subida", orderable: false }
+                , { "data": "NNuTiempoBajada", "className": 'NNuTiempoBajada', "title": "Tiempo Bajada", orderable: false }
+                , {
+                    "render": function (data, type, row) {
+                        var sCad = '<button type="button" class="btn btn-danger btn-sm btnDeleteRow"> ';
+                        sCad = sCad + '<i class="fa fas fa-trash" aria - hidden="true" ></i >';
+                        sCad = sCad + '</button>';
+                        return sCad;
+                    },  orderable: false, "width": "5%"
+
+                }
+                
+            ]
+        });
+
+
+
+        //table1 = $('#tblRelaMaqMolde').DataTable({
+        //    orderable: false,
+        //    retrieve: true,
+        //    searching: true,
+        //    scrollY: true,
+        //    scrollX: true,
+        //    scrollCollapse: false,
+        //    fixedColumns: true,
+        //    paging: false,
+        //    "data": data,
+            
+        //    "language": {
+        //        "decimal": ".",
+        //        "thousands": ","
+        //    },
+        //    responsive: true,
+        //    "columns": [
+        //          { "data": "CCiMaquina", "className": 'CCiMaquina', "title": "Cod. Máquina", orderable: false }
+        //        , { "data": "ItemCode", "className": 'ItemCode', "title": "Cod. Articulo", orderable: false }
+        //        , { "data": "ItemName", "className": 'ItemName', "title": "Dsc. Articulo", orderable: false }
+        //        , { "data": "CCeRelaMaquinaMolde", "className": 'CCeRelaMaquinaMolde', "title": "Estado", orderable: false }
+        //        , { "data": "NNuPrioridad", "className": 'NNuPrioridad', "title": "Prioridad", orderable: false }
+        //        , { "data": "NNuTiempoSubida", "className": 'NNuTiempoSubida', "title": "Tiempo Subida", orderable: false }
+        //        , { "data": "NNuTiempoBajada", "className": 'NNuTiempoBajada', "title": "Tiempo Bajada", orderable: false }
+        //        , {
+        //            "render": function (data, type, row) {
+        //                var sCad = '<button type="button" class="btn btn-danger btn-sm btnDeleteRow"> ';
+        //                sCad = sCad + '<i class="fa fas fa-trash" aria - hidden="true" ></i >';
+        //                sCad = sCad + '</button>';
+        //                return sCad;
+        //            }
+        //            , orderable: false
+        //        }
+                
+        //    ]
+        //    , fixedColumns: true
+        //    , destroy: false
+        //    , columnDefs: [
+        //        { width: 20, targets: 0 },
+        //        { width: 10, targets: 6 }
+        //    ]
+            
+
+        //});
+
+        table.ajax.reload;
+    }
+
+</script>
+
+<script>
+    $('#txtSelectMaquina').select2({
+        width: '50%',
+        allowClear: true,
+        // minimumInputLength: 3,
+        placeholder: "Máquina",
+
+        ajax: {
+            url: '../MaquinaArticulo/GetMaquina1',
+            dataType: 'json',
+
+            data: function (term, page) {
+                return {
+                    q: term, // search term
+                };
+            },
+            results: function (data, page) { // parse the results into the format expected by Select2.
+                // since we are using custom formatting functions we do not need to alter the remote JSON data
+                //var res = data(function (item) {
+                //    return { id: item.CCiMaquina, text: item.CDsMaquina };
+                //});
+                //return {
+                //    results: res
+                //};
+
+
+                return { results: data.items };
+
+            },
+            cache: true
+        },
+        dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+        escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+    });
+
+
+    $('#txtSelectcCiProducto').select2({
+        width: '100%',
+        allowClear: true,
+        // minimumInputLength: 3,
+        placeholder: "Producto SAP",
+
+        ajax: {
+            url: '../MaquinaArticulo/GetProductoSAP',
+            dataType: 'json',
+            
+
+            data: function (term, page) {
+                return {
+                    CCiProducto: term, // search term
+                };
+            },
+
+           
+
+            results: function (data, page) { // parse the results into the format expected by Select2.
+                // since we are using custom formatting functions we do not need to alter the remote JSON data
+                //var res = data(function (item) {
+                //    return { id: item.CCiMaquina, text: item.CDsMaquina };
+                //});
+                //return {
+                //    results: res
+                //};
+
+
+                return { results: data.items, text: 'CDsArticulo' };
+
+            },
+            cache: true
+        },
+        dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+        escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+    });
+
+</script>
+
+
+@*<script src="//cdnjs.cloudflare.com/ajax/libs/moment.js/2.8.4/moment.min.js"></script>
+    <script src="//cdn.datatables.net/plug-ins/1.10.20/sorting/datetime-moment.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.18.1/locale/af.js"></script>*@
+

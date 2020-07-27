@@ -1,0 +1,132 @@
+﻿@model Prometeo.TblGeCabDefinicion
+
+<h2>Crear Cabecera Definición</h2>
+
+<section class="content">
+
+    <div class="class=" col-md-6">
+        <div class="box box-info">
+            <div class="box-header with-border">
+                <h3 class="box-title">Registro Cabecera Definición</h3>
+            </div>
+
+            <form class="input-horizontal">
+                <div class="box-body">
+
+                    <div class="input-group">
+                        <label for="CCiDefinicion" class="control-label">Código</label>
+                        @Html.EditorFor(model => model.CCiDefinicion, new { htmlAttributes = new { @id = "txtCCIDefinicion", @class = "form-control" } })
+                    </div>
+
+                    <div class="input-group">
+                        <label for="CDsMaquina" class="control-label">Descripción</label>
+                        @Html.EditorFor(model => model.CDsDefinicion, new { htmlAttributes = new { @id = "txtCDSDefinicion", @class = "form-control" } })
+                    </div>
+
+                    <div class="checkbox">
+                        <label>
+                            <input id="chkEstado" type="checkbox" , checked> Activo
+                        </label>
+                    </div>
+                </div>
+
+                <div class="box-footer">
+                    <input type="submit" onclick="return EjecutaGrabar();"
+                           value="Grabar" class="btn btn-primary" />
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script type="text/javascript">
+    //$(document).ready(function () {
+    //    $('#ddlCabDefinicion').change(function () {
+    //        var txtCCiDefincion = $('#ddlCabDefinicion :selected').val();
+    //        if (txtCCiDefincion != "") {
+
+    //            var txtNNuSecuencia = 0;
+    //            var json = "{'CCiDefinicion':'" + txtCCiDefincion + "'";
+    //            json = json + "}";
+
+    //            $.ajax({
+    //                url: '/Definiciones/GetLastSecDetDefincion/',
+    //                type: 'POST',
+    //                dataType: 'json',
+    //                data: json,
+    //                contentType: 'application/json; charset=utf-8',
+    //                success: function (data) {
+    //                    // get the result and do some magic with it
+    //                    if (data.NNuSecuencia != 0) {
+
+    //                        var iNNuSecuencia = 0;
+    //                        iNNuSecuencia = parseInt(data.NNuSeCuencia) + 1;
+
+    //                        document.getElementById('txtNNuSecuencia').value = iNNuSecuencia;
+    //                    } else {
+    //                        document.getElementById('txtNNuSecuencia').value = 0;
+
+    //                    }
+    //                }
+    //            });
+    //        }
+    //    });
+    //})
+
+    function EjecutaGrabar() {
+
+        var CCiDefinicion = document.getElementById("txtCCIDefinicion").value;
+        var CDsDefinicion = document.getElementById("txtCDSDefinicion").value;
+        var CCeDetDefinicion = $('input[name="chkEstado"]').is(':checked')
+        var CDsCCeDetDefinicion = "A";
+
+        if (CCeDetDefinicion != false) {
+            CDsCCeDetDefinicion = "I";
+        }
+
+        var jsonCad = "{'Registro':'I', 'CCiDefinicion':'" + CCiDefinicion + "'";
+        jsonCad = jsonCad + ", 'CDsDefinicion': '" + CDsDefinicion + "'";
+        jsonCad = jsonCad + ", 'CCeDetDefinicion': '" + CDsCCeDetDefinicion + "'";
+        jsonCad = jsonCad + "}";
+
+        swal({
+            title: "Cabecera Definición ",
+            text: "Esta seguro que desea grabar los datos",
+            type: "info",
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true
+        }, function (isConfirm) {
+            if (isConfirm) {
+                $.ajax(
+                    {
+                        type: "POST",
+                        url: "/CabDefiniciones/Create/",
+                        data: jsonCad,
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        success: function (data) {
+
+                            if (data.bResultado) {
+                                swal("Saved", data.Message, "success");
+
+                                window.setTimeout(function () {
+                                    location.href = '@Url.Action("Index", "CabDefiniciones")';
+                                }, 4000);
+
+                            }
+                            else {
+                                swal("Cancelled", data.Message, "error");
+                            }
+                        }
+                    }
+                )
+            }
+            });
+        return false;
+    }
+</script>
+
+<div>
+    @Html.ActionLink("Regresar", "Index")
+</div>

@@ -1,0 +1,49 @@
+﻿@model IEnumerable<wAppPrometeoV2.Models.ViewModel>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Index</h2>
+
+<p>
+    @Html.ActionLink("Create New", "CreateDetDefinicion")
+</p>
+
+
+
+<table class="table">
+    <tr>
+        <th> Código CabDefinición </th>
+        <th> Descripción CabDefinición </th>
+        <th> Código DetDefinición </th>
+        <th> Descripción DetDefinición </th>
+        <th> Estado </th>
+       
+        <th> Valor - Número </th>
+        <th></th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td> @item.cabDefinicion.CCiDefinicion </td>
+            <td> @item.cabDefinicion.CDsDefinicion </td>
+            <td> @item.detDefinicion.CCiDetDefinicion </td>
+            <td> @item.detDefinicion.CDsDetDefinicion </td>
+            <td> @item.detDefinicion.CCeDetDefinicion </td>
+            
+            <td>@string.Format("{0:0.##}", @item.detDefinicion.NNuValor)</td>
+
+            <td>
+                @Html.ActionLink("EditDetDefinicion", "Edit", new { id = @item.cabDefinicion.CCiDefinicion + "|" + @item.detDefinicion.CCiDetDefinicion }) |
+                <!--
+                        @Html.ActionLink("Details", "Details", new { id = @item.cabDefinicion.CCiDefinicion + "|" + @item.detDefinicion.CCiDetDefinicion }) |
+                        @Html.ActionLink("Delete", "Delete", new { id = @item.cabDefinicion.CCiDefinicion + "|" + @item.detDefinicion.CCiDetDefinicion })
+                -->
+
+            </td>
+        </tr>
+    }
+
+</table>

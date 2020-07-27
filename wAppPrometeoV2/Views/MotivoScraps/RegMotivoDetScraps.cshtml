@@ -1,0 +1,681 @@
+﻿@using System
+@using System.Web.Helpers
+@using Microsoft.AspNet.Identity;
+@model Prometeo.TblPrDetMotivoScrap
+
+@if (@User.Identity.GetUserName().ToUpper() == "OPER")
+{
+    <h2> El usuario no tiene permisos para realizar esta operación </h2>
+}
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+<script src="~/Scripts/MotivoScraps.js"></script>
+
+<div class="content">
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Parametros de Consulta </h3>
+                <div class="box-tools pull-right">
+                    <!-- Collapse Button -->
+                    <button type="button" class="btn btn-box-tool" data-widget="collapse">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="box-body">
+                <div class="form-group">
+                    <input type="text" id="txtSelectMotivoScraps" />
+                    <input type="text" id="txtMotivoScrap" hidden />
+                </div>
+            </div>
+            <div class="box-footer">
+                <input type="button"
+                       class="btn btn-primary"
+                       id="btnBusqueda"
+                       value="Consultar" />
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="box box-default ">
+            <div class="box-header with-border" style="text-align:center">
+                <label> Motivos de Scraps </label>
+                <div class="box-tools pull-right">
+                    <!-- Collapse Button -->
+                    <button type="button" class="btn btn-box-tool" data-widget="collapse">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <input type="text" id="txtCTpRegistro" value="I" hidden />
+                            <input type="text" id="txtNNuSecuencia" value="0" hidden />
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <div class="col-md-3">
+                                <label class="form-control no-border">Motivo Scrap</label>
+                                <label class="form-control no-border">Nom Motivo Scrap</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="txtCCiMotivoScrap" disabled />
+                                <input type="text" class="form-control" id="txtCDsMotivoScrap" disabled />
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-info btn-sm " id="btnEditCabMtvScrap">
+                                    <i class="fa fas fa-edit" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">Código</label>
+                            </div>
+                            <div class="col-md-8">
+                                <input type="text" class="form-control" id="txtCCiDetMotivoScrap" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">Descripción </label>
+                            </div>
+                            <div class="col-md-8">
+                                <input type="text" class="form-control" id="txtCDsDetMotivoScrap" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">Estado: </label>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="radio">
+                                    <input type="checkbox" name="chkEstado" , checked> Activo <br>
+                                </label>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="box-footer">
+                <input type="button" class="btn btn-primary"
+                       id="btnAddDetMotivo" value="Agregar Registro" />
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="box box-default ">
+            <div class="box-header with-border" style="text-align:center">
+                <label> Detalle de Motivos de Scraps </label>
+            </div>
+            <div class="box-default">
+                <div class="box-body">
+                    <div class="row content">
+                        <div class="form-group">
+                            <table id="tblDetMotivoScrap" class="table table-striped table-bordered dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th></th>
+                                        <th></th>
+                                        <th>Cod. Det Motivo</th>
+                                        <th>Desc. Det Motivo Scrap</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- Modal para registrar un nuevo motivo de scraps -->
+<div class="modal fade" id="AddCabMotivoScrap" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+
+                <h4 class="modal-title"> Crear Motivo Scrap </h4>
+            </div>
+            <div class="modal-body">
+                <section class="content">
+                    <div class="box-body">
+                        <div class="form-group">
+                            <label for="CCiMotivoScrap" class="control-label">Código</label>
+                            <input id="txtModalCCiMotivoScrap" class="form-control" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="CDsMotivoScrap" class="control-label">Descripción </label>
+                            <input id="txtModalCDsMotivoScrap" class="form-control" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="CDsMotivoScrap" class="control-label">Estado </label>
+                            <label class="radio">
+                                <input type="checkbox" name="chkEstado" , checked> Activo <br>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="save"
+                        onclick="GrabaRegistrosCab()" style="font-size:30px;">
+                    <i class="fa fa-save"> </i>
+                </button>
+
+                <button type="button" class="btn btn-danger pull-right" data-dismiss="modal"
+                        style="font-size:30px;">
+                    <i class="fa fa-close"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="UpdateDetMotivoScrap" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title"> Editar Detalle Motivos Scraps </h4>
+            </div>
+            <div class="modal-body table-placeholder2"></div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="UpdateMotivoScrap" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title"> Editar Motivos Scraps </h4>
+            </div>
+            <div class="modal-body table-placeholder2"></div>
+        </div>
+    </div>
+</div>
+
+
+
+<script type="text/javascript">
+    var table = $('#tblDetMotivoScrap').DataTable({});
+    var iRow;
+    var button = document.getElementById("btnEditCabMtvScrap");
+    button.disabled = !button.disabled;
+
+
+    $(document).ready(function () {
+        iRow = 0;
+       
+        $("#txtSelectMotivoScraps").on("select2-selecting", function (e) {
+
+            if (e.val == "NEW") {
+                $('#AddCabMotivoScrap').modal('show');
+            } else {
+                document.getElementById('txtCCiMotivoScrap').value = e.val;
+                document.getElementById('txtCDsMotivoScrap').value = e.object.text;
+                button.disabled = !button.disabled;
+
+
+            }
+
+        });
+
+        $("#txtSelectMotivoScraps").on('change', function (e) {
+            if (e.val == "") {
+                document.getElementById('txtCCiMotivoScrap').value = "";
+                document.getElementById('txtCDsMotivoScrap').value = "";
+                document.getElementById('txtNNuSecuencia').value = "0";
+
+                var table1 = $("#tblDetMotivoScrap").dataTable();
+                if (table1.fnGetData().length > 0) {
+                    $('#tblDetMotivoScrap').dataTable().fnClearTable();
+                }
+
+            }
+
+            table
+                .row($(this).parents('tr'))
+                .draw();
+
+            table.ajax.reload;
+
+        });
+
+    })
+
+    $('#btnAddDetMotivo').on('click', function () {
+        table = $('#tblDetMotivoScrap').DataTable().data();
+        var txtCCiMotivoScrap = document.getElementById('txtCCiMotivoScrap').value;
+        var txtCCiDetMotivoScrap = document.getElementById('txtCCiDetMotivoScrap').value;
+        var txtCDsDetMotivoScrap = document.getElementById('txtCDsDetMotivoScrap').value;
+        var txtCTpRegistro = document.getElementById('txtCTpRegistro').value;
+        var txtNNuSecuencia = document.getElementById('txtNNuSecuencia').value;
+
+        var CCeMotivoScrap = $('input[name="chkEstado"]').is(':checked')
+        var CDsCCeMotivoScrap = "A";
+
+
+        if (txtCCiDetMotivoScrap == "") {
+            swal({
+                title: "Motivos Scraps",
+                text: "El campo de Motivo Scraps, se encuenta vacio.",
+                type: "error"
+            });
+            return false;
+        }
+
+
+        if (CCeMotivoScrap == false) {
+            CDsCCeMotivoScrap = "I";
+        }
+
+        txtNNuSecuencia = parseInt(txtNNuSecuencia) + 1;
+
+        var jsonCad = "{'CTpRegistro':'" + txtCTpRegistro + "'";
+        jsonCad = jsonCad + ", 'CCiMotivoScrap': '" + txtCCiMotivoScrap + "'"
+        jsonCad = jsonCad + ", 'CCiDetMotivoScrap': '" + txtCCiDetMotivoScrap + "'"
+        jsonCad = jsonCad + ", 'CDsDetMotivoScrap': '" + txtCDsDetMotivoScrap + "'"
+        jsonCad = jsonCad + ", 'CCeDetMotivoScrap': '" + CDsCCeMotivoScrap + "'"
+        jsonCad = jsonCad + ", 'NNuSecuencia': " + parseInt(txtNNuSecuencia)
+        jsonCad = jsonCad + "}";
+
+        var sText = 'Esta seguro que desea registrar ' + txtCCiDetMotivoScrap + ' - ' + txtCDsDetMotivoScrap
+        sText = sText + ' en: ' + txtCCiMotivoScrap + '?';
+
+
+
+        swal({
+            title: "Motivos Scraps",
+            text: sText,
+            type: "info",
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true
+        }, function (isConfirm) {
+            if (isConfirm) {
+
+                $.ajax({
+                    type: "POST",
+                    url: "/MotivoScraps/GrabaRegistro",
+                    data: jsonCad,
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+
+                    error: function (xhr, result, status) {
+                        //alert('pilas ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
+                        swal("error", xhr.statusText, "error");
+                    }, success: function (data) {
+                        swal("Saved", "Datos Grabados Correctamete", "success");
+
+                        document.getElementById('txtCCiDetMotivoScrap').value = "";
+                        document.getElementById('txtCDsDetMotivoScrap').value = "";
+                        document.getElementById('txtNNuSecuencia').value = txtNNuSecuencia;
+
+                        GeneraConsulta(txtCCiMotivoScrap);
+                    }
+
+                });
+            }
+        }
+        );
+
+    });
+
+    $('#btnEditCabMtvScrap').on('click', function () {
+        var txtCCiMotivoScrap = document.getElementById('txtCCiMotivoScrap').value;
+        var Edit = $.ajax({
+            type: 'GET',
+            url: "/MotivoScraps/EditCabMtvoScrapsModal",
+            data: {
+                CCiMotivoScrap: txtCCiMotivoScrap
+            },
+            dataType: 'html',
+
+        });
+
+        Edit.done(function (data) {
+            $('.table-placeholder2').html(data);
+            $('#UpdateMotivoScrap').modal('show');
+        });
+
+
+    });
+
+    $("#UpdateDetMotivoScrap").on("hidden.bs.modal", function () {
+        var txtCCiMotivoScraps = document.getElementById("txtCCiMotivoScrap").value;
+
+        if (txtCCiMotivoScraps == "") {
+            swal({
+                title: "Motivos Scraps",
+                text: "El campo de Motivo Scraps, se encuenta vacio.",
+                type: "error"
+            });
+            return false;
+        }
+        toastr.success("Datos Grabados Correctamente", 'Plapasa - Prometeo');
+        GeneraDetConsulta(txtCCiMotivoScraps);
+    });
+
+    $("#UpdateMotivoScrap").on("hidden.bs.modal", function () {
+        var txtCCiMotivoScraps = document.getElementById("txtCCiMotivoScrap").value;
+
+        var Edit = $.ajax({
+            type: 'GET',
+            url: "/MotivoScraps/GetMotivoScrapforCode",
+            data: { CCiMotivoScrap: txtCCiMotivoScraps },
+            dataType: 'html',
+        });
+
+        Edit.done(function (data) {
+            var read = JSON.parse(data); 
+
+            toastr.success("Datos Grabados Correctamente", 'Plapasa - Prometeo');
+
+
+            document.getElementById("txtCCiMotivoScrap").value = read.CCiMotivoScrap;
+            document.getElementById("txtCDsMotivoScrap").value = read.CDsMotivoScrap;
+
+            $('#txtSelectMotivoScraps').select2('data', { id: read.CCiMotivoScrap, text: read.CDsMotivoScrap });
+
+            console.log(data.items);
+        });
+
+    });
+
+
+    //Evento click de la tabla de Detalle de Motivos Scraps
+    table.on('click', '.btnEditDetMtvScrap', function () {
+
+        //console.log("btnEditDetMtvScrap");
+
+
+        var table = $('#tblDetMotivoScrap').DataTable();
+        var data = table.row($(this).parents('tr')).data();
+        var newData = new Array();
+
+        newData.push(data);
+        var myJsonData = { detOrdens: newData };
+        var jsonCad = "{'CCiMotivoScrap':'" + data.CCiMotivoScrap + "'"
+        var jsonCad = jsonCad + ", 'CCiDetMotivoScrap':'" + data.CCiDetMotivoScrap + "'"
+        jsonCad = jsonCad + "}"
+        var rowIndexSelected;
+
+
+        $.ajax({
+            type: 'GET',
+            url: "/MotivoScraps/EditDetMtvoScrapsModal",
+            data: {
+                CCiMotivoScrap: data.CCiMotivoScrap
+                , CCiDetMotivoScrap: data.CCiDetMotivoScrap
+            },
+            dataType: 'html',
+
+        }).done(function (response) {
+            $('.table-placeholder2').html(response);
+            $('#UpdateDetMotivoScrap').modal('show');
+           
+
+            table
+                .row($(this).parents('tr'))
+                .remove()
+                .draw();
+            table.ajax.reload;
+        }
+        ).fail(function () {
+            alert("error");
+        });
+
+        table
+            .row($(this).parents('tr'))
+            .draw();
+
+        rowIndexSelected = $(this).closest('tr').index();
+        if (iRow == 0) { iRow = rowIndexSelected; }
+        table.ajax.reload;
+
+        GeneraDetConsulta(data.CCiMotivoScrap);
+
+    });
+
+    // Evento click de busqueda del detalle de Motivos de Scraps
+    $('#btnBusqueda').click(function () {
+        var txtCCiMotivoScraps = document.getElementById("txtCCiMotivoScrap").value;
+
+        if (txtCCiMotivoScraps == "") {
+            swal({
+                title: "Motivos Scraps",
+                text: "El campo de Motivo Scraps, se encuenta vacio.",
+                type: "error"
+            });
+            return false;
+        }
+
+
+        GeneraDetConsulta(txtCCiMotivoScraps);
+    })
+
+    //Graba registros de cabecera de Motivos de Scraps
+    function GrabaRegistrosCab() {
+
+        CTpRegistro = document.getElementById('txtCTpRegistro').value;
+        var txtCCiMotivoScrap = document.getElementById('txtModalCCiMotivoScrap').value;
+        var txtCDsDetMotivoScrap = document.getElementById('txtModalCDsMotivoScrap').value;
+
+        var CCeMotivoScrap = $('input[name="chkEstado"]').is(':checked')
+        var CDsCCeMotivoScrap = "A";
+
+        if (CCeMotivoScrap == false) {
+            CDsCCeMotivoScrap = "I";
+        }
+
+
+        $(document).ready(function () {
+            $.ajax({
+                method: "POST",
+                url: "/MotivoScraps/GrabaRegistrosCab/",
+                data: {
+                    CTpRegistro: CTpRegistro,
+                    CCiMotivoScrap: txtCCiMotivoScrap,
+                    CDsMotivoScrap: txtCDsDetMotivoScrap,
+                    CCeMotivoScrap: CDsCCeMotivoScrap
+                }
+            }).done(function (msg) {
+                if (msg.bResultado) {
+
+                    toastr.success(msg.Message, 'Plapasa - Prometeo');
+
+                    document.getElementById("txtModalCCiMotivoScrap").value = null;
+                    document.getElementById("txtModalCDsMotivoScrap").value = null;
+
+                    $('#AddCabMotivoScrap').modal('hide');
+
+                    $('#txtSelectMotivoScraps').select2('data', { id: txtCCiMotivoScrap, text: txtCDsDetMotivoScrap });
+                    
+                    document.getElementById('txtCCiMotivoScrap').value = txtCCiMotivoScrap;
+                    document.getElementById('txtCDsMotivoScrap').value = txtCDsDetMotivoScrap;
+
+                    
+                } else {
+                    toastr.error(msg.Message, 'Plapasa - Prometeo');
+                }
+            });
+        });
+
+
+    }
+
+
+    //Genera Consulta de la tabla de Motivos de Scraps
+    function GeneraDetConsulta(CCiMotivoScrap) {
+
+
+        var jsonCad = "{'CCiMotivoScrap':'" + CCiMotivoScrap + "'";
+        // jsonCad = jsonCad + ", 'CCiMolde': '" + txtMolde + "'"
+        jsonCad = jsonCad + "}";
+
+
+        var jdata;
+        var table1 = $("#tblDetMotivoScrap").dataTable();
+
+
+        $.ajax({
+            type: "POST",
+            url: "/MotivoScraps/ConsultaDetMotivoScraps",
+            data: jsonCad,
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+
+            error: function (xhr, result, status) {
+                alert('pilas ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
+            }
+        }).done(function (result) {
+
+            document.getElementById('txtNNuSecuencia').value = result.NNuSecuenciaMax;
+
+            jdata = result.items
+
+            if (result.items.length == 0) {
+                swal({
+                    title: "Motivos Scraps",
+                    text: "No existen registros",
+                    type: "info"
+                });
+                return false;
+            }
+
+            table1.fnDestroy();
+
+
+            table1 = $('#tblDetMotivoScrap').dataTable({
+                orderable: false,
+                rowReorder: false,
+                retrieve: true,
+                searching: true,
+                scrollY: true,
+                scrollX: false,
+                scrollCollapse: false,
+                fixedColumns: false,
+                paging: false,
+                select: { style: 'single' },
+
+                "data": result.items,
+
+                "language": {
+                    "decimal": ".",
+                    "thousands": ","
+                },
+                responsive: true,
+                "columns": [
+                    {
+                        "render": function (data, type, row) {
+                            var value = row.CCiMotivoScrap + '|' + row.CCiDetMotivoScrap;
+                            var sCad = '<button type="button" class="btn btn-info btn-sm btnEditDetMtvScrap"> ';
+                            sCad = sCad + '<i class="fa fas fa-edit" aria - hidden="true" ></i >';
+                            sCad = sCad + '</button>';
+                            return sCad;
+                        }
+                        , orderable: false, "width": "5%"
+                    },
+                    { "data": "CCiMotivoScrap", "className": 'CCiMotivoScrap', "title": "Cod. Motivo", sorderable: false, "width": "5%" },
+                    { "data": "CCiDetMotivoScrap", "className": 'CCiDetMotivoScrap', "title": "Cod. Det Motivo", orderable: false, "width": "5%" },
+                    { "data": "CDsDetMotivoScrap", "className": 'CDsDetMotivoScrap', "title": "Desc. Det Motivo Scrap", orderable: false, "width": "5%" },
+                    {
+                        "data": "CCeDetMotivoParada", "title": "Estado",
+                        "render": function (data, type, row) {
+                            var value = row.CCeDetMotivoScrap;
+                            var texto = "";
+
+                            if (value == "A") { texto = "Activo"; }
+                            if (value == "I") { texto = "Inactivo"; }
+                            return texto;
+                        }, orderable: false, "width": "5%"
+                    },
+                ]
+
+                , "columnDefs": [
+                    { "width": "10%", "targets": 0 },
+                    { "width": "10%", "targets": 1 },
+                    { "width": "10%", "targets": 2 },
+                    { "width": "5%", "targets": 3 },
+                    { "width": "5%", "targets": 4 }
+                ]
+
+                , fixedColumns: true
+                , destroy: false
+                , iDisplayLength: 100
+            });
+
+        });
+    }
+</script>
+
+
+
+<script>
+    $('#txtSelectMotivoScraps').select2({
+        width: '50%',
+        allowClear: true,
+        placeholder: "Selector Motivos de Scraps ",
+
+        ajax: {
+            url: '/MotivoScraps/GetMotivoScrap',
+            dataType: 'json',
+
+            data: function (term, page) {
+                return {
+                    CDsMotivoScrap: term, // search term
+                };
+            },
+            results: function (data, page) { // parse the results into the format expected by Select2.
+
+                return { results: data.items };
+            },
+            cache: true
+        },
+        dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+        escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+    });
+</script>

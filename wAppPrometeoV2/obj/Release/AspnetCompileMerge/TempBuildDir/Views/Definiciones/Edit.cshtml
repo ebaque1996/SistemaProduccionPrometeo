@@ -1,0 +1,154 @@
+﻿
+@model List<Prometeo.TblGeDetDefinicion>
+
+
+
+<h2>Edición de Definiciones Generales</h2>
+<section class="content">
+    <div class="row">
+
+
+        <div class="box box-primary">
+            <div class="box-header with-border">
+                <h3 class="box-title">Detalle Definciones Generales</h3>
+            </div>
+
+            @if (Model != null)
+            {
+                foreach (var deta in Model)
+                {
+                    <form role="form">
+                        <div class="box-body">
+                            <div class="form-group">
+                                <label>Secuencia</label>
+                                <label id="lblSecuencia" for="lblSecuencia">@deta.NNuSecuencia </label>
+                            </div>
+                            <div class="form-group">
+                                <label>Definción</label>
+
+                                <!--
+                                 @Html.DropDownList("CDsDefincion", (IEnumerable<SelectListItem>)ViewBag.CabDefinicon, new { @id = "ddlCabDefinicion", @class = "form-control" })
+                                -->
+
+                                @Html.DropDownListFor(n => deta.CCiDefinicion, new SelectList(ViewBag.CabDefinicon, "value", "text", deta.CCiDefinicion)
+                               , "Seleccione Definición", new { @id = "ddlCabDefinicion", @class = "form-control" })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="lbl1">Código Nombre Definición </label>
+                                @Html.EditorFor(model => deta.CCiDetDefinicion, new { htmlAttributes = new { @class = "form-control", @id = "txtCCiDetDefinicion" } })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="lbl1">Nombre Definición </label>
+                                @Html.EditorFor(model => deta.CDsDetDefinicion, new { htmlAttributes = new { @class = "form-control", @id = "txtCDSDetDefinicion" } })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="lbl1">Valor - Text </label>
+                                @Html.EditorFor(model => deta.CTxValor, new { htmlAttributes = new { @class = "form-control", Type = "text", @id = "txtCTxValor" } })
+                            </div>
+
+                            <div class="form-group">
+                                <label for="lbl1">Valor</label>
+
+                                @Html.EditorFor(x => deta.NNuValor, new { htmlAttributes = new { @class = "form-control", Type = "text", @id = "NNuValor" } })
+
+                            </div>
+
+
+
+                            <label class="radio">
+                                <input type="checkbox" name="chkEstado" value=@deta.CCeDetDefinicion , checked>Activo <br>
+                            </label>
+                        </div>
+
+                        <div class="box-footer">
+                            <input type="submit" onclick="return EjecutaGrabar();" value="Grabar" />
+                        </div>
+                    </form>
+
+                }
+
+            }
+
+        </div>
+    </div>
+</section>
+
+<div>
+    @Html.ActionLink("Back to List", "Index")
+</div>
+
+
+<script type="text/javascript">
+    function EjecutaGrabar() {
+
+        var ddlCabDefinicion = $('#ddlCabDefinicion :selected').val();
+        var CCiDetDefinicion = document.getElementById("txtCCiDetDefinicion").value;
+        var CDSDetDefinicion = document.getElementById("txtCDSDetDefinicion").value;
+        var CTxValor = document.getElementById("txtCTxValor").value;
+        var NNuValor = document.getElementById("NNuValor").value;
+        var CCeDetDefinicion = $('input[name="chkEstado"]').is(':checked')
+        var CDsCCeDetDefinicion = "A";
+
+        if (CCeDetDefinicion == false) {
+            CDsCCeDetDefinicion = "I";
+        }
+
+        var jsonCad = "{'Registro':'U', 'CCiCabDefinicion':'" + ddlCabDefinicion + "'";
+        jsonCad = jsonCad + ", 'CCiDetDefinicion': '" + CCiDetDefinicion + "'";
+        jsonCad = jsonCad + ", 'CDSDetDefinicion': '" + CDSDetDefinicion + "'";
+        jsonCad = jsonCad + ", 'CTxValor': '" + CTxValor + "'";
+        jsonCad = jsonCad + ", 'NNuValor': '" + NNuValor + "'";
+        jsonCad = jsonCad + ", 'CCeDetDefinicion': '" + CDsCCeDetDefinicion + "'";
+        jsonCad = jsonCad + "}";
+
+        swal({
+            title: "Definiciones Generales ",
+            text: "Esta seguro que desea grabar los datos",
+            type: "info",
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true
+        }, function (isConfirm) {
+            if (isConfirm) {
+                $.ajax(
+                    {
+
+                        type: "POST",
+                        url: "/Definiciones/GrabarDetDefincion/",
+                        data: jsonCad,
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        success: function (data) {
+
+
+
+                            if (data.bResultado) {
+                                swal("Saved", data.Message, "success");
+
+                                window.setTimeout(function () {
+                                    location.href = '@Url.Action("Index", "Definiciones")';
+                                }, 4000);
+
+
+                            }
+                            else {
+                                swal("Cancelled", data.Message, "error");
+                            }
+                        }
+                    }
+                )
+            }
+           });
+
+
+        return false;
+    }
+</script>
+
+
+
+
+

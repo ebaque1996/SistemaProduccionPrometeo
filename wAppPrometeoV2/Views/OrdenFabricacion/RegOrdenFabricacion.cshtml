@@ -1,0 +1,524 @@
+﻿@using Microsoft.AspNet.Identity;
+<script src="~/Content/date.format.js"></script>
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+@if (User.Identity.GetUserName().ToUpper() != "OPER")
+{
+
+    <h2> Crea Ordenes de Fabriación </h2>
+    <div class="content">
+
+        <div class="row">
+            <div class="box box-default">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Datos de Consulta </h3>
+                </div>
+                <div class="box-body">
+
+                    <div class="row">
+                        <div class="col-lg-3">
+                            <div class="form-group">
+                                <input type="text" id="txtProductoPadre" placeholder="ProductoPadre" />
+                                <input type="text" id="txtProdPadre" hidden />
+                            </div>
+                        </div>
+
+                    @*</div>*@
+
+                    @*<div class="row">*@
+                        <div class="col-lg-3">
+                            <div class="form-group">
+                                <input type="text" id="txtSelectMaquina" placeholder="Máquina" />
+                                <input type="text" id="txtMaquina" hidden />
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-5">
+                                    <label class="form-control no-border">F. Doc</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="date" class="form-control" id="txFechaOF" placeholder="Fecha" />
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-10">
+                            <div class="form-group">
+                                <div class="col-md-5">
+                                    <label class="form-control no-border">Cant. Planificada</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input id="txtCantidadCab" name="Cantidad" type="number"
+                                           placeholder="Cantidad Planificada"
+                                           style="text-align:right" />
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="box-footer">
+                    <input type="button"
+                           class="btn btn-primary"
+                           id="btnBusqueda"
+                           value="Consultar" />
+                </div>
+            </div>
+        </div>
+
+
+        <!-- <input type="button" class="btn btn-primary" id="btnRefresh" value="Refresh" hidden/> -->
+
+
+        <div class="row">
+            <div class="box box-default">
+                <div class="box-header with-border">
+                    <h4 class="box-title"> Lista de Articulos </h4>
+                    <div style="align-content: center; position:center" class="with-border">
+                        <br />
+                        <input type="button" class="btn btn-primary" id="btnGeneraOF" value="Generar OF" />
+                    </div>
+                </div>
+
+                <div class="box-body">
+                    <div class="table-responsive">
+                        <table id="example2" class="display" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th> No.</th>
+                                    <th> Cant. Planificada </th>
+                                    <th> Cod. Artículo </th>
+                                    <th> Desc. Artículo </th>
+                                    <th> F. Doc</th>
+                                    <th> En Stock </th>
+                                    <th> Pedido </th>
+                                    <th> Comprometido </th>
+                                    <th> Disponible</th>
+
+                                </tr>
+                            </thead>
+                            <tbody>
+                        </table>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+
+        // var editor;
+        var table;
+        var selected = [];
+
+        $(document).ready(function () {
+
+            toastr.options = {
+                "closeButton": false,
+                "debug": false,
+                "newestOnTop": false,
+                "positionClass": "toast-top-right",
+                "preventDuplicates": false,
+                "onclick": null,
+                "showDuration": "300",
+                "hideDuration": "1000",
+                "timeOut": "5000",
+                "extendedTimeOut": "1000",
+                "showEasing": "swing",
+                "hideEasing": "linear",
+                "showMethod": "fadeIn",
+                "hideMethod": "fadeOut"
+            };
+
+            $("#txtSelectMaquina").on("select2-selecting", function (e) { document.getElementById('txtMaquina').value = e.val; });
+            $("#txtProductoPadre").on("select2-selecting", function (e) { document.getElementById('txtProdPadre').value = e.val; });
+
+            $('#txtProductoPadre').hide();
+
+            $('#example2 tbody').on('click', 'a.edit', function () {
+                var tr = $(this).closest('tr');
+
+                var table = $('#example2').DataTable();
+                var dataSelected = table.rows(".selected").data();
+
+                newData = new Array();
+                for (i = 0; i < dataSelected.length; i++) {
+
+                    var cell = $(this).closest('td');
+                    var row = $(this).closest('tr');
+                    var iColumn = table.column('')
+                    //update the input value
+                    $(this).attr('value', $(this).val());
+
+                    var data = table.column().data().toArray();
+                    newData.push(dataSelected[i]);
+
+                }
+
+                var myJsonData = { NNuSecuencia: 1, NNuCantidad: 0 };
+
+                $.ajax({
+                    type: "POST",
+                    cache: false,
+                    url: "/DetOrdenFabricacion/UpdateRelaProdArticulo",
+                    contentType: "application/json; charset=utf-8",
+                    data: JSON.stringify(myJsonData)
+                }).done(function (data) {
+
+                    $('#example2').DataTable().ajax.reload()
+                }).fail(function (xhr, result, status) {
+                    alert('GetPermissions ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
+                });
+            });
+
+
+            var date = new Date();
+            date.setDate(date.getDate());
+            var fechacontab = moment(date).format('YYYY-MM-DD');
+
+            document.getElementById('txFechaOF').value = fechacontab;
+
+        })
+
+        $('#txtSelectMaquina').on("change", function (e) {
+
+            if (e.val == "") {
+                $("#txtSelectMaquina").select2("val", "");
+                document.getElementById('txtMaquina').value = null;
+            }
+        });
+
+        $('#txtProductoPadre').on("change", function (e) {
+            if (e.val == "") {
+                $("#txtProductoPadre").select2("val", "");
+                document.getElementById('txtProdPadre').value = null;
+            }
+        });
+
+        $('#txtSelectMaquina').select2({
+            width: '90%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Máquina",
+
+            ajax: {
+                url: '/OrdenFabricacion/GetMaquinaCrearOF',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        q: term, // search term
+                        CCiProdPadre : $("#txtProdPadre").val()
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+        $('#txtProductoPadre').select2({
+            width: '90%',
+            allowClear: true,
+            minimumInputLength: 3,
+            placeholder: "Producto Padre",
+
+            ajax: {
+                url: '/OrdenFabricacion/GetProductoPadre',
+                dataType: 'json',
+                data: function (term, page) {
+                    //var CCiMaquina: document.getElementById("txtMaquina").value
+                    //CCiMaquina = $("#txtMaquina").val();
+
+                    return {
+                        keyword: term, // search term
+                        CCiMaquina: $("#txtMaquina").val()
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            "language": {
+                "noResults": function () {
+                    return "No Results Found <a href='#' class='btn btn-danger'>Use it anyway</a>";
+                }
+            },
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+        $('#example2 tbody').on('click', 'tr', function () {
+            var table1 = $('#example2').DataTable();
+            var row = table1.row(this.closest('tr')).data();
+
+            if (row.NNuCantidad != 0) {
+                $(this).toggleClass('selected');
+            }
+
+        });
+
+        $('#myInputTextField').keyup(function () {
+            oTable.search($(this).val()).draw();
+        })
+
+
+
+        $('#btnBusqueda').click(function () {
+            
+            //if (document.getElementById("txtProductoPadre").value != "") {
+            //    if ($(txtSelectMaquina).select2('data') != null) {
+            var txtMaquina = document.getElementById("txtMaquina").value;
+            var txtProductoPadre = document.getElementById("txtProdPadre").value;
+            var txtCantidad = document.getElementById("txtCantidadCab").value;
+            var txFechaOF = document.getElementById("txFechaOF").value;
+
+            if (txtProductoPadre == "" || txtMaquina == "") {
+                toastr.error('Debe seleccionar Maquina / Producto Padre', 'Crear Ordenes de Fabricacion');
+                return;
+            }
+
+            if (txtCantidad == "") {
+                txtCantidad = 0;
+            }
+
+            var jsonCad = "{'CCiMaquina':'" + txtMaquina + "'"
+            jsonCad = jsonCad + ", 'CCiProductoPadre':'" + txtProductoPadre + "'"
+            jsonCad = jsonCad + "}";
+
+            $('#example2').DataTable().destroy();
+
+            $.ajax(
+                {
+                    type: "POST",
+                    url: "/OrdenFabricacion/GetRelaProdArticulo/",
+                    data: jsonCad,
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+
+                        $('#example2').DataTable({
+                            //"autoWidth": false,
+                            //"info": false,
+                            //"JQueryUI": true,
+                            //"ordering": true,
+                            //"paging": false,
+                            //"scrollY": "500px",
+                            //"scrollX": true,
+                            //"Select": true,
+                            //"scrollCollapse": true,
+                            //"responsive": true,
+                            //"processing": true,
+                            orderable: false,
+                            rowReorder: true,
+                            retrieve: true,
+                            searching: true,
+                            scrollY: true,
+                            scrollX: true,
+                            scrollCollapse: false,
+                            fixedColumns: true,
+                            paging: true,
+
+                            "data": data.data,
+                            "columns": [
+                                { "data": "NNuSecuencia", "className": 'NNuSecuencia', "title": "No." },
+                                {
+                                    "title": "Cant. Planificada", "data": "NNuCantidad",
+                                    "render": function (data, type, row) {
+
+                                        if (txtCantidad == "") { txtCantidad = 0; }
+
+                                        row.NNuCantidad = txtCantidad;
+
+                                        var scad = '<input class="form-control trackInput" ';
+                                        scad = scad + ' id="NNuCantidad" ';
+                                        scad = scad + ' name="NNuCantidad" ';
+                                        scad = scad + ' class = "NNuCantidad" ';
+                                        scad = scad + ' type = "number"   ';
+
+                                        if (txtCantidad == 0) {
+                                            scad = scad + ' value = "0" />';
+                                        } else {
+                                            scad = scad + ' value = "' + row.NNuCantidad + '"/>';
+                                        }
+                                        return scad;
+                                    }
+                                },
+                                { "data": "ItemCode", "className": 'ItemCode', "title": "Cod. Artículo" },
+                                { "data": "ItemName", "className": 'ItemName', "title": "Descp. Artículo" },
+                                {
+                                    data: "DFxOrdenFabricacion", "title": "F. OF",
+                                    "render": function (data, type, row) {
+                                        var scad = '<input class="form-control trackInput" ';
+                                        scad = scad + ' id="txDetFechaOF" ';
+                                        scad = scad + ' name="txDetFechaOF" ';
+                                        scad = scad + ' type = "date"   ';
+                                        scad = scad + '  disabled ';
+                                        scad = scad + ' value = "' + txFechaOF + '"/>';
+                                        return scad;
+                                    }
+                                },
+                                { "data": "OnHand", "className": 'OnHand', "title": "Stock" },
+                                { "data": "OnOrder", "className": 'OnOrder', "title": "Pedido" },
+                                { "data": "IsCommited", "className": 'IsCommited', "title": "Comprometido" },
+                                {
+                                    "data": "NNuStockDisponible", "className": 'NNuStockDisponible'
+                                    , "title": "Stock Disponible"
+                                },
+
+                            ]
+
+
+                            , "drawCallback": function (row, data) {
+                                $(".trackInput").on("change", function (row, data) {
+                                    var $row = $(this).parents("tr");
+                                    var rowData = $('#example2').DataTable().row($row).data();
+
+                                    rowData.NNuCantidad = $(this).val();
+                                })
+
+                            }
+                        });
+                    }
+                });
+            //    } else {
+            //        toastr.error('Debe seleccionar Maquina', 'Crear Ordenes de Fabricacion');
+            //    }
+            //} else {
+            //    toastr.error('Debe seleccionar Producto padre', 'Crear Ordenes de Fabricacion');
+            //}
+            
+        });
+
+        $('#btnRefresh').click(function () {
+            RefreshTable();
+        });
+
+        $('#btnGeneraOF').click(function () {
+            var txtSelectMaquina = document.getElementById("txtMaquina").value;
+
+
+            if (txtSelectMaquina == "") {
+
+            }
+
+            var table = $('#example2').DataTable();
+
+            //table
+            //    .destroy
+            //    .draw;
+
+            var dataSelected = table.rows(".selected").data();
+
+            var params = table.$('input, select').serializeArray();
+            var columns = table.columns('.head');
+
+            newData = new Array();
+            for (i = 0; i < dataSelected.length; i++) {
+
+                var cell = $(this).closest('td');
+                var row = $(this).closest('tr');
+                var iColumn = table.column('')
+                //update the input value
+                $(this).attr('value', $(this).val());
+
+                var data = table.column().data().toArray();
+
+                var txtFecha = document.getElementById("txFechaOF").value;
+                fechaini = new Date(document.getElementById("txFechaOF").value + ' 00:00:00');
+                dataSelected[i].DFxOrdenFabricacion = fechaini;
+
+                newData.push(dataSelected[i]);
+
+            }
+
+            var fechainiproduccion = new Date(jQuery('#txtFechaIni').val() + ' ' + jQuery('#txtHoraIniPr').val());
+
+
+            var myJsonData = { detOrdenFabricacion: newData, CCiMaquina: txtSelectMaquina };
+
+            swal({
+                title: "Ordenes de Fabricación ",
+                text: "Desea generar las OF seleccionadas",
+                type: "info",
+                showCancelButton: true,
+                closeOnConfirm: false,
+                showLoaderOnConfirm: true
+            }, function (isConfirm) {
+                if (isConfirm) {
+                    $.ajax(
+                        {
+                            type: "POST",
+                            url: "/OrdenFabricacion/GenerarOrdenFabricacion",
+                            data: JSON.stringify(myJsonData),
+                            contentType: "application/json; charset=utf-8",
+                            dataType: "json",
+                            error: function (returnval) {
+                                swal("error", data.Message, "error");
+                            },
+                            success: function (data) {
+
+                                if (data.bResultado) {
+                                    swal("Saved", data.Message, "success");
+
+                                    RefreshTable();
+                                }
+                                else {
+                                    swal("Cancelled", data.Message, "error");
+                                }
+                            }
+                        }
+                    )
+                }
+            });
+
+
+        });
+
+
+        function RefreshTable() {
+
+
+            var table = $('#example2').DataTable();
+            table
+                .clear()
+                .draw();
+
+
+            $("#txtSelectMaquina").select2("val", "");
+            document.getElementById('txtMaquina').value = null;
+
+            $("#txtProductoPadre").select2("val", "");
+            document.getElementById('txtProdPadre').value = null;
+        }
+
+
+    </script>
+
+}
+else
+{
+    <h2> El usuario no tiene permisos para realizar esta operación </h2>
+}
+

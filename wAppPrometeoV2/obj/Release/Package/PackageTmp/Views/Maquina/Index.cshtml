@@ -1,0 +1,139 @@
+﻿@model IEnumerable<Prometeo.TblGeMaquina>
+@using Microsoft.AspNet.Identity;
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+@if (@User.Identity.GetUserName().ToUpper() != "OPER")
+{
+    @*<p>
+        @Html.ActionLink("Crear", "Create")
+    </p>*@
+
+   
+    @*<a href="../Maquina/ExportaDataMaquina/" target="_blank" class="btn btn-primary" style="margin-top:20px;">Download_PDF</a>*@
+   
+    <div class="content">
+       
+        <div class="row">
+            <div class="box box-default">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Mantenimiento Máquina </h3>
+                </div>
+                <div class="box-body with-border">
+                    <div class="row">
+                        <a href="@(Url.Action("Create","Maquina"))" class="btn btn-primary">  <i class="fa fa-bookmark"></i> <span> Registrar Máquina </span> </a>
+                            @*<a class="btn btn-primary"> @Html.Action("Create", "Maquina") </a>*@
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="example2" class="display" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Cod. Maquina</th>
+                                    <th>Descripción</th>
+                                    <th>Tonelaje</th>
+                                    <th>Observación</th>
+                                    <th>Estado</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+}
+else
+{
+    <h2> El usuario no tiene permisos para realizar esta operación </h2>
+}
+
+<script>
+
+    $(document).ready(function () {
+
+        $('#example2').DataTable().destroy();
+        $.ajax({
+            type: "POST",
+            url: "../Maquina/GetMaquina/",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (data) {
+                $('#example2').DataTable({
+                    //"autoWidth": false,
+                    //"info": false,
+                    //"JQueryUI": true,
+                    //"ordering": true,
+                    //"paging": true,
+
+                    //"scrollY": true,
+                    //"scrollX": true,
+
+                    //"scrollCollapse": true,
+                    //"responsive": true,
+                    //"processing": true,
+                    orderable: false,
+                    rowReorder: true,
+                    retrieve: true,
+                    searching: true,
+                    scrollY: true,
+                    scrollX: true,
+                    scrollCollapse: false,
+                    fixedColumns: true,
+                    paging: true,
+                    "data": data.data,
+                    "columns": [
+                        { "data": "CCiMaquina", "className": 'CCiMaquina', "title": "Cod. Máquina" },
+                        { "data": "CDsMaquina", "className": 'CDsMaquina', "title": "Descripción" },
+                        { "data": "NNuTonelaje", "className": 'NNuTonelaje', "title": "Tonelaje" },
+
+                        { "data": "CTxObservacion", "className": 'CTxObservacion', "title": "Observación" },
+                        { "data": "CCeMaquina", "className": 'CCeMaquina', "title": "Estado" },
+                        {
+                            "render": function (data, type, row) {
+                                var myUrl = '@Url.Action("Edit", "Maquina")/' + row.CCiMaquina;
+                                return '<a href=\"' + myUrl + '\" class=\"btn btn-default btn-sm\">Edit</a>';
+
+                            }
+                        }
+                    ],
+                });
+            }
+        });
+    });
+
+     $('#button1').click(function () {
+        $.ajax({
+            type: 'GET',
+            url: "../Maquina/ExportaDataMaquina/",
+            datatype: "html",
+            success: function (data) {
+               //window.location = '/Reportes/Download/MaquinaList.pdf';
+            }
+        });
+        return false;
+    });
+
+    function GetReporte() {
+        $.ajax({
+            type: "GET",
+            url: "../Maquina/ExportaDataMaquina/",
+
+            contentType: "application/json; charset=utf-8",
+            dataType: "html",
+            success: function (data) {
+                window.location = '/Reportes/Download/MaquinaList.pdf';
+                // console.log(data.RutaReporte);
+            }
+        });
+
+
+    }
+</script>

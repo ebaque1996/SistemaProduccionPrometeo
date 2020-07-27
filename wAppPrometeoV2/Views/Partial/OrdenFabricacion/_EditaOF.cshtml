@@ -1,0 +1,429 @@
+﻿
+@model wAppPrometeoV2.Models.DetOFModal
+
+<style>
+    .wrap {
+        position: relative;
+        display: inline-block;
+    }
+
+        .wrap span {
+            position: absolute;
+            bottom: 5px;
+            right: 0px;
+        }
+
+    .counter {
+        background-color: #5dc991;
+        color: #fff;
+        font-size: 10px;
+        padding: 2px 5px;
+        line-height: 12px;
+        height: 14px;
+        text-align: center;
+        border-top-right-radius: 4px;
+        border-bottom-left-radius: 4px;
+        font-weight: 400;
+    }
+</style>
+
+<form class="form-horizontal" id="lstOF" name="form_of">
+
+    <div class="box-body">
+
+        <div class="form-group">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="form-control no-border">Id OF:</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="form-control"
+                                   id="txtNNuIdOF" placeholder="Id Recibo" disabled value="@Model.NNuIdOF" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="form-control no-border">Num. SAP:</label>
+                        </div>
+                        <div class="col-md-8">
+
+                            <input type="text" class="form-control" id="txtDocNum" placeholder="DocNum" disabled value="@Model.DocNum" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="col-sm-3">
+                        <label class="form-control no-border">Máquina:</label>
+                    </div>
+                    <div class="col-md-8">
+                        @if (Model.NNuCantRecibosProduccion == 0)
+                        {
+                            <input type="text" id="txtModalSelect2Maquina" style="width:100%" />
+                        }
+                        else
+                        { <div class="col-md-8">
+                                <input type="text"  id="txtModalCDsMaquina" value="@Model.CDsMaquina" disabled />
+                                <input type="text" id="txtModalMaquina" value="@Model.CCiMaquina" hidden />
+                            </div>
+
+                        }
+                        <input type="text" id="txtModalMaquina" hidden />
+                        <input type="text" id="txtCCiArticulo" disabled value="@Model.CCiArticulo" hidden />
+                    </div>
+
+                 
+                   
+
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="form-control no-border">Fecha Ini Pr:</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="form-control" id="txtFechaIniProd" placeholder="Fecha Ini Prod"
+                                   value="@Model.DFxInicioProduccion.ToShortDateString()" disabled />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="form-control no-border">Fecha Fin Pr:</label>
+                        </div>
+                        <div class="col-md-8">
+                            @if (@Model.DFxFinProduccion != null)
+                            {
+                                <input type="text" class="form-control" id="txtFechainprod" placeholder="Fecha Fin Prod"
+                                       value="@Model.DFxFinProduccion.ToShortDateString()" disabled />
+                            }
+                            else
+                            {
+                                <input type="text" class="form-control" id="txtFechainprod" placeholder="Fecha Fin Prod"
+                                       value="" disabled />
+                            }
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="form-control no-border">Máquina Origen</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="form-control" id="txtCCiMaquina" disabled value="@Model.CCiMaquina" hidden />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="col-md-8">
+                        <input type="text" class="" id="txtCDsMaquina" disabled value="@Model.CDsMaquina" hidden />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="control-label" for="inputName"> Cantidad Planificada </label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="number" class="form-control" placeholder="Cant. Planificada"
+                                   id="txtModalNNuCantPlanificada" value="@Model.NNuCantPlanificada" />
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <div class="col-lg-4">
+                            <label class="form-control no-border">Estado OF</label>
+                        </div>
+                        <div class="col-md-8">
+
+                            <input type="text" id="txtCCeDetProduccion" hidden value="@Model.CCeDetProduccion">
+
+                            <input type="text" class="form-control"
+                                   id="txtModalCCeDetProduccion" value="@Model.CDsCeDetProduccion" disabled />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="col-md-8">
+                        <input type="checkbox" id="chkEnabled" name="chkEnabled"> Anular Orden de Fabricación <br>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8 col-lg-10 ">
+                    <div class="col-lg-8">
+                        <label class="control-label" for="inputName"> Observaciones </label>
+                    </div>
+
+                    <div class="col-md-10 col-lg-10">
+                        @if (Model.CTxDetObservacion == "")
+                        {
+                            <textarea name="the-textarea" class="form-control" id="txtModalObservacion"
+                                      onKeyUp="count_it()" maxlength="254" rows="5" cols="30"
+                                      placeholder="Enter your message here... "></textarea>
+                            <span id="count" class="counter"> <label for="message_area">No more than 254 characters</label> </span>
+                        }
+                        else
+                        {
+                            <textarea name="the-textarea" class="form-control" id="txtModalObservacion"
+                                      onKeyUp="count_it()"  maxlength="254" rows="5"
+                                      cols="30">@Model.CTxDetObservacion</textarea>
+                            <span id="count" class="counter"> </span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-primary" id="SavePartialOF"
+                    style="font-size:30px;">
+                <i class="fa fa-save"> </i>
+            </button>
+
+            @*<button type="button" id="SavePartialOF" class="btn btn-primary pull-left" data-dismiss="modal">
+                    <i class="fa fa-save" aria-hidden="true"></i> Guardar
+                </button>*@
+            <button type="button" class="btn btn-danger pull-right" data-dismiss="modal"
+                    style="font-size:30px;">
+                <i class="fa fa-close"></i>
+            </button>
+        </div>
+    </div>
+</form>
+
+
+
+<script type="text/javascript">
+    var txtCCeDetProduccion = '';
+    var txtCCiMaquina = '';
+    var txtCDsMaquina = '';
+    var txtMaquina = '';
+
+    $(document).on('click', '#SavePartialOF', function (event) {
+        event.preventDefault()
+
+
+
+        var txtNNuIdOF = document.getElementById("txtNNuIdOF").value;
+        var txtDocNum = document.getElementById("txtDocNum").value;
+        var txtModalMaquina = document.getElementById("txtModalMaquina").value;
+        var txtModalMaquinaOld = document.getElementById("txtCCiMaquina").value;
+        var txtModalNNuCantPlanificada = document.getElementById("txtModalNNuCantPlanificada").value;
+        var txtModalObservacion = document.getElementById("txtModalObservacion").value;
+        var txtItemCode = document.getElementById("txtCCiArticulo").value;
+
+        var txtFechaIniProd = document.getElementById("txtFechaIniProd").value;
+        var txtFechainprod = document.getElementById("txtFechainprod").value;
+
+        var bAnulaOf1 = false;
+
+        if (txtModalMaquina == "") {
+            txtModalMaquina = txtModalMaquinaOld;
+        }
+        var table = $('#tblDetOf').DataTable();
+
+        if ($("#chkEnabled").is(":checked")) {
+            bAnulaOf1 = true;
+        }
+
+//        console.log(bAnulaOf1);
+
+        var data = {
+
+            NNuIdOF: txtNNuIdOF,
+            CCiMaquina: txtModalMaquina,
+            NNuCantPlanificada: txtModalNNuCantPlanificada,
+            CTxObservacion: txtModalObservacion,
+            bAnulaOf: bAnulaOf1
+        }
+
+        $.ajax({
+            url: '/OrdenFabricacion/EditaOrdenFabricacion/',
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                NNuIdOF: txtNNuIdOF,
+                CCiMaquina: txtModalMaquina,
+                NNuCantPlanificada: txtModalNNuCantPlanificada,
+                CTxObservacion: txtModalObservacion,
+                bAnulaOf: bAnulaOf1
+
+            }
+        }).done(function (response) {
+            $('#lista_productosModal').modal('hide');
+        });
+    });
+
+    $(document).ready(function () {
+
+        txtCCeDetProduccion = document.getElementById('txtCCeDetProduccion').value;
+        txtCCiMaquina = document.getElementById('txtCCiMaquina').value;
+        txtCDsMaquina = document.getElementById('txtCDsMaquina').value;
+        txtItemCode = document.getElementById("txtCCiArticulo").value; 
+
+        document.getElementById('txtModalCCeDetProduccion').value = EstadoOF(txtCCeDetProduccion);
+
+        var Characters = $("#txtModalObservacion").val().replace(/(<([^>]+)>)/ig, "").length
+        $("#count").text("Characters left: " + (254 - Characters));
+
+      
+
+        $('#txtModalSelect2Maquina').select2('data', { id: txtCCiMaquina, text: txtCDsMaquina });
+        $("#txtModalSelect2Maquina").val(txtCCiMaquina).trigger("change");
+
+    });
+
+
+
+    function EstadoOF(CCeDetPOF) {
+        var txtCCeDetOF = "";
+
+        if (CCeDetPOF == "P") {
+            txtCCeDetOF = "Planificado";
+            return txtCCeDetOF;
+        }
+
+        if (CCeDetPOF == "R") {
+            txtCCeDetOF = "Liberado";
+            return txtCCeDetOF;
+        }
+
+    }
+
+    function count_it() {
+        var text_max = 254;
+
+        var el_t = document.getElementById('txtModalObservacion');
+        var length = el_t.getAttribute("maxlength");
+        var el_c = document.getElementById('count');
+        el_c.innerHTML = length;
+
+        el_t.onkeyup = function () {
+            document.getElementById('count').innerHTML = (length - this.value.length);
+        };
+    }
+
+    // validacion de texto de Observcacion
+    $("txtModalObservacion").keyup(function () {
+
+        var characterCount = $(this).val().length,
+            current = $('#current'),
+            maximum = $('#maximum'),
+            theCount = $('#the-count');
+
+        current.text(characterCount);
+
+
+        /*This isn't entirely necessary, just playin around*/
+        if (characterCount < 70) {
+            current.css('color', '#666');
+        }
+        if (characterCount > 70 && characterCount < 90) {
+            current.css('color', '#6d5555');
+        }
+        if (characterCount > 90 && characterCount < 100) {
+            current.css('color', '#793535');
+        }
+        if (characterCount > 100 && characterCount < 120) {
+            current.css('color', '#841c1c');
+        }
+        if (characterCount > 120 && characterCount < 139) {
+            current.css('color', '#8f0001');
+        }
+
+        if (characterCount >= 140) {
+            maximum.css('color', '#8f0001');
+            current.css('color', '#8f0001');
+            theCount.css('font-weight', 'bold');
+        } else {
+            maximum.css('color', '#666');
+            theCount.css('font-weight', 'normal');
+        }
+
+
+    });
+
+    $("#txtModalSelect2Maquina").select2({
+        dropdownAutoWidth: true,
+        placeholder: "Máquina",
+        
+        ajax: {
+            url: '/OrdenFabricacion/GetMaquinaRelaProducto/',
+            dataType: 'json',
+            data: function (term, page) {
+                return {
+                    q: term, // search term
+                    ItemCode: txtItemCode,
+                };
+            },
+            results: function (data, page) { // parse the results into the format expected by Select2.
+                // console.log(data.items);
+
+                return { results: data.items };
+            },
+            cache: true
+        },
+        dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+        escapeMarkup: function (m) { return m; }, // we do not want to escape markup since we are displaying html in results
+        templateSelection: function (data) {
+            console.log(data);
+            return data.text;
+        },
+        initSelection: function (element, callback) {
+            var data = { id: element.val(), text: txtCDsMaquina };
+            callback(data);
+        }
+
+    });
+
+
+
+    function formatDataSelection(data) {
+        return data.name;
+    }
+
+
+    $('#txtModalSelect2Maquina').on("change", function (e) {
+        if ($(txtModalSelect2Maquina).select2('data') != null) {
+            txtMaquina = $(txtModalSelect2Maquina).select2('data').text;
+        } else {
+            txtMaquina = "";
+            document.getElementById('txtModalMaquina').value = null;
+        }
+    });
+
+
+    $("#txtModalSelect2Maquina").on("select2-selecting", function (e) {
+        document.getElementById('txtModalMaquina').value = e.val;
+        document.getElementById('txtModalMaquina').text = e.val;
+    });
+</script>

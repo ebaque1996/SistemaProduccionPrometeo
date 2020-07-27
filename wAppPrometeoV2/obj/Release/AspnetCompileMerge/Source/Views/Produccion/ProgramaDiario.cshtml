@@ -1,0 +1,132 @@
+﻿
+
+<div class="content">
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Programación Diaraia de Producción </h3>
+            </div>
+            <div class="box-body">
+                <div class="form-group">
+                    <input type="text" id="txtSelectMaquina" />
+                    <input type="text" id="txtMaquina" hidden />
+                    <label>  </label>
+                </div>
+
+                <input type="button" class="btn btn-primary" id="btnConsultar" value="Consultar" />
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h4 class="box-title"> Detalle de Prograamción </h4>
+            </div>
+            <div class="box-body">
+                <table id="tblDetProgramacion" 
+                       class="table table-striped table-bordered dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th> Máquina </th>
+                            <th> Articulo </th>
+                            <th> Orden Fabricación Int/SAP </th>
+                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var table; 
+    $(document).ready(function () {
+        $("#txtSelectMaquina").on("select2-selecting", function (e) { document.getElementById('txtMaquina').value = e.val; });
+
+    });
+    $('#txtSelectMaquina').select2({
+        width: '50%',
+        allowClear: true,
+        // minimumInputLength: 3,
+        placeholder: "Máquina",
+
+        ajax: {
+            url: '/Producccion/GetMaquina',
+            dataType: 'json',
+
+            data: function (term, page) {
+                return {
+                    q: term, // search term
+                };
+            },
+            results: function (data, page) { // parse the results into the format expected by Select2.
+                // since we are using custom formatting functions we do not need to alter the remote JSON data
+                return { results: data.items };
+            },
+            cache: true
+        },
+        dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+        escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+    });
+
+    $('#btnConsultar').click(function () {
+        var txtMaquina = document.getElementById("txtMaquina").value;
+
+        table = $("#tblDetProgramacion").dataTable();
+        table.fnDestroy();
+
+        var jsonCad = "{'CCiMaquina':'" + txtMaquina + "'";
+        jsonCad = jsonCad + "}";
+
+        $.ajax({
+            type: "POST",
+            url: "/Produccion/GetDetalleProgramacion",
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            data: jsonCad,
+
+            error: function (xhr, result, status) {
+                alert('pilas ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
+            }
+        }).done(function (result) {
+            jdata = result.items
+
+            table = $('#tblDetProgramacion').dataTable({
+                orderable: false,
+                rowReorder: true,
+                retrieve: true,
+                searching: true,
+                scrollY: "50vh",
+                scrollX: true,
+                scrollCollapse: true,
+                paging: true,
+                select: { style: 'single' },
+                "data": result.items,
+                "language": {
+                    "decimal": ",",
+                    "thousands": "."
+                },
+                "columns": [
+                    { "data": "CCiMaquina", "className": 'CCiMaquina', "title": "Máquina", orderable: false, "width": "5%" },
+                    { "data": "CCiArticulo", "className": 'CCiArticulo', "title": "Molde", orderable: false, "width": "5%" },
+                    {
+                        "title": "Cod. Molde", orderable: false, "width": "5%"
+                         ,"render": function (data, type, row) {
+                             var sCad = row.NNuIdOF + '|' + row.DocNum;
+                             return sCad;
+                        }
+                    },
+                ],
+            });
+
+        });
+
+           
+           
+    });
+
+</script>

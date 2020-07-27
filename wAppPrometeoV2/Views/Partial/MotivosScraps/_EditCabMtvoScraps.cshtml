@@ -1,0 +1,79 @@
+﻿@model Prometeo.TblPrMotivoScrap
+
+<section class="content">
+    <div class="box-body">
+       <div class="form-group">
+            <label for="CCiMotivoScrap" class="control-label">Código</label>
+            <input name="txtCCiMotivoScrap" class="form-control" disabled
+                   value="@Model.CCiMotivoScrap" />
+        </div>
+
+
+       <div class="form-group">
+           <label for="CDsMotivoScrap" class="control-label">Descripción </label>
+           
+           <input name="txtCDsMotivoScrap" class="form-control"
+                   value="@Model.CDsMotivoScrap"> 
+        
+       </div>
+
+       <div class="form-group">
+           <label class="control-label">Estado </label>
+           <div class="col-md-4">
+               <input type="checkbox" checked data-toggle="toggle" data-on="Activo" data-off="Inactivo">
+           </div>
+       </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary"
+                id="SaveMtvoScrap"
+                style="font-size:30px;">
+            <i class="fa fa-save"> </i>
+        </button>
+        <button type="button" class="btn btn-danger pull-right"
+                data-dismiss="modal"
+                style="font-size:30px;">
+            <i class="fa fa-close"></i>
+        </button>
+    </div>
+
+</section>
+
+
+
+<script type="text/javascript">
+    var txtCDsDetMotivoScrap = "";
+    var txtCCeEstado = "";
+
+    $(document).on('click', '#SaveMtvoScrap', function (event) {
+        event.preventDefault()
+
+        var txtCCiMotivoScrapModal = document.getElementsByName("txtCCiMotivoScrap")[0].value;
+        var txtModalCDsMotivoScrap = document.getElementsByName("txtCDsMotivoScrap")[1].value;
+
+        var CCeDetMotivoScrap = $('input[name="chkEstado"]').is(':checked')
+        var CDsCCeDetMotivoScrap = "A";
+
+        if (CCeDetMotivoScrap == false) {
+            CDsCCeDetMotivoScrap = "I";
+        }
+
+        console.log(txtCCiMotivoScrapModal, "-", txtModalCDsMotivoScrap);
+
+        $.ajax({
+            url: '/MotivoScraps/EditCabMtvoScrapsModal/',
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                CCiMotivoScrap: txtCCiMotivoScrapModal,
+                CDsMotivoScrap: txtModalCDsMotivoScrap,
+                CCeMotivoScrap: CDsCCeDetMotivoScrap
+            }
+        }).done(function (response) {
+            $('#UpdateMotivoScrap').modal('hide');
+        });
+
+
+    });
+</script>

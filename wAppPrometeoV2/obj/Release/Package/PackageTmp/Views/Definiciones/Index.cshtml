@@ -1,0 +1,59 @@
+﻿@model IEnumerable<wAppPrometeoV2.Models.ViewModel>
+@using Microsoft.AspNet.Identity;
+
+    @if (!Request.IsAuthenticated)
+    {
+    Response.Redirect("~/Account/Login");
+    }
+
+    @{
+    ViewBag.Title = "Index";
+    }
+
+    @if (@User.Identity.GetUserName().ToUpper() != "OPER")
+    {
+
+    <h2>Index</h2>
+
+    <p>
+        @Html.ActionLink("Create New", "CreateDetDefinicion")
+    </p>
+
+
+
+    <table class="table">
+        <tr>
+            <th> Código CabDefinición </th>
+            <th> Descripción CabDefinición </th>
+            <th> Código DetDefinición </th>
+            <th> Descripción DetDefinición </th>
+            <th> Estado </th>
+
+            <th> Valor - Número </th>
+            <th></th>
+        </tr>
+
+        @foreach (var item in Model)
+        {
+        <tr>
+            <td> @item.cabDefinicion.CCiDefinicion </td>
+            <td> @item.cabDefinicion.CDsDefinicion </td>
+            <td> @item.detDefinicion.CCiDetDefinicion </td>
+            <td> @item.detDefinicion.CDsDetDefinicion </td>
+            <td> @item.detDefinicion.CCeDetDefinicion </td>
+
+            <td>@string.Format("{0:0.##}", @item.detDefinicion.NNuValor)</td>
+
+            <td>
+                @Html.ActionLink("Edit", "Edit", new { id = @item.cabDefinicion.CCiDefinicion + "|" + @item.detDefinicion.CCiDetDefinicion })
+             
+            </td>
+        </tr>
+        }
+
+    </table>
+    }
+    else
+    {
+    <h2> El usuario no tiene permisos para realizar esta operación </h2>
+    }

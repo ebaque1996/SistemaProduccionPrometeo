@@ -1,0 +1,510 @@
+﻿using Prometeo;
+using Sap.Data.Hana;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Linq;
+using System.Web;
+using System.Web.Mvc;
+using wAppPrometeoV2.Clases;
+
+namespace wAppPrometeoV2.Controllers
+{
+    public class MaquinaArticuloController : Controller
+    {
+        private PrometeoEntities db = new PrometeoEntities();
+        public string c = "\"";
+        private string dbNameSAP = ConfigurationManager.AppSettings["CompanyDB"];
+        //FuncionesSAP clsFuncionesSap = new FuncionesSAP();
+
+        private void ConnectSQL()
+        {
+
+            GlobalSQL.InitializeSQL();
+        }
+        private void ConnectSAP(string dbName = "")
+        {
+
+
+            Globals.InitializeCompany();
+
+            if(dbName != "")
+            {
+                Globals.SAPB1Conect(dbNameSAP);
+            }
+            else
+            {
+                Globals.SAPB1Conect();
+            }
+            
+
+        }
+        
+
+        // GET: MaquinaArticulo
+        public ActionResult Index()
+        {
+            List<TblProRelaMaquinaMolde> listMaquinaArticulo = new List<TblProRelaMaquinaMolde>();
+            llenarCombos();
+            return View(listMaquinaArticulo);
+            
+        }
+        public ActionResult Index2()
+        {
+            List<TblProRelaMaquinaMolde> listMaquinaArticulo = new List<TblProRelaMaquinaMolde>();
+            return View(listMaquinaArticulo);
+        }
+
+        public void llenarCombos()
+        {
+
+            var list = db.TblGeMaquina.Where(x => x.CCeMaquina == "A").ToList();
+            list.Add(new TblGeMaquina { CCiMaquina = "-- Seleccione --" });
+            list = list.OrderBy(x => x.CCiMaquina).ToList();
+            ViewBag.Maquinas = new SelectList(list, "CCiMaquina", "CCiMaquina");
+
+        }
+
+
+        public JsonResult InsertCustomer(string CCiMaquina, string CCiProducto
+            , string CDsProducto, int NNuPrioridad, int NVtTiempoCambioMolde
+            , int NNuTiempoSubida, int NNuTiempoBajada)
+        {
+
+
+            List<TblProRelaMaquinaMolde> response;
+
+            try
+            {
+                List<TblProRelaMaquinaMolde> tblProRelaMaquinaMoldes = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
+                TblProRelaMaquinaMolde tblProRelaMaquinaMoldes1 = (from rela in db.TblProRelaMaquinaMolde
+                                                                   where rela.CCiMaquina == CCiMaquina
+                                                                   orderby rela.NNuSecuencia
+                                                                   select rela).ToList().LastOrDefault();
+                ;
+
+                TblProRelaMaquinaMolde tblProRelaMaquinaMolde = new TblProRelaMaquinaMolde();
+                
+
+                int NNuSecuencia = 1;
+                if (tblProRelaMaquinaMoldes1 != null)
+                {
+                    if (tblProRelaMaquinaMoldes1.NNuSecuencia == 0)
+                    {
+                        NNuSecuencia = 1;
+                    }
+                    else
+                    {
+                        NNuSecuencia = tblProRelaMaquinaMoldes1.NNuSecuencia;
+                        NNuSecuencia++;
+                    }
+                }
+
+                tblProRelaMaquinaMolde.NNuSecuencia = NNuSecuencia;
+                tblProRelaMaquinaMolde.CCiMaquina = CCiMaquina;
+                tblProRelaMaquinaMolde.ItemCode = CCiProducto;
+                tblProRelaMaquinaMolde.ItemName = CDsProducto;
+                tblProRelaMaquinaMolde.CCeRelaMaquinaMolde = "A";
+                tblProRelaMaquinaMolde.NNuPrioridad = NNuPrioridad;
+                tblProRelaMaquinaMolde.NNuTiempoCambioMolde = NVtTiempoCambioMolde;
+                tblProRelaMaquinaMolde.NNuTiempoSubida = NNuTiempoSubida;
+                tblProRelaMaquinaMolde.NNuTiempoBajada = NNuTiempoBajada;
+
+                db.TblProRelaMaquinaMolde.Add(tblProRelaMaquinaMolde);
+                db.SaveChanges();
+            }
+            catch (Exception)
+            {
+                response = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
+            }
+
+            response = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
+            return Json(new { items = response }, JsonRequestBehavior.AllowGet);
+        }
+
+
+        public JsonResult DeleteRelacionMaqMolde(string CCiMaquina, string CCiProducto, int NNuSecuencia)
+        {
+            List<TblProRelaMaquinaMolde> tblProRelaMaquinaMoldes = db.TblProRelaMaquinaMolde
+                                                                        .AsNoTracking()
+                                                                        .Where(x => x.CCiMaquina == CCiMaquina && 
+                                                                               x.NNuSecuencia == NNuSecuencia &&
+                                                                               x.ItemCode == CCiProducto).ToList();
+            List<TblProRelaMaquinaMolde> response;
+            bool bResult = false; string strResult = string.Empty   ;
+            try
+            {
+                foreach (var item in tblProRelaMaquinaMoldes)
+                {
+                    db.Entry(item).State = System.Data.Entity.EntityState.Deleted;
+                }
+                db.SaveChanges();
+
+                bResult = true;
+                strResult = string.Concat("Datos Eliminados Correctamente;  ");
+                strResult = string.Concat(strResult,"Máquina: ", tblProRelaMaquinaMoldes[0].CCiMaquina);
+                strResult = string.Concat(strResult,"Molde: ", tblProRelaMaquinaMoldes[0].ItemCode);
+                strResult = string.Concat(strResult , " - " ,tblProRelaMaquinaMoldes[0].ItemName);
+
+
+
+            }
+            catch (Exception ex)
+            {
+                bResult = false;
+                strResult = string.Concat("Error: ", ex.Message);
+            }
+            
+            response = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
+
+            return Json(
+                new {
+                      items = response
+                    , bResultado = bResult
+                    , strMessage = strResult
+                }
+            , JsonRequestBehavior.AllowGet);
+
+        }
+
+        //[HttpPost]
+        //public JsonResult InsertCustomer(TblProRelaMaquinaMolde tblProRelaMaquinaMolde)
+        //{
+        //    List<TblProRelaMaquinaMolde> objsecuencia = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == tblProRelaMaquinaMolde.CCiMaquina).ToList();
+        //    int secuencia = 0;
+        //    if (objsecuencia.Count() == 0)
+        //    {
+        //        secuencia = 1;
+        //    }
+        //    else
+        //    {
+        //        secuencia = Convert.ToInt32(objsecuencia.OrderBy(x => x.NNuSecuencia).LastOrDefault().NNuSecuencia) + 1;
+        //    }
+        //    tblProRelaMaquinaMolde.NNuSecuencia = secuencia;
+        //    tblProRelaMaquinaMolde.CCeRelaMaquinaMolde = "A";
+        //    db.TblProRelaMaquinaMolde.Add(tblProRelaMaquinaMolde);
+        //    db.SaveChanges();
+
+        //    return Json(tblProRelaMaquinaMolde);
+        //}
+
+        [HttpGet]
+        public JsonResult GetMaquina1(string q)
+        {
+            Prometeo.PrometeoEntities db = new Prometeo.PrometeoEntities();
+            string sValue = q;
+
+            if (string.IsNullOrEmpty(q))
+            {
+                sValue = string.Empty;
+            }
+
+            var Maquina = (from maq in db.TblGeMaquina 
+                           where maq.CDsMaquina.Contains(sValue) && maq.CCeMaquina.Equals("A")
+                           select new { id = maq.CCiMaquina, text = maq.CDsMaquina }
+                          ).ToList();
+            Maquina.RemoveAll(item => item == null);
+            return Json(new { items = Maquina }, JsonRequestBehavior.AllowGet);
+        }
+
+        //[HttpPost]
+        //public ActionResult UpdateCustomer(TblProRelaMaquinaMolde tblProRelaMaquinaMolde)
+        //{
+        //    try
+        //    {
+
+        //        TblProRelaMaquinaMolde updatedCustomer = (from c in db.TblProRelaMaquinaMolde
+        //                                                  where c.NNuSecuencia == tblProRelaMaquinaMolde.NNuSecuencia
+        //                                                  select c).FirstOrDefault();
+        //        updatedCustomer.ItemCode = tblProRelaMaquinaMolde.ItemCode;
+        //        updatedCustomer.ItemName = tblProRelaMaquinaMolde.ItemName;
+        //        db.SaveChanges();
+
+        //        return new EmptyResult();
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        ViewBag.Error = ex;
+        //        return new EmptyResult();
+        //    }
+
+        //}
+
+        //[HttpPost]
+        //public ActionResult UpdateCustomer2(TblProRelaMaquinaMolde tblProRelaMaquinaMolde)
+        //{
+        //    try
+        //    {
+
+        //        TblProRelaMaquinaMolde updatedCustomer = (from c in db.TblProRelaMaquinaMolde
+        //                                                  where c.NNuSecuencia == tblProRelaMaquinaMolde.NNuSecuencia
+        //                                                  select c).FirstOrDefault();
+        //        updatedCustomer.ItemCode = tblProRelaMaquinaMolde.ItemCode;
+        //        updatedCustomer.ItemName = tblProRelaMaquinaMolde.ItemName;
+        //        db.SaveChanges();
+
+        //        return new EmptyResult();
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        ViewBag.Error = ex;
+        //        return new EmptyResult();
+        //    }
+
+        //}
+
+        [HttpPost]
+        //public ActionResult DeleteCustomer(string CCiMaquina, int NNuSecuencia)
+        public ActionResult DeleteCustomer(TblProRelaMaquinaMolde tblProRelaMaquinaMolde2)
+        {
+
+            TblProRelaMaquinaMolde tblProRelaMaquinaMolde = (from c in db.TblProRelaMaquinaMolde
+                                                             where c.NNuSecuencia == tblProRelaMaquinaMolde2.NNuSecuencia && c.CCiMaquina == tblProRelaMaquinaMolde2.CCiMaquina
+                                                             select c).FirstOrDefault();
+            db.TblProRelaMaquinaMolde.Remove(tblProRelaMaquinaMolde);
+            db.SaveChanges();
+            return new EmptyResult();
+        }
+
+
+        public JsonResult GetProductoSAP(string CCiProducto)
+        {
+            if (Globals.oCompany == null) { ConnectSAP(); }
+            string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
+            HanaConnection conn = new HanaConnection(ConnectionStrinHANA);
+            conn.Open();
+
+            CCiProducto = CCiProducto.ToUpper();
+
+            string sQuery = string.Empty;
+
+            sQuery = string.Concat(sQuery, "Select ");
+            sQuery = string.Concat(sQuery, "    ", '\u0022', "Code", '\u0022');
+            sQuery = string.Concat(sQuery, "  , ", '\u0022', "Name", '\u0022');
+            sQuery = string.Concat(sQuery, " From ", '\u0022', Globals.CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "@EXXCODPROD", '\u0022');
+            sQuery = string.Concat(sQuery, " where 1=1");
+
+            if (!string.IsNullOrEmpty(CCiProducto))
+            {
+                sQuery = string.Concat(sQuery, "  and ", '\u0022', "Name", '\u0022', " like '%", CCiProducto, "%'");
+            }
+            DataSet dtsConsulta = new DataSet();
+            HanaCommand cmd = new HanaCommand(sQuery, conn);
+            HanaDataReader reader = cmd.ExecuteReader();
+
+            List<SelectListItem> lstProductoSAP = new List<SelectListItem>();
+
+            while (reader.Read())
+            {
+                lstProductoSAP.Add(new SelectListItem
+                {
+                    Text = reader["Name"].ToString(),
+                    Value = reader["Code"].ToString()
+                });
+            }
+            conn.Close();
+
+            var LstMoldes = (from maq in lstProductoSAP
+                              select new { id = maq.Value, text = maq.Text }
+                         ).ToList().ToList();
+
+
+
+
+            //var Maquina = (from maq in db.TblGeMaquina
+            //               where maq.CDsMaquina.Contains(sValue)
+            //               select new { id = maq.CCiMaquina, text = maq.CDsMaquina }
+            //           ).ToList();
+            //Maquina.RemoveAll(item => item == null);
+            return Json(new { items = LstMoldes }, JsonRequestBehavior.AllowGet);
+
+
+
+        }
+
+        // Metodo para autocomplete, envio ya sea codigo o nombre de articulo y el campo (si estoy llenando codigo o nombre)    
+        public JsonResult BuscarArticulo(string term, int campo)
+        {
+
+            if(Globals.oCompany == null) { ConnectSAP(); }
+            List<Productos> productos = new List<Productos>();
+
+
+            // List<Productos> productos = clsFuncionesSap.ConsultarComponentes(term, campo);
+            string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
+            HanaConnection conn = new HanaConnection(ConnectionStrinHANA);
+            conn.Open();
+
+
+            string sQuery = string.Empty;
+
+            sQuery = string.Concat(sQuery, "Select ");
+            sQuery = string.Concat(sQuery, "    ", '\u0022', "ItemCode", '\u0022');
+            sQuery = string.Concat(sQuery, "  , ", '\u0022', "ItemName", '\u0022');
+            sQuery = string.Concat(sQuery, " From ", '\u0022', Globals.CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022');
+            sQuery = string.Concat(sQuery, " where 1=1");
+
+            if (campo == 1)
+            {
+                sQuery = string.Concat(sQuery, "  and  ", '\u0022', "ItemCode", '\u0022', "like '%", term, "%'");
+            }
+            else
+            {
+                sQuery = string.Concat(sQuery, "  and  ", '\u0022', "ItemName", '\u0022', "like '%", term, "%'");
+            }
+
+            DataSet dtsConsulta = new DataSet();
+            HanaCommand cmd = new HanaCommand(sQuery, conn);
+            HanaDataAdapter da = new HanaDataAdapter(cmd);
+            da.Fill(dtsConsulta);
+           
+
+            List<Productos> listProductos = new List<Productos>();
+
+            foreach (DataRow dtRow in dtsConsulta.Tables[0].Rows)
+            {
+                Productos poProductos = new Productos();
+                poProductos.CodigoArticuloProd = dtRow["ItemCode"].ToString();
+                poProductos.NombreArticuloProd = dtRow["ItemName"].ToString();
+                listProductos.Add(poProductos);
+            }
+
+            object resultado = null;
+
+            if (campo == 1)
+            {
+                resultado = listProductos.Select(r => new {
+                    itemname = r.NombreArticuloProd,
+                    label = r.CodigoArticuloProd + " - " + r.NombreArticuloProd,
+                    itemcode = r.CodigoArticuloProd });
+            }
+            else
+            {
+                resultado = listProductos.Select(r => new {
+                    itemcode = r.CodigoArticuloProd,
+                    label = r.CodigoArticuloProd + " - " + r.NombreArticuloProd,
+                    itemname = r.NombreArticuloProd 
+                });
+            }
+
+            conn.Close();
+
+            return Json(resultado, JsonRequestBehavior.AllowGet);
+
+        }
+
+        //Producto
+        public JsonResult BuscarProducto(string term, int campo)
+        {
+
+            if (Globals.oCompany == null) { ConnectSAP(); }
+            List<Productos> productos = new List<Productos>();
+
+
+            // List<Productos> productos = clsFuncionesSap.ConsultarComponentes(term, campo);
+            string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
+            HanaConnection conn = new HanaConnection(ConnectionStrinHANA);
+            conn.Open();
+
+
+            string sQuery = string.Empty;
+
+            sQuery = string.Concat(sQuery, "Select ");
+            sQuery = string.Concat(sQuery, "    ", '\u0022', "ItemCode", '\u0022');
+            sQuery = string.Concat(sQuery, "  , ", '\u0022', "ItemName", '\u0022');
+            sQuery = string.Concat(sQuery, " From ", '\u0022', Globals.CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022');
+            sQuery = string.Concat(sQuery, " where 1=1");
+
+            if (campo == 1)
+            {
+                sQuery = string.Concat(sQuery, "  and  ", '\u0022', "ItemCode", '\u0022', "like '%", term, "%'");
+            }
+            else
+            {
+                sQuery = string.Concat(sQuery, "  and  ", '\u0022', "ItemName", '\u0022', "like '%", term, "%'");
+            }
+
+            DataSet dtsConsulta = new DataSet();
+            HanaCommand cmd = new HanaCommand(sQuery, conn);
+            HanaDataAdapter da = new HanaDataAdapter(cmd);
+            da.Fill(dtsConsulta);
+
+
+            List<Productos> listProductos = new List<Productos>();
+
+            foreach (DataRow dtRow in dtsConsulta.Tables[0].Rows)
+            {
+                Productos poProductos = new Productos();
+                poProductos.CodigoArticuloProd = dtRow["ItemCode"].ToString();
+                poProductos.NombreArticuloProd = dtRow["ItemName"].ToString();
+                listProductos.Add(poProductos);
+            }
+
+            object resultado = null;
+
+            if (campo == 1)
+            {
+                resultado = listProductos.Select(r => new {
+                    itemname = r.NombreArticuloProd,
+                    label = r.CodigoArticuloProd + " - " + r.NombreArticuloProd,
+                    itemcode = r.CodigoArticuloProd
+                });
+            }
+            else
+            {
+                resultado = listProductos.Select(r => new {
+                    itemcode = r.CodigoArticuloProd,
+                    label = r.CodigoArticuloProd + " - " + r.NombreArticuloProd,
+                    itemname = r.NombreArticuloProd
+                });
+            }
+
+            conn.Close();
+
+            return Json(resultado, JsonRequestBehavior.AllowGet);
+
+        }
+
+
+        [HttpPost]
+        public JsonResult BuscarItemsPorMaq(string term)
+        {
+
+            var relaMaquinaMolde = (from rela in db.TblProRelaMaquinaMolde
+                                    where rela.CCiMaquina.Equals(term) && rela.CCeRelaMaquinaMolde.Equals("A")
+                                    select new
+                                    {
+                                        rela.NNuSecuencia
+                                    ,
+                                        rela.ItemCode
+                                    ,
+                                        rela.ItemName
+                                    }).OrderBy(x => x.NNuSecuencia);
+
+            return Json(new { lista = relaMaquinaMolde.ToList() }, JsonRequestBehavior.AllowGet);
+        }
+
+
+        [HttpPost]
+        public JsonResult ConsultaRelaMaqArticulo(string CCiMaquina)
+        {
+
+
+            var tblProRelaMaquinaMolde = from rela in db.TblProRelaMaquinaMolde
+                                         where rela.CCiMaquina.Equals(CCiMaquina)
+                                         select rela;
+
+            var result = tblProRelaMaquinaMolde.ToList().OrderBy(x => x.NNuSecuencia);
+
+            var iCOnt1 = int.Parse(result.Count().ToString()) + 1;
+
+            return Json(new { items = result.ToList(), iCont = iCOnt1 }, JsonRequestBehavior.AllowGet);
+
+        }
+
+    }
+}

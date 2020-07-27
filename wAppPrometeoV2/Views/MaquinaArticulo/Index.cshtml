@@ -1,0 +1,375 @@
+﻿@using System
+@using System.Web.Helpers
+@model IEnumerable<Prometeo.TblProRelaMaquinaMolde>
+
+@{
+    //Layout = null;
+    WebGrid webGrid = new WebGrid(source: Model, canPage: false, canSort: false/*, ajaxUpdateContainerId: "grid"*/);
+}
+
+<link rel="stylesheet" href="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/themes/smoothness/jquery-ui.css">
+
+<h2>Relación Máquina - Molde</h2>
+
+    <section class="content">
+        <div class="class=" col-md-6">
+            <div class="box box-info">
+
+                <div class="box-header with-border">
+                    <h3 class="box-title">Relación Máquina - Artículo</h3>
+                </div>
+
+                <form class="input-horizontal">
+                    <div class="box-body">
+
+                        <div class="input-group">
+                            <label for="CDsMaquina" class="control-label">Máquina</label>
+                            @*@Html.EditorFor(model => model.FirstOrDefault().CCiMaquina, new { htmlAttributes = new { @id = "txtCCIMaquina", @class = "form-control" } })*@
+
+
+                            @Html.DropDownListFor(m => m.FirstOrDefault().CCiMaquina, ViewBag.Maquinas as IEnumerable<SelectListItem>, new { @class = "form-control", @id = "txtCCIMaquina", @name = "txtCCIMaquina" })
+
+
+                        </div>
+
+                        @*@Html.ActionLink("Buscar", "BuscarItemsPorMaq", null, new { onclick = "this.href += '?term=' + document.getElementById('txtCCIMaquina').value;", @class = "btn btn-primary" })*@
+
+                        <br />
+                        <br />
+
+                        @*<div id="ajaxgrid">
+                                @{
+                                    var grid = new WebGrid(Model, rowsPerPage: 10, selectionFieldName: "SelectedRow", ajaxUpdateContainerId: "ajaxgrid");
+                                }
+                            </div>*@
+
+                        @*<div id="divgrid">*@
+                        @*@webGrid.GetHtml(
+                            htmlAttributes: new { @id = "WebGrid", @class = "Grid" },
+                            columns: webGrid.Columns(
+                                     webGrid.Column("NNuSecuencia", "NNuSecuencia"),
+                                     webGrid.Column("ItemCode", "ItemCod"),
+                                     webGrid.Column("ItemName", "ItemName")))*@
+
+                        @webGrid.GetHtml(
+                           htmlAttributes: new
+                           {
+                               @id = "WebGrid",
+                               @class = "Grid"
+                           },
+                              columns: webGrid.Columns(
+                                            webGrid.Column(header: "Secuencia", format: @<span class="label" style="color: black">@item.NNuSecuencia</span>, style: "NNuSecuencia"),
+                                 webGrid.Column(header: "Cod. Artículo", format:@<span>
+                                    <span class="label" style="color:black">@item.ItemCode</span>
+                                    <input class="text" type="text" id="txtItemCodeGrid" name="txtItemCodeGrid" value="@item.ItemCode" style="display:none" />
+                                </span>, style: "ItemCode"),
+                     webGrid.Column(header: "Nombre Artículo", format: @<span>
+                        <span class="label" style="color:black">@item.ItemName</span>
+                        <input class="text" id="txtItemNameGrid" name="txtItemNameGrid" type="text" value="@item.ItemName" style="display:none" />
+                    </span>, style: "ItemName"), webGrid.Column(format:@<span class="link">
+            @*<a class="Edit" id="btnEditGrid" name="btnEditGrid" href="javascript:;">Edit</a>
+                <a class="Update" id="btnUpdateGrid" name="btnUpdateGrid" href="javascript:;" style="display:none">Update</a>
+                <a class="Cancel" href="javascript:;" style="display:none">Cancel</a>*@
+            <a class="Delete" href="javascript:;">Eliminar</a>
+        </span>)))
+
+                        @*</div>*@
+
+                        <br />
+                        <br />
+
+                        <table border="0" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td style="width: 150px">
+                                    Cód. Artículo:<br />
+                                    <input type="text" id="txtItemCode" name="txtItemCode" style="width:140px" />
+                                </td>
+                                <td style="width: 150px">
+                                    Nombre Artículo:<br />
+                                    <input type="text" id="txtItemName" style="width:140px" />
+                                </td>
+                                <td style="width: 100px">
+                                    <br />
+                                    <input type="button" id="btnAdd" value="Add" />
+                                </td>
+                            </tr>
+                        </table>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </section>
+
+
+    @*<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.min.js"></script>
+    <script type="text/javascript" src="https://ajax.cdnjs.com/ajax/libs/json2/20110223/json2.js"></script>
+    <script src="~/Scripts/jquery.unobtrusive-ajax.js"></script>
+    <script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.12.1/jquery-ui.js"></script>*@
+
+    <script type="text/javascript">
+    function PagerClick(index) {
+        document.getElementById("hfCurrentPageIndex").value = index;
+        document.forms[0].submit();
+    }
+
+    $(function () {
+        var row = $("#WebGrid TBODY tr:eq(0)");
+        if ($("#WebGrid TBODY tr").length > 1) {
+            row.remove();
+        } else {
+            row.find(".label").html("");
+            row.find(".text").val("");
+            row.find(".link").hide();
+        }
+    });
+
+    function AppendRow(row, nnusecuencia, itemcode, itemname) {
+        //Bind CustomerId.
+        $(".NNuSecuencia", row).find(".label").html(nnusecuencia);
+
+        //Bind Name.
+        $(".ItemCode", row).find(".label").html(itemcode);
+        $(".ItemCode", row).find(".text").val(itemcode);
+
+        //Bind Country.
+        $(".ItemName", row).find(".label").html(itemname);
+        $(".ItemName", row).find(".text").val(itemname);
+        row.find(".link").show();
+        $("#WebGrid TBODY").append(row);
+
+    };
+
+    //Add event handler.
+    $("body").on("click", "#btnAdd", function () {
+        var txtMaquina = $("#txtCCIMaquina");
+        var txtItemCode = $("#txtItemCode");
+        var txtItemName = $("#txtItemName");
+
+        console.log(txtItemName);
+
+        if (txtItemCode.val() == "" || txtItemName.val() == "" || txtMaquina.val() == "-- Seleccione --") {
+            alert("Debe ingresar el código, nombre del artículo y màquina para el ingreso");
+        } else {
+        $.ajax({
+            type: "POST",
+            url: "/MaquinaArticulo/InsertCustomer",
+            data: '{ccimaquina: "' + txtMaquina.val() + '", itemcode: "' + txtItemCode.val() + '", itemname: "' + txtItemName.val() + '" }',
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (r) {
+                var row = $("#WebGrid TBODY tr:last-child").clone();
+                if (row.find(".label").is(":empty")) {
+                    $("#WebGrid TBODY tr:last-child").remove();
+                }
+                //AppendRow(row, r.NNuSecuencia, r.ItemCode, r.ItemName);
+
+                var html =
+                    '<tr>' +
+                    '<td class="NNuSecuencia"><span class="label" style="color: black">' + r.NNuSecuencia + '</span></td>' +
+                    ' <td class="ItemCode"><span>' +
+                    '<span class="label" style="color:black">' + r.ItemCode + '</span>' +
+                    '<input class="text" type="text" id="txtItemCodeGrid" name="txtItemCodeGrid" value=' + r.ItemCode + ' style="display:none" />' +
+                    '</span></td>' +
+                    '<td class="ItemName"><span>' +
+                    '<span class="label" style="color:black">' + r.ItemName + '</span>' +
+                    '<input class="text" id="txtItemNameGrid" name="txtItemNameGrid" type="text" value=' + r.ItemName + ' style="display:none" />' +
+                    '</span></td>' +
+                    '<td><span class="link">' +
+                    //'<a class="Edit" id="btnEditGrid" name="btnEditGrid" href="javascript:;">Edit</a>' +
+                    //'<a class="Update" id="btnUpdateGrid" name="btnUpdateGrid" href="javascript:;" style="display:none">Update</a>' +
+                    //'<a class="Cancel" href="javascript:;" style="display:none">Cancel</a>' +
+                    '<a class="Delete" href="javascript:;">Eliminar</a>' +
+                    '</span></td>' +
+                    '</tr>';
+
+                $("#WebGrid tbody").append(html);
+
+                txtItemCode.val("");
+                txtItemName.val("");
+            }
+            });
+        }
+    });
+
+    //Edit event handler.
+    $("body").on("click", "#WebGrid TBODY .Edit", function () {
+        var row = $(this).closest("tr");
+        $("td", row).each(function () {
+            if ($(this).find(".text").length > 0) {
+                $(this).find(".text").show();
+                $(this).find(".label").hide();
+            }
+        });
+        row.find(".Update").show();
+        row.find(".Cancel").show();
+        row.find(".Delete").hide();
+        $(this).hide();
+    });
+
+    //Update event handler.
+    $("body").on("click", "#WebGrid TBODY .Update", function () {
+        var row = $(this).closest("tr");
+        $("td", row).each(function () {
+            if ($(this).find(".text").length > 0) {
+                var span = $(this).find(".label");
+                var input = $(this).find(".text");
+                span.html(input.val());
+                span.show();
+                input.hide();
+            }
+        });
+        row.find(".Edit").show();
+        row.find(".Delete").show();
+        row.find(".Cancel").hide();
+        $(this).hide();
+
+        var maquinaArt = {};
+        maquinaArt.CCiMaquina = $("#txtCCIMaquina").val();
+        maquinaArt.NNuSecuencia = row.find(".NNuSecuencia").find(".label").html();
+        maquinaArt.ItemCode = row.find(".ItemCode").find(".label").html();
+        maquinaArt.ItemName = row.find(".ItemName").find(".label").html();
+        $.ajax({
+            type: "POST",
+            url: "/MaquinaArticulo/UpdateCustomer",
+            data: '{tblProRelaMaquinaMolde:' + JSON.stringify(maquinaArt) + '}',
+            contentType: "application/json; charset=utf-8",
+            dataType: "json"
+        });
+    });
+
+    //Cancel event handler.
+    $("body").on("click", "#WebGrid TBODY .Cancel", function () {
+        var row = $(this).closest("tr");
+        $("td", row).each(function () {
+            if ($(this).find(".text").length > 0) {
+                var span = $(this).find(".label");
+                var input = $(this).find(".text");
+                input.val(span.html());
+                span.show();
+                input.hide();
+            }
+        });
+        row.find(".Edit").show();
+        row.find(".Delete").show();
+        row.find(".Update").hide();
+        $(this).hide();
+    });
+
+    //Delete event handler.
+    $("body").on("click", "#WebGrid TBODY .Delete", function () {
+        if (confirm("¿Desea eliminar este artículo?")) {
+            var row = $(this).closest("tr");
+            var txtMaquina = $("#txtCCIMaquina");
+            var NNuSecuencia = row.find(".label").html();
+            $.ajax({
+                type: "POST",
+                url: "/MaquinaArticulo/DeleteCustomer",
+                data: '{CCiMaquina: "' + txtMaquina.val() + '", NNuSecuencia: "' + NNuSecuencia + '" }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    if ($("#WebGrid TBODY tr").length == 1) {
+                        row.find(".label").html("");
+                        row.find(".text").val("");
+                        row.find(".link").hide();
+                    } else {
+                        row.remove();
+                    }
+                }
+            });
+        }
+    });
+
+    //AutoComplete ItemCode (Formulario ingreso)
+    $("#txtItemCode").autocomplete({
+        source: function (request, response) {
+            $.ajax({
+                url: "/MaquinaArticulo/BuscarArticulo"
+                , type: "GET"
+                , dataType: "json",
+                data: { term: request.term, campo: 1 },
+                success: function (data) {
+                    response($.map(data, function (item) {
+                        return { label: item.label, value: item.itemcode, itemname: item.itemname };
+                    }));
+                }
+            });
+        },
+        minLength: 2,
+        select: function (event, result) {
+            //$(row.find(".Country").find(".text")).val(result.item.country);
+            $("#txtItemName").val(result.item.itemname);
+        }
+    });
+
+    //AutoComplete ItemName (Formulario ingreso)
+    $("#txtItemName").autocomplete({
+        source: function (request, response) {
+            $.ajax({
+                url: "/MaquinaArticulo/BuscarArticulo"
+                , type: "GET"
+                , dataType: "json",
+                data: { term: request.term, campo: 2 },
+                success: function (data) {
+                    response($.map(data, function (item) {
+                        return { label: item.label, value: item.itemname, itemcode: item.itemcode };
+                    }));
+                }
+            });
+        },
+        minLength: 2,
+        select: function (event, result) {
+            $("#txtItemCode").val(result.item.itemcode);
+        }
+    });
+
+
+    //$(document).ready(function () {
+        $('#txtCCIMaquina').change(function () {
+            var txtCCIMaquina = $('#txtCCIMaquina :selected').text();
+            var jsonCad = "{'term':'" + txtCCIMaquina + "'";
+            jsonCad = jsonCad + "}";
+
+            $.ajax({
+                url: "/MaquinaArticulo/BuscarItemsPorMaq"
+                , type: "POST"
+                , dataType: "json"
+                , data: jsonCad
+                , contentType: "application/json; charset=utf-8"
+                , success: function (data) {
+                    var row = $("#WebGrid tbody tr:last-child").clone(true);
+                    $("#WebGrid tbody").empty();
+
+                    $.each(data.lista, function (index, item) {
+                        var cls = (index % 2 == 0) ? "webgrid-row-style" : "webgrid-alternating-row";
+                        var html =
+                            '<tr>' +
+                            '<td class="NNuSecuencia"><span class="label" style="color: black">' + item.NNuSecuencia + '</span></td>' +
+                            ' <td class="ItemCode"><span>' +
+                            '<span class="label" style="color:black">' + item.ItemCode + '</span>' +
+                            '<input class="text" type="text" id="txtItemCodeGrid" name="txtItemCodeGrid" value=' + item.ItemCode + ' style="display:none" />' +
+                            '</span></td>' +
+                            '<td class="ItemName"><span>' +
+                            '<span class="label" style="color:black">' + item.ItemName + '</span>' +
+                            '<input class="text" id="txtItemNameGrid" name="txtItemNameGrid" type="text" value=' + item.ItemName + ' style="display:none" />' +
+                            '</span></td>' +
+                            '<td><span class="link">' +
+                            //'<a class="Edit" id="btnEditGrid" name="btnEditGrid" href="javascript:;">Edit</a>' +
+                            //'<a class="Update" id="btnUpdateGrid" name="btnUpdateGrid" href="javascript:;" style="display:none">Update</a>' +
+                            //'<a class="Cancel" href="javascript:;" style="display:none">Cancel</a>' +
+                            '<a class="Delete" href="javascript:;">Eliminar</a>' +
+                            '</span></td>' +
+                            '</tr>';
+
+                        $("#WebGrid tbody").append(html);
+                    });
+
+                }
+            });
+
+       });
+    </script>

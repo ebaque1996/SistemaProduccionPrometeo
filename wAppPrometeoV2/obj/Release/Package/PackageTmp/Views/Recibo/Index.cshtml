@@ -1,0 +1,2061 @@
+﻿@using System
+@using System.Web.Helpers
+@model IEnumerable<Prometeo.TblProDetReciboProduccion>
+@using Microsoft.AspNet.Identity
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+<style>
+    .ui-autocomplete {
+        max-height: 200px;
+        overflow-y: auto;
+        /* prevent horizontal scrollbar */
+        overflow-x: hidden;
+        /* add padding to account for vertical scrollbar */
+        padding-right: 20px;
+        background: #faa;
+    }
+
+    .ui-menu .ui-menu-item-wrapper:hover,
+    .ui-menu .ui-menu-item-wrapper.ui-state-active {
+        color: #ffffff;
+        background-color: #3380ff;
+        border: #fff 1px solid;
+    }
+</style>
+
+<div class="content">
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnNuevo" value="Nuevo" />
+                    <input type="button" class="btn btn-primary" id="btnGenerar" value="Grabar" />
+                    @*<input type="button" class="btn btn-primary" id="btnKgRep" value="Ingresar Kg Rep" />*@
+                    <label class="form-control no-border" id="lblUser" hidden>@User.Identity.GetUserName().ToUpper()</label>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+
+                <div class="box-header with-border">
+                    <h3 class="box-title">Consultar Recibo de Producción </h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">Id OF SAP:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="text" id="txtIdOFCons" class="form-control" placeholder="Id OF" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">Artículo:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="text" id="txtArticulo" class="form-control" placeholder="Artículo" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-1">
+                                        <label class="form-control no-border" id="lblOFC"><input type="checkbox" id="cboxCons"></label>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-control no-border" id="lblOFC2"> Visualizar OF Cerradas</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-3">
+                                        <label class="form-control no-border">Estado OF:</label>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <label class="form-control no-border" id="lblEstadoOF" hidden></label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+
+                                <div class="form-group">
+                                    <div class="col-md-3">
+                                        <label class="no-border">Cant Planificada:</label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="text" class="form-control" id="lblCantPlan" disabled>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="no-border">Cant Buenas:</label>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <input type="text" class="form-control" id="lblCantProd" disabled />
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+                                <div class="form-group">
+
+                                </div>
+                                <div class="form-group">
+                                    <div class="col-md-3">
+                                        <label class="no-border">Fecha Ini Proceso:</label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-control no-border" id="lblFecIniPrCons" hidden></label>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="no-border">Cant Faltante:</label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="text" class="form-control" id="lblCantRes" disabled />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label class="no-border">Cant Malas:</label>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control" id="lblCantMalas" disabled>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="no-border">Ciclo St:</label>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control" id="lblCicloSt" disabled>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label class="no-border">Peso Bruto:</label>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control" id="lblPesoBr" disabled>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="no-border">Peso Neto:</label>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control" id="lblPesoNt" disabled>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <table id="example4" class="table table-striped table-bordered dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>Id RP</th>
+                                        <th>Fech Prod</th>
+                                        <th>Mod Tur</th>
+                                        <th>Tur</th>
+                                        <th>Cant Buenas</th>
+                                        <th>Cant Malas</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="txtIdSecuenciaCab" hidden />
+                    </div>
+
+                </div>
+
+                
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row">
+        <div class="box box-default">
+
+            <div class="box-header with-border">
+                <h3 class="box-title"> Datos de Recibo de Producción </h3>
+            </div>
+
+            <div class="box-body">
+                <div class="form-group">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Id RP:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtIdRecibo" placeholder="Id Recibo" disabled />
+                                    <input type="text" id="txtIdRecibo2" hidden />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <input type="text" id="txtItemCodeOF" hidden />
+
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Máquina:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtMaquina" placeholder="Maquina" disabled />
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Id OF SAP:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtIdOF" placeholder="Id OF SAP" disabled />
+                                    <input type="text" id="txtIdOF2" hidden />
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Id OF Prometeo:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtIdOFProm" placeholder="Id OF Prometeo" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">No. Artículo:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtCodArt" placeholder="No. Artículo" disabled />
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Descripción:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtArticuloOF" placeholder="Descripción" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Mod Turno:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <select id="cmbModTurno" class="form-control"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Turno:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <select id="cmbTurno" class="form-control">
+                                        <option value="Turno">-- Turno --</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Operador:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" id="txtSelectOperador" />
+                                    <input type="text" id="txtOperador" hidden />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Ayudante:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" id="txtSelectAyudante" style="width: 100%;" />
+                                    <input type="text" id="txtAyudante" hidden />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Cantidad Buenas:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input min="0" step="1" class="form-control" id="txtCantidad" type="number" name="txtCantidad" placeholder="Cantidad" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Fecha Producción:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="date" class="form-control" id="txtFecha" placeholder="Fecha" />
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Fecha Ini Proceso:</label>
+                                </div>
+                                <div class="col-md-5">
+                                    <input type="date" class="form-control" id="txtFechaIni" placeholder="Fecha" />
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="time" class="form-control" id="txtHoraIniPr" placeholder="Hora" min="00:00" max="23:59" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Fecha Fin Proceso:</label>
+                                </div>
+                                <div class="col-md-5">
+                                    <input type="date" class="form-control" id="txtFechaFin" placeholder="Fecha" />
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="time" class="form-control" id="txtHoraFinPr" placeholder="Hora" min="00:00" max="23:59" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border" id="lblcboxTP">Terminar Prod:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <select id="cmbTP" class="form-control">
+                                        <option value="Si">Si</option>
+                                        <option value="No">No</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Fecha contab:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="date" class="form-control" id="txtFechaContab" placeholder="Fecha contab." />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="row">      
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Kg Sobrantes:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input min="0" step="1" class="form-control" id="txtKgSob" type="number" name="txtKgSob" placeholder="Kg Sobrantes" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Familia Sob:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" id="txtSelectFamSob" />
+                                    <input type="text" id="txtFamSob" hidden />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Kg Corte:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input min="0" step="1" class="form-control" id="txtKgCorte" type="number" name="txtKgCorte" placeholder="Kg Corte" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-1">
+                                    <label class="form-control no-border" id="lblcboxAR2"><input type="checkbox" id="cboxAR"></label>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-control no-border" id="lblcboxAR">Anular Recibo</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="box-footer">
+                <input type="button" class="btn btn-primary" id="btnKgRep" value="Ingresar Kg Rep" />
+            </div>
+
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="box box-default">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Agregar Parámetros </h3>
+                    </div>
+                    <div class="box-body">
+                        <div class="form-group">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Peso Nt:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input min="0" step="1" class="form-control" id="txtPesoNeto" type="number" name="txtPesoNeto" placeholder="Peso Neto" />
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Peso Br:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input min="0" step="1" class="form-control" id="txtPesoBruto" type="number" name="txtPesoBruto" placeholder="Peso Bruto" />
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Ciclo:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input min="0" step="1" class="form-control" id="txtCiclo" type="number" name="txtCiclo" placeholder="Ciclo" />
+                                </div>
+                            </div>
+
+                            <br />
+
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <input type="button" class="btn btn-primary" id="btnBusqueda" value="Agregar" />
+                                </div>
+                            </div>
+
+                            <br />
+                            <br />
+
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <table id="example2" class="table table-striped table-bordered dt-responsive nowrap">
+                                        <thead>
+                                            <tr>
+                                                <th>No.</th>
+                                                <th style="display:none;">Sec</th>
+                                                <th>Peso Neto (gr)</th>
+                                                <th>Peso Bruto (gr)</th>
+                                                <th>Ciclo (seg)</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="box box-default">
+                    <div class="box-header with-border">
+                        <h3 class="box-title"> Agregar Causas de Scraps </h3>
+                    </div>
+                    <div class="box-body">
+                        <div class="form-group">
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-3">
+                                        <label class="form-control no-border">Tip Reg:</label>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <select id="cmbTipoRegPro" class="form-control"></select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-3">
+                                        <label class="form-control no-border">Causa:</label>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <input type="text" id="txtSelectCausa2" />
+                                        <input type="text" id="txtCausa2" hidden />
+                                        <input type="text" id="txtDescCausa" hidden />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-3">
+                                        <label class="form-control no-border">Unidades:</label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input min="0" step="1" class="form-control" id="txtUnidades" type="number" name="txtUnidades" placeholder="Unidades" />
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="form-control no-border">Kilos:</label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input min="0" step="1" class="form-control" id="txtKilos" type="number" name="txtKilos" placeholder="Kilos" />
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-3">
+                                        <label class="form-control no-border">Hora Ini:</label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="time" id="txtHoraInicio" placeholder="Hora Inicio" min="00:00" max="23:59" class="form-control" />
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="form-control no-border">Hora Fin:</label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="time" id="txtHoraFin" placeholder="Hora Fin" min="00:00" max="23:59" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <br />
+
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <input type="button" class="btn btn-primary" id="btnAddUniMalas" value="Agregar" />
+                                </div>
+                            </div>
+
+                            <br />
+                            <br />
+
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <table id="example3" class="table table-striped table-bordered dt-responsive nowrap">
+                                        <thead>
+                                            <tr>
+                                                <th>No.</th>
+                                                <th style="display:none;">Sec</th>
+                                                <th>Tip Reg</th>
+                                                <th style="display:none;">Id Motivo</th>
+                                                <th>Motivo</th>
+                                                <th>Unidades</th>
+                                                <th>Kilos (gr)</th>
+                                                <th>Hora Inicio</th>
+                                                <th>Hora Fin</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="box box-default">
+                    <div class="box-body">                        
+                        <input type="button" class="btn btn-primary" id="btnGenerar2" value="Grabar" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="modal fade" id="lista_productosModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title"> Ingresar Kg Reprocesados</h4>
+            </div>
+            <div class="modal-body table-placeholder2"></div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+
+    var lastTextCausa = '';
+    var cantprod = '';
+
+    $("#txtIdOFCons").autocomplete({
+        source: function (request, response) {
+            $.ajax({
+                url: "/Recibo/GetOF"
+                , type: "GET"
+                , dataType: "json",
+                data: { term: request.term, campo: 1, campo2: 1, cerr: document.getElementById("cboxCons").checked },
+                success: function (data) {
+                    response($.map(data, function (item) {
+                        return { label: item.label, value: item.docnum, cdsarticulo: item.cdsarticulo, maquina: item.maquina, cciarticulo: item.cciarticulo, ccedetproduccion: item.ccedetproduccion, nnucantplanificada: item.nnucantplanificada, nnuidof: item.nnuidof }; //nnuidof
+                    }));
+                }
+            });
+        },
+        //minLength: 2,
+        select: function (event, result) {
+            autocompletar(1, result);
+        }
+    });
+
+    $("#txtArticulo").autocomplete({
+        source: function (request, response) {
+            $.ajax({
+                url: "/Recibo/GetOF"
+                , type: "GET"
+                , dataType: "json",
+                data: { term: request.term, campo: 2, campo2: 1, cerr: document.getElementById("cboxCons").checked },
+                success: function (data) {
+                    response($.map(data, function (item) {
+                        return { label: item.label, value: item.cdsarticulo, nnuidof: item.nnuidof, maquina: item.maquina, cciarticulo: item.cciarticulo, ccedetproduccion: item.ccedetproduccion, nnucantplanificada: item.nnucantplanificada, docnum: item.docnum };
+                    }));
+                }
+            });
+        },
+        minLength: 3,
+        select: function (event, result) {
+            autocompletar(2, result);            
+        }
+    });
+
+    function autocompletar(campo, result) {
+        if (result.item.ccedetproduccion == "L" || result.item.ccedetproduccion == "C") {
+            $("#cmbTP").hide();
+            $("#lblcboxTP").hide();
+            $("#cboxAR").hide();
+            $("#lblcboxAR").hide();
+            $("#lblcboxAR2").hide();
+
+        } else {
+            //if ($("#lblUser").text() != "OPER") {
+            //    $("#cmbTP").show();
+            //    $("#lblcboxTP").show();
+            //}
+
+            $("#cmbTP").show();
+            $("#lblcboxTP").show();
+
+            $("#cboxAR").show();
+            $("#lblcboxAR").show();
+            $("#lblcboxAR2").show();
+        }
+
+        $("#lblEstadoOF").show();
+        $("#lblCantPlan").show();
+        $("#lblCantPlan").text(result.item.nnucantplanificada);
+        $("#lblCantPlan").val(result.item.nnucantplanificada);
+
+        $.ajax({
+            type: "GET",
+            url: "/Recibo/GetProdFI",
+            data: { idof: result.item.nnuidof, cciarticulo: result.item.cciarticulo },
+            dataType: "json",
+            success: function (data) {
+                $("#lblCantProd").show();
+                $("#lblCantProd").text(data.cantprod);
+                $("#lblCantProd").val(data.cantprod);
+
+                $("#lblCantMalas").show();
+                $("#lblCantMalas").text(data.cantmalas);
+                $("#lblCantMalas").val(data.cantmalas);
+
+                $("#lblCicloSt").show();
+                $("#lblCicloSt").text(data.cicloSt);
+                $("#lblCicloSt").val(data.cicloSt);
+
+                $("#lblPesoBr").show();
+                $("#lblPesoBr").text(data.pesoBruto);
+                $("#lblPesoBr").val(data.pesoBruto);
+
+                $("#lblPesoNt").show();
+                $("#lblPesoNt").text(data.pesoNeto);
+                $("#lblPesoNt").val(data.pesoNeto);
+
+                $("#lblFecIniPrCons").show();
+
+                if (data.fechaini != "") {
+                    var fechaprod = moment(data.fechaini).format('YYYY-MM-DD HH:mm');
+                    $("#lblFecIniPrCons").text(fechaprod);
+                    $("#lblFecIniPrCons").val(fechaprod);
+
+                } else {
+                    $("#lblFecIniPrCons").text('');
+                    $("#lblFecIniPrCons").val('');
+                }
+
+                $("#lblCantRes").show();
+                $("#lblCantRes").text(result.item.nnucantplanificada - data.cantprod);
+                $("#lblCantRes").val(result.item.nnucantplanificada - data.cantprod);
+
+
+            }
+        });
+
+        if (result.item.ccedetproduccion == "P") {
+            $("#lblEstadoOF").text("Planificado");
+        } else if (result.item.ccedetproduccion == "R") {
+            $("#lblEstadoOF").text("Liberado");
+        } else if (result.item.ccedetproduccion == "L") {
+            $("#lblEstadoOF").text("Cerrado");
+        } else if (result.item.ccedetproduccion == "C") {
+            $("#lblEstadoOF").text("Cancelado");
+        }
+
+        $("#txtMaquina").val(result.item.maquina);
+        $("#txtItemCodeOF").val(result.item.cciarticulo);
+        $("#txtIdOF2").val(result.item.nnuidof);
+        $("#txtIdOFProm").val(result.item.nnuidof);
+        $("#txtCodArt").val(result.item.cciarticulo);
+
+        if (campo ==1) {
+            $("#txtArticulo").val(result.item.cdsarticulo);
+            $("#txtArticuloOF").val(result.item.cdsarticulo);
+            $("#txtIdOF").val(result.item.value);
+        } else {
+            $("#txtIdOFCons").val(result.item.docnum);
+            $("#txtArticuloOF").val(result.item.value);
+            $("#txtIdOF").val(result.item.docnum);
+        }
+
+        var table = $('#example4').DataTable();
+
+        //Borro todos los datos de la tabla
+        table.clear().draw();
+
+        $.ajax({
+            url: "/Recibo/GetRecibos"
+            , type: "GET"
+            , dataType: "json",
+            data: { idof: result.item.nnuidof },
+            success: function (data) {
+                //Si no tiene recibos, la fecha ini se activa y la de fin se desactiva, si tiene recibos las dos se desactivan
+                if (data.data.length == 0) {
+                    var date = new Date();
+                    //date.setDate(date.getDate() - 1);
+                    date.setDate(date.getDate());
+                    var fechacontab = moment(date).format('YYYY-MM-DD');
+                    document.getElementById('txtFechaIni').value = fechacontab;
+                    document.getElementById('txtFechaFin').value = null;
+                    document.getElementById('txtHoraFinPr').value = null;
+
+                    $("#txtFechaIni").prop("disabled", false);
+                    $("#txtHoraIniPr").prop("disabled", false);
+                    $("#txtFechaFin").prop("disabled", true);
+                    $("#txtHoraFinPr").prop("disabled", true);
+
+                } else {
+                    $("#txtFechaIni").prop("disabled", true);
+                    $("#txtHoraIniPr").prop("disabled", true);
+                    $("#txtFechaFin").prop("disabled", true);
+                    $("#txtHoraFinPr").prop("disabled", true);
+                    document.getElementById('txtFechaIni').value = null;
+                    document.getElementById('txtHoraIniPr').value = null;
+                    document.getElementById('txtFechaFin').value = null;
+                    document.getElementById('txtHoraFinPr').value = null;
+
+                }
+
+                //Si todo estuvo correcto, retorno la lista con los parametros del recibo y los agrego en la tabla de parametros
+                $.each(data.data, function (index, value) {
+                    var fechacontab = moment(value.DFxFechaProduccion).format('YYYY-MM-DD');
+                    table.row.add([
+                        value.NNuIdRecibo,
+                        fechacontab,
+                        value.CCiModTurno,
+                        value.CCiTurno,
+                        value.NNuCantProducida,
+                        value.NNuCantidadesMalas,
+                        '<button type="button" class="btn btn-info btn-sm"><i class="fa fas fa-edit" aria - hidden="true" ></i ></button>'
+                    ]).draw(false);
+                });
+            }
+        });
+    }
+
+</script>
+
+<script>
+
+    $(document).ready(function () {
+
+        $("#lblUser").hide();
+        $("#btnKgRep").prop("disabled", true);
+        
+        //if ($("#lblUser").text() == "OPER") {
+        //    $("#cmbTP").hide();            
+        //    $("#lblcboxTP").hide();            
+        //}
+
+
+        $("#cmbTP").val("No");
+        $("#txtSelectAyudante").prop("disabled", true);
+
+        var today = moment().format('YYYY-MM-DD');
+        document.getElementById("txtFechaContab").value = today;
+
+        //var date = new Date();
+        //date.setDate(date.getDate() - 1);
+        //var fechacontab = moment(date).format('YYYY-MM-DD');
+        //document.getElementById('txtFecha').value = fechacontab;
+        //document.getElementById('txtFechaIni').value = fechacontab;
+        //document.getElementById('txtFechaFin').value = fechacontab;
+
+        document.getElementById('txtFecha').value = today;
+        document.getElementById('txtFechaIni').value = today;
+        document.getElementById('txtFechaFin').value = today;
+
+        $.ajax({
+            type: "GET",
+            url: "/Recibo/GetTiposRegistros",
+            dataType: "json",
+            success: function (data) {
+                $.each(data.items, function (i, obj) {
+                    var div_data = "<option value=" + obj.id + ">" + obj.text + "</option>";
+                    $(div_data).appendTo('#cmbTipoRegPro');
+                });
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: "/Recibo/GetModelosTurnos",
+            dataType: "json",
+            success: function (data) {
+                $.each(data.items, function (i, obj) {
+                    var div_data = "<option value=" + obj.id + ">" + obj.text + "</option>";
+                    $(div_data).appendTo('#cmbModTurno');
+                });
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: "/Recibo/GetNewId",
+            dataType: "json",
+            success: function (data3) {
+                $('#txtIdRecibo').val(data3.maxsec);
+            }
+        });
+
+        $('input[type=number]').blur(function () {
+            var num = parseFloat($(this).val());
+            var cleanNum = num;
+            $(this).val(cleanNum);
+        });        
+
+        $('#example2').DataTable({
+            "scrollX": true,
+            "iDisplayLength": 100,
+            "drawCallback": function (settings) {
+                $(".trackInput").on("change", function () {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#example2').DataTable().row($row).data();
+                    rowData[2] = '<input type="number" step="any" id="idpesoneto" class="form-control trackInput" name="idpesoneto" value = "' + $(this).val() + '" style="max-width: 70;" />'
+                });
+
+                $(".trackInput2").on("change", function () {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#example2').DataTable().row($row).data();
+                    rowData[3] = '<input type="number" step="any" id="idpesobruto" class="form-control trackInput2" name="idpesobruto" value = "' + $(this).val() + '" style="max-width: 70;" />';
+                })
+
+                $(".trackInput3").on("change", function () {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#example2').DataTable().row($row).data();
+                    rowData[4] = '<input type="number" step="any" id="idciclo" class="form-control trackInput3" name="idciclo" value = "' + $(this).val() + '" style="max-width: 70;" />';
+                })
+
+            }
+        });
+
+        $('#example4').DataTable({
+            "scrollY": "140px",
+            "iDisplayLength": 100,
+            "scrollCollapse": true,
+            "order": [[0, "desc"]]
+        });
+
+        //remover fila
+        $('#example2').on('click', 'button', function () {
+            var table = $('#example2').DataTable();
+            var row = $(this).parents('tr');
+
+            if ($(row).hasClass('child')) {
+                table.row($(row).prev('tr')).remove().draw();
+            } else {
+                table
+                    .row($(this).parents('tr'))
+                    .remove()
+                    .draw();
+            }
+
+            //Guardo los datos de la tabla en un array, la borro y le agrego las filas (para actualizar el numero de las de abajo)
+            var ee = table.rows().data().toArray();
+
+            //Borro todos los datos de la tabla
+            table.clear().draw();
+
+            $.each(ee, function (index, value) {
+
+                table.row.add([
+                    index + 1,
+                    value[1],
+                    '<input type="number" step="any" id="idpesoneto" class="form-control trackInput" name="idpesoneto" value = "' + jQuery(value[2]).val() + '" style="max-width: 70;" />',
+                    '<input type="number" step="any" id="idpesobruto" class="form-control trackInput2" name="idpesobruto" value = "' + jQuery(value[3]).val() + '" style="max-width: 70;" />',
+                    '<input type="number" step="any" id="idciclo" class="form-control trackInput3" name="idciclo" value = "' + jQuery(value[4]).val() + '" style="max-width: 70;" />',
+                    '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                ]).draw(false);
+
+            });
+
+        });
+
+        $('#example4').on('click', 'button', function () {
+
+            var table = $('#example4').DataTable();
+            var temp = table.row($(this).parents('tr')).data();
+
+            $.ajax({
+                url: "/Recibo/GetArticulo"
+                , type: "GET"
+                , dataType: "json",
+                data: { idrecibo: temp[0] },
+                success: function (data) {
+                    $("#txtIdRecibo").val(data[0].nnuidrecibo);
+                    $("#txtIdRecibo2").val(data[0].nnuidrecibo);
+                    $("#txtIdSecuenciaCab").val(data[0].nnusecuencia);
+                    $("#txtMaqRecibo").val(data[0].maquina);
+                    $("#txtMaquina").val(data[0].maquina);
+                    $("#txtItemCodeOF").val(data[0].cciarticulo);
+                    $("#txtCantidad").val(data[0].nnucantproducida);
+                    //$("#txtKgRep").val(data[0].nnukgreprocesados);
+                    $("#txtKgSob").val(data[0].nnukgsobrantes);
+                    $("#txtKgCorte").val(data[0].nnukgcorte);
+           
+
+                    $('#txtSelectAyudante').select2('data', { id: data[0].nnuidayudante, text: data[0].cdsayudante });
+                    document.getElementById('txtAyudante').value = data[0].nnuidayudante;
+
+                    $('#txtSelectOperador').select2('data', { id: data[0].nnuidmaquinista, text: data[0].cdsmaquinista });
+                    document.getElementById('txtOperador').value = data[0].nnuidmaquinista;
+
+                    $('#txtSelectFamSob').select2('data', { id: data[0].nnuidfamilia, text: data[0].cdsfamilia });
+                    document.getElementById('txtFamSob').value = data[0].nnuidfamilia;
+
+                    $("#cmbModTurno").val(data[0].ccimodturno);
+
+                    $.ajax({
+                        type: "GET",
+                        url: "/Recibo/GetTurnos",
+                        data: { idmodturno: $('#cmbModTurno').val() },
+                        dataType: "json",
+                        success: function (data2) {
+                            $("#cmbTurno option").remove();
+                            $.each(data2.items, function (i, obj) {
+                                var div_data = "<option value=" + obj.id + ">" + obj.text + "</option>";
+                                $(div_data).appendTo('#cmbTurno');
+                            });
+
+                            $("#cmbTurno").val(data[0].cciturno);
+                        }
+                    });
+
+                    //Asigno fechas
+                    var fechacontab = moment(data[0].dfxfechacontab).format('YYYY-MM-DD');
+                    document.getElementById('txtFechaContab').value = fechacontab;
+
+                    var fechaprod = moment(data[0].dfxfechaproduccion).format('YYYY-MM-DD');
+                    document.getElementById('txtFecha').value = fechaprod;
+
+                    var fechainiprod = moment(data[0].dfxfechainiproduccion).format('YYYY-MM-DD');
+                    document.getElementById('txtFechaIni').value = fechainiprod;
+
+                    var fechafinprod = moment(data[0].dfxfechafinproduccion).format('YYYY-MM-DD');
+                    document.getElementById('txtFechaFin').value = fechafinprod;
+
+                    var horainiprod = moment(data[0].dfxfechainiproduccion).format('HH:mm');
+                    document.getElementById('txtHoraIniPr').value = horainiprod;
+
+                    var horafinprod = moment(data[0].dfxfechafinproduccion).format('HH:mm');
+                    document.getElementById('txtHoraFinPr').value = horafinprod;
+
+                    //Si el recibo que voy a editar es el primer recibo de una OF, se habilita el campo fecha de inicio para su edicion
+                    if (data[0].dfxfechainiproduccion != null) {
+                        $("#txtFechaIni").prop("disabled", false);
+                        $("#txtHoraIniPr").prop("disabled", false);
+                    } else {
+                        $("#txtFechaIni").prop("disabled", true);
+                        $("#txtHoraIniPr").prop("disabled", true);
+                    }
+
+                    var table = $('#example2').DataTable();
+                    table.column(1).visible(false);
+
+
+                    var table2 = $('#example3').DataTable();
+                    table2.column(1).visible(false);
+                    table2.column(3).visible(false);
+
+                        //Borro todos los datos de la tabla
+                        table.clear().draw();
+                        table2.clear().draw();
+
+                        //Consulto los detalles del recibo
+                        $.ajax({
+                            url: "/Recibo/GetDetsRecibo"
+                            , type: "GET"
+                            , dataType: "json",
+                            data: { idrecibo: data[0].nnuidrecibo },
+                            success: function (data) {
+                                //Si todo estuvo correcto, retorno la lista con los parametros del recibo y los agrego en la tabla de parametros
+                                $.each(data.data, function (index, value) {
+                                    table.row.add([
+                                        index + 1,
+                                        value.NNuSecuencia,
+                                        '<input type="number" step="any" id="idpesoneto" class="form-control trackInput" name="idpesoneto" value = "' + value.NNuPesoNeto + '" style="max-width: 70;" />',
+                                        '<input type="number" step="any" id="idpesobruto" class="form-control trackInput2" name="idpesobruto" value = "' + value.NNuPesoBruto + '" style="max-width: 70;" />',
+                                        '<input type="number" step="any" id="idciclo" class="form-control trackInput3" name="idciclo" value = "' + value.NNuCiclo + '" style="max-width: 70;" />',                                        
+                                        '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                                    ]).draw(false);
+                                });
+
+                                $.each(data.data2, function (index, value) {
+
+                                    if (value.CTpRegistro == "CPROM") {
+
+                                        if (value.CTpCausa != 15 && value.CTpCausa != 16 && value.CTpCausa != 17 && value.CTpCausa != "DMS0015" && value.CTpCausa != "DMS0016" && value.CTpCausa != "DMS0017") {
+                                            table2.row.add([
+                                                index + 1,
+                                                value.NNuSecuencia,
+                                                value.CTpRegistro,
+                                                value.CTpCausa,
+                                                value.CDsCausa,                                                
+                                                '<input type="number" step="any" id="idcantidad" class="form-control trackInput4" name="idcantidad" value = "' + value.NNuCantidad + '" style="max-width: 80;" />',
+                                                '<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + value.NNuKilosUMalas + '" style="max-width: 80;"/>',
+                                                null,
+                                                null,
+                                                '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                                            ]).draw(false);
+                                        } else {
+                                            table2.row.add([
+                                                index + 1,
+                                                value.NNuSecuencia,
+                                                value.CTpRegistro,
+                                                value.CTpCausa,
+                                                value.CDsCausa,                                                
+                                                value.NNuCantidad,
+                                                '<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + value.NNuKilosUMalas + '" style="max-width: 80;"/>',
+                                                null,
+                                                null,
+                                                '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                                            ]).draw(false);
+                                        }
+
+                                    } else {
+
+                                        //Transformo a horas
+                                        var horainicio = moment(value.HrxInicio).format('HH:mm');
+                                        var horafin = moment(value.HrxFin).format('HH:mm');
+
+                                        table2.row.add([
+                                            index + 1,
+                                            value.NNuSecuencia,
+                                            value.CTpRegistro,
+                                            value.CTpCausa,
+                                            value.CDsCausa,
+                                            value.NNuCantidad,
+                                            value.NNuKilosUMalas,
+                                            '<input type="time" id="idhorainicio" class="form-control trackInput6" name="idhorainicio" value = "' + horainicio + '" />',
+                                            '<input type="time" id="idhorafin" class="form-control trackInput7" name="idhorafin" value = "' + horafin + '" />',
+                                            '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                                        ]).draw(false);
+                                    }
+
+                                });
+
+                            }
+                    });
+
+                    $("#cmbModTurno").prop("disabled", true);
+                    $("#cmbTurno").prop("disabled", true);
+                    $("#btnKgRep").prop("disabled", false);
+                }
+            });
+        });
+
+        //remover fila
+        $('#example3').on('click', 'button', function () {
+            var table = $('#example3').DataTable();
+            var row = $(this).parents('tr');
+
+            if ($(row).hasClass('child')) {
+                table.row($(row).prev('tr')).remove().draw();
+            } else {
+                table.row($(this).parents('tr')).remove().draw();
+            }
+
+            //Guardo los datos de la tabla en un array, la borro y le agrego las filas (para actualizar el numero de las de abajo)
+            var ff = table.rows().data().toArray();
+
+            //Borro todos los datos de la tabla
+            table.clear().draw();
+
+            $.each(ff, function (index, value) {
+
+                if (value[2] == "CPROM") {
+
+                    if (value[3] != "15" && value[3] != "16" && value[3] != "17" && value[3] != "DMS0015" && value[3] != "DMS0016" && value[3] != "DMS0017") {
+                        table.row.add([
+                        index + 1,
+                        value[1],
+                        value[2],
+                        value[3],
+                        value[4],
+                        '<input type="number" step="any" id="idcantidad" class="form-control trackInput4" name="idcantidad" value = "' + jQuery(value[5]).val() + '" style="max-width: 80;"/>',
+                        '<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + jQuery(value[6]).val() + '" style="max-width: 80;"/>',
+                        null,
+                        null,                        
+                        '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                    ]).draw(false);
+                    } else {
+                        table.row.add([
+                        index + 1,
+                        value[1],
+                        value[2],
+                        value[3],
+                        value[4],
+                        value[5],
+                        '<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + jQuery(value[6]).val() + '" style="max-width: 80;"/>',
+                        null,
+                        null,                        
+                        '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                    ]).draw(false);
+                    }
+                } else {
+                    var horainicio = jQuery(value[7]).val();
+                    var horafin = jQuery(value[8]).val();
+
+                    table.row.add([
+                        index + 1,
+                        value[1],
+                        value[2],
+                        value[3],
+                        value[4],
+                        null,
+                        null,
+                        '<input type="time" id="idhorainicio" class="form-control trackInput6" name="idhorainicio" value = "' + horainicio + '" />',
+                        '<input type="time" id="idhorafin" class="form-control trackInput7" name="idhorafin" value = "' + horafin + '" />',                        
+                        '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                    ]).draw(false);
+                }
+
+            });
+
+        });
+
+        $('#example3').DataTable({
+            "scrollX": true,
+            "iDisplayLength": 100,
+            "drawCallback": function (settings) {
+                $(".trackInput4").on("change", function () {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#example3').DataTable().row($row).data();                    
+                    rowData[5] = '<input type="number" step="any" id="idcantidad" class="form-control trackInput4" name="idcantidad" value = "' + $(this).val() + '" style="max-width: 80;"/>'
+                });
+
+                $(".trackInput5").on("change", function () {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#example3').DataTable().row($row).data();                    
+                    rowData[6] = '<input type="number" step="any" id="kilos" class="form-control trackInput5" name="kilos" value = "' + $(this).val() + '" style="max-width: 80;"/>'
+                });
+
+                $(".trackInput6").on("change", function () {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#example3').DataTable().row($row).data();
+                    rowData[7] = '<input type="time" id="idhorainicio" class="form-control trackInput6" name="idhorainicio" value = "' + $(this).val() + '" />'
+                });
+
+                $(".trackInput7").on("change", function () {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#example3').DataTable().row($row).data();
+                    rowData[8] = '<input type="time" id="idhorafin" class="form-control trackInput7" name="idhorafin" value = "' + $(this).val() + '" />'
+                })
+
+            }
+        });
+
+        $("#txtSelectAyudante").on("select2-selecting", function (e) { document.getElementById('txtAyudante').value = e.val; });
+        $("#txtSelectOperador").on("select2-selecting", function (e) { document.getElementById('txtOperador').value = e.val; });
+        $("#txtSelectFamSob").on("select2-selecting", function (e) { document.getElementById('txtFamSob').value = e.val; });
+        $("#txtSelectTipoRegPro").on("select2-selecting", function (e) { document.getElementById('txtTipoRegPro').value = e.val; });
+        $("#txtSelectCausa2").on("select2-selecting", function (e) { document.getElementById('txtCausa2').value = e.val; });
+        $('#txtSelectAyudante').select2({
+            width: '100%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Ayudante",
+
+            ajax: {
+                url: '/Recibo/GetMaquinistas',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        q: term, oper: $('#txtSelectOperador').val() // search term
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+        $('#txtSelectOperador').select2({
+            width: '100%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Operador",
+
+            ajax: {
+                url: '/Recibo/GetMaquinistas',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        q: term, oper: null // search term
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+        $('#txtSelectCausa2').select2({
+            width: '100%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Causa",
+
+            ajax: {
+                url: '/Recibo/GetCausas',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        q: term, tipocausa: $('#cmbTipoRegPro').val() // search term
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return {
+                        results: data.items
+                    };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+
+        $('#txtSelectFamSob').select2({
+            width: '100%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Familia",
+
+            ajax: {
+                url: '/Recibo/GetFamilias',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        q: term // search term
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+
+        $('#btnBusqueda').on('click', function () {
+
+            var esvalido = true;
+            var msg = "";
+
+            if ($('#txtPesoNeto').val() == "" || $('#txtPesoNeto').val() <= 0) {
+                msg = 'Ingrese un peso neto válido';
+                esvalido = false;
+            }
+
+            if (esvalido) {
+                if ($('#txtPesoBruto').val() == "" || $('#txtPesoBruto').val() <= 0) {
+                    msg = 'Ingrese un peso bruto válido';
+                    esvalido = false;
+                }
+            }
+
+            if (esvalido) {
+                if ($('#txtCiclo').val() == "" || $('#txtCiclo').val() <= 0) {
+                    msg = 'Ingrese un ciclo válido';
+                    esvalido = false;
+                }
+            }
+
+            if (esvalido) {
+
+                if (parseFloat($('#txtPesoBruto').val()) < parseFloat($('#txtPesoNeto').val())) {
+                    msg = 'El peso bruto debe ser igual o mayor al peso neto';
+                    esvalido = false;
+                }
+            }
+
+            if (esvalido) {
+                var table = $('#example2').DataTable();
+                table.column(1).visible(false);
+
+                var counter = table.rows().count();
+                counter = counter + 1;
+                table.row.add([
+                    counter,
+                    0,
+                    '<input type="number" step="any" id="idpesoneto" class="form-control trackInput" name="idpesoneto" value = "' + $('#txtPesoNeto').val() + '" style="max-width: 70;" />',
+                    '<input type="number" step="any" id="idpesobruto" class="form-control trackInput2" name="idpesobruto" value = "' + $('#txtPesoBruto').val() + '" style="max-width: 70;" />',
+                    '<input type="number" step="any" id="idciclo" class="form-control trackInput3" name="idciclo" value = "' + $('#txtCiclo').val() + '" style="max-width: 70;" />',
+                    '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                ]).draw(false);
+
+                $('#txtPesoNeto').val("");
+                $('#txtPesoBruto').val("");
+                $('#txtCiclo').val("");
+            } else {
+                presentarSwal(msg)
+            }
+
+        });
+
+        $('#btnAddUniMalas').on('click', function () {
+            var esvalido = true;
+            var msg2 = "";
+
+            if ($('#cmbTipoRegPro').val() == "TipReg") {
+                msg2 = 'Ingrese un tipo de registro válido';
+                esvalido = false;
+            }
+
+            if (esvalido) {
+
+                if ($(txtSelectCausa2).select2('data') == null) {
+                    msg2 = 'Ingrese una causa válida';
+                    esvalido = false;
+                }
+
+            }
+
+            if (esvalido) {
+
+                var table = $('#example3').DataTable();
+                table.column(1).visible(false);
+                table.column(3).visible(false);
+                var counter2 = table.rows().count();
+                counter2 = counter2 + 1;
+
+                if ($('#cmbTipoRegPro').val() == "CPROM") {
+
+                    if ($('#txtUnidades').val() == "" || $('#txtUnidades').val() <= 0) {
+                        if ($('#txtSelectCausa2').val() != 15 && $('#txtSelectCausa2').val() != 16 && $('#txtSelectCausa2').val() != 17
+                            && $('#txtSelectCausa2').val() != "DMS0015" && $('#txtSelectCausa2').val() != "DMS0016" && $('#txtSelectCausa2').val() != "DMS0017") {
+                            msg2 = 'Ingrese una cantidad de unidades válida';
+                            esvalido = false;
+                        }
+                    }
+
+                    if (esvalido) {
+                        if ($('#txtKilos').val() == "" || $('#txtKilos').val() <= 0) {
+                            msg2 = 'Ingrese una cantidad de kilos válida';
+                            esvalido = false;
+                        }
+                    }
+
+                    if (esvalido) {
+
+                        if ($('#txtSelectCausa2').val() != 15 && $('#txtSelectCausa2').val() != 16 && $('#txtSelectCausa2').val() != 17
+                            && $('#txtSelectCausa2').val() != "DMS0015" && $('#txtSelectCausa2').val() != "DMS0016" && $('#txtSelectCausa2').val() != "DMS0017") {
+                            table.row.add([
+                                counter2,
+                                0,
+                                $('#cmbTipoRegPro').val(),
+                                document.getElementById("txtCausa2").value,
+                                $(txtSelectCausa2).select2('data').text,
+                                '<input type="number" step="any" id="idcantidad" class="form-control trackInput4" name="idcantidad" value = "' + $('#txtUnidades').val() + '" style="max-width: 80;" />',
+                                '<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + $('#txtKilos').val() + '" style="max-width: 80;"/>',
+                                $('#txtHoraInicio').val(),
+                                $('#txtHoraFin').val(),
+                                '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                            ]).draw(false);
+                        } else {
+                            table.row.add([
+                                counter2,
+                                0,
+                                $('#cmbTipoRegPro').val(),
+                                document.getElementById("txtCausa2").value,
+                                $(txtSelectCausa2).select2('data').text,
+                                $('#txtUnidades').val(),
+                                '<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + $('#txtKilos').val() + '" style="max-width: 80;"/>',
+                                $('#txtHoraInicio').val(),
+                                $('#txtHoraFin').val(),
+                                '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                            ]).draw(false);
+                        }
+
+                        $('#cmbTipoRegPro').val("TipReg")
+                        $('#txtCausa2').val("");
+                        $('#txtSelectCausa2').select2('data', null);
+                        $('#txtUnidades').val("");
+                        $('#txtKilos').val("");
+                        $('#txtHoraInicio').val("");
+                        $('#txtHoraFin').val("");
+                        $("#txtHoraInicio").prop("disabled", false);
+                        $("#txtHoraFin").prop("disabled", false);
+                        lastTextCausa = '';
+                    } else {
+                        presentarSwal(msg2)  
+                    }
+
+                } else {
+
+                    var validHI = moment($('#txtHoraInicio').val(), "HH:mm", true).isValid();
+
+                    if (validHI == false) {
+                        msg2 = 'Ingrese una hora de inicio válida';
+                        esvalido = false;
+                    }
+
+                    var validHF = moment($('#txtHoraFin').val(), "HH:mm", true).isValid();
+
+                    if (esvalido) {
+                        if (validHF == false) {
+                            msg2 = 'Ingrese una hora de fin válida';
+                            esvalido = false;
+                        }
+                    }
+
+                    if (esvalido) {
+                        table.row.add([
+                            counter2,
+                            0,
+                            $('#cmbTipoRegPro').val(),
+                            document.getElementById("txtCausa2").value,
+                            $(txtSelectCausa2).select2('data').text,
+                            $('#txtUnidades').val(),
+                            $('#txtKilos').val(),
+                            '<input type="time" id="idhorainicio" class="form-control trackInput6" name="idhorainicio" value = "' + $('#txtHoraInicio').val() + '" />',
+                            '<input type="time" id="idhorafin" class="form-control trackInput7" name="idhorafin" value = "' + $('#txtHoraFin').val() + '" />',
+                            '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                        ]).draw(false);
+
+                        $('#cmbTipoRegPro').val("TipReg")
+                        $('#txtCausa2').val("");
+                        $('#txtSelectCausa2').select2('data', null);
+                        $('#txtUnidades').val("");
+                        $('#txtKilos').val("");
+                        $('#txtHoraInicio').val("");
+                        $('#txtHoraFin').val("");
+                        $("#txtUnidades").prop("disabled", false);
+                        $("#txtKilos").prop("disabled", false);
+                        lastTextCausa = '';
+                    } else {
+                        presentarSwal(msg2)
+                    }
+                }
+            } else {
+                presentarSwal(msg2)
+            }
+        });
+    });
+
+    function presentarSwal(msg2) {
+        swal({
+            type: "error",
+            title: 'Cancelled',
+            text: msg2,
+            showConfirmButton: true
+        });
+    }
+
+    $('#txtSelectAyudante').on("change", function (e) {
+        if ($(txtSelectAyudante).select2('data') == null) {
+            document.getElementById('txtAyudante').value = null;
+        }
+
+    });
+
+    $('#txtSelectFamSob').on("change", function (e) {
+        if ($(txtSelectFamSob).select2('data') == null) {
+            document.getElementById('txtFamSob').value = null;
+        }
+
+    });
+
+    $('#txtSelectOperador').on("change", function (e) {
+        if ($(txtSelectOperador).select2('data') != null) {
+            $('#txtSelectAyudante').select2('enable');            
+        } else {
+            document.getElementById('txtOperador').value = null;            
+            $('#txtSelectAyudante').select2('disable');
+        }
+
+        document.getElementById('txtAyudante').value = null;
+        $('#txtSelectAyudante').select2('data', null);
+    });
+
+    $('#txtSelectCausa2').on("change", function (e) {
+        if ($(txtSelectCausa2).select2('data') == null) {
+            document.getElementById('txtCausa2').value = null;
+        } else {
+            if ($('#txtSelectCausa2').val() == "15" || $('#txtSelectCausa2').val() == "16" || $('#txtSelectCausa2').val() == "17"
+                || $('#txtSelectCausa2').val() == "DMS0015" || $('#txtSelectCausa2').val() == "DMS0016" || $('#txtSelectCausa2').val() == "DMS0017") {
+                if ($('#cmbTipoRegPro').val() == "CPROM") {
+                    $("#txtUnidades").prop("disabled", true);
+                    $("#txtUnidades").val("");
+                }
+            } else {
+                if ($('#cmbTipoRegPro').val() == "CPROM") {
+                    $("#txtUnidades").prop("disabled", false);
+                }
+            }
+        }
+
+    });
+
+    $("#cmbModTurno").change(function () {
+        $.ajax({
+            type: "GET",
+            url: "/Recibo/GetTurnos",
+            data: { idmodturno: $('#cmbModTurno').val() },
+            dataType: "json",
+            success: function (data) {
+                $("#cmbTurno option").remove();
+                $.each(data.items, function (i, obj) {
+                    var div_data = "<option value=" + obj.id + ">" + obj.text + "</option>";
+                    $(div_data).appendTo('#cmbTurno');
+                });
+
+            }
+        });
+
+    });
+
+    $("#cmbTurno").change(function () {
+        document.getElementById('txtFecha').value = obtenerfechaprod();
+    });
+
+    function obtenerfechaprod() {
+        var date = new Date();
+        if ($("#cmbTurno").val() == "M1T3" || $("#cmbTurno").val() == "M2T2") {
+            var horainiprod = moment($.now()).format('HH:mm');
+            if (horainiprod >= "00:00" && horainiprod <= "07:00") {
+                date.setDate(date.getDate() - 1);
+            } else {
+                date.setDate(date.getDate());
+            }
+        } else {
+            date.setDate(date.getDate());
+        }
+
+        var fechaprod = moment(date).format('YYYY-MM-DD');
+        return fechaprod;
+    }
+
+    $("#cmbTipoRegPro").change(function () {
+        if ($('#cmbTipoRegPro').val() == "CPROM") {
+            $("#txtHoraInicio").prop("disabled", true);
+            $("#txtHoraFin").prop("disabled", true);
+            $("#txtUnidades").prop("disabled", false);
+            $("#txtKilos").prop("disabled", false);
+        }
+
+        if ($('#cmbTipoRegPro').val() == "MPAR") {
+            $("#txtUnidades").prop("disabled", true);
+            $("#txtKilos").prop("disabled", true);
+            $("#txtHoraInicio").prop("disabled", false);
+            $("#txtHoraFin").prop("disabled", false);
+        }
+
+        if ($('#cmbTipoRegPro').val() == "TipReg") {
+            $("#txtUnidades").prop("disabled", false);
+            $("#txtKilos").prop("disabled", false);
+            $("#txtHoraInicio").prop("disabled", false);
+            $("#txtHoraFin").prop("disabled", false);
+        }
+
+        $('#txtDescCausa').val("");
+        $('#txtSelectCausa2').select2('data', null);
+        $('#txtUnidades').val("");
+        $('#txtKilos').val("");
+        $('#txtHoraInicio').val("");
+        $('#txtHoraFin').val("");
+
+    });
+
+    $("#cmbTP").change(function () {
+        if ($('#cmbTP').val() == "Si") {
+            $("#txtFechaFin").prop("disabled", false);
+            $("#txtHoraFinPr").prop("disabled", false);
+
+            var date = new Date();
+            //date.setDate(date.getDate() - 1);
+            date.setDate(date.getDate());
+            var fechacontab = moment(date).format('YYYY-MM-DD');
+            document.getElementById('txtFechaFin').value = fechacontab;
+
+        } else {
+            $("#txtFechaFin").prop("disabled", true);
+            $("#txtHoraFinPr").prop("disabled", true);
+            $("#txtFechaFin").val(null);
+            $("#txtHoraFinPr").val(null);
+        }
+    });
+
+    $('#btnNuevo , #btnNuevo2').on('click', function () {
+        //Bloque Cons
+        $("#cmbTP").val("No");
+        $('#txtArticulo').val("");
+        $('#txtIdOFCons').val("");
+        $("#lblEstadoOF").hide();
+        $("#lblEstadoOF").text("");
+        $("#lblCantPlan").hide();
+        $("#lblCantPlan").text("");
+        $("#lblCantProd").hide();
+        $("#lblCantProd").text("");
+        $("#lblCantMalas").hide();
+        $("#lblCantMalas").text("");
+        $("#lblCicloSt").hide();
+        $("#lblCicloSt").text("");
+        $("#lblPesoBr").hide();
+        $("#lblPesoBr").text("");
+        $("#lblPesoNt").hide();
+        $("#lblPesoNt").text("");
+        $("#lblFecIniPrCons").hide();
+        $("#lblFecIniPrCons").text("");
+        $("#lblCantRes").hide();
+        $("#lblCantRes").text("");
+        $("#btnKgRep").prop("disabled", true);
+
+        //if ($("#lblUser").text() != "OPER") {
+            $("#cmbTP").show();
+            $("#lblcboxTP").show();
+       // }
+
+        $("#cboxAR").show();
+        $("#lblcboxAR").show();
+        $("#lblcboxAR2").show();
+
+        //Cabecera
+        $.ajax({
+            type: "GET",
+            url: "/Recibo/GetNewId",
+            dataType: "json",
+            success: function (data3) {
+                $('#txtIdRecibo').val(data3.maxsec);
+            }
+        });
+
+        $('#txtIdRecibo2').val("");
+        $('#txtMaquina').val("");
+        $('#txtArticuloOF').val("");
+        $('#txtIdOF').val("");
+        $('#txtIdOF2').val("");
+        $("#txtIdOFProm").val("");
+        $("#txtCodArt").val("");
+
+        $("#cmbTurno option").remove();
+        var div_data = "<option value=Turno>-- Turno --</option>";
+        $(div_data).appendTo('#cmbTurno');
+        $('#cmbTurno').val("Turno");
+        $('#cmbModTurno').val("ModTur");
+        $('#cmbModTurno').prop("disabled", false);
+        $('#txtCantidad').val("");
+        //$('#txtKgRep').val("");
+        $('#txtKgSob').val("");
+        $('#txtKgCorte').val("");        
+        $('#txtItemCodeOF').val("");
+        $('#txtIdSecuenciaCab').val("");
+        $('#txtPesoNeto').val("");
+
+        //Reset select2
+        $('#txtSelectOperador').select2('data', null);
+        $('#txtSelectFamSob').select2('data', null);
+        $('#txtSelectAyudante').select2('data', null);
+        $('#txtSelectAyudante').select2('disable');
+        document.getElementById('txtOperador').value = null;
+        document.getElementById('txtAyudante').value = null;
+        document.getElementById('txtFamSob').value = null;
+
+        lastTextCausa = '';
+
+        var today = moment().format('YYYY-MM-DD');
+        document.getElementById("txtFechaContab").value = today;
+
+        $('#txtHoraIniPr').val("");
+        $('#txtHoraFinPr').val("");
+
+        //var date = new Date();
+        //date.setDate(date.getDate() - 1);
+        //var fechacontab = moment(date).format('YYYY-MM-DD');
+        //document.getElementById('txtFecha').value = fechacontab;
+        //document.getElementById('txtFechaIni').value = fechacontab;
+        //document.getElementById('txtFechaFin').value = fechacontab;
+        document.getElementById('txtFecha').value = today;
+        document.getElementById('txtFechaIni').value = today;
+        document.getElementById('txtFechaFin').value = today;
+
+        //Cuadro parámetros
+        $('#txtPesoNeto').val("");
+        $('#txtPesoBruto').val("");
+        $('#txtCiclo').val("");
+
+        //Cuadro unidades malas
+        $('#cmbTipoRegPro').val("TipReg")
+        $('#txtDescCausa').val("");
+        $('#txtUnidades').val("");
+        $('#txtKilos').val("");
+        $('#txtHoraInicio').val("");
+        $('#txtHoraFin').val("");
+
+        //Habilitar y deshabilitar campos
+        $("#txtUnidades").prop("disabled", false);
+        $("#txtKilos").prop("disabled", false);
+        $("#txtHoraInicio").prop("disabled", false);
+        $("#txtHoraFin").prop("disabled", false);
+        $("#txtFechaIni").prop("disabled", false);
+        $("#txtHoraIniPr").prop("disabled", false);
+        $("#txtFechaFin").prop("disabled", false);
+        $("#txtHoraFinPr").prop("disabled", false);
+        $("#cmbTurno").prop("disabled", false);
+
+        //Borrado tabla consulta
+        var table = $('#example4').DataTable();
+        table.clear().draw();
+
+        //Borrado tabla parametros
+        var table2 = $('#example2').DataTable();
+        table2.clear().draw();
+
+        //Borrado tabla umalas
+        var table3 = $('#example3').DataTable();
+        table3.clear().draw();
+    });
+
+    $('#btnGenerar, #btnGenerar2').on('click', function () {
+        var table = $('#example2').DataTable();
+        var dd = table.rows().data().toArray();
+        var txtIdRecibo = document.getElementById("txtIdRecibo2").value;
+        var txtMaquina = document.getElementById("txtMaquina").value;
+        var txtArticuloOF = document.getElementById("txtArticuloOF").value;
+        var txtIdOF = document.getElementById("txtIdOF2").value;
+        var cmbTurno = document.getElementById("cmbTurno").value;
+        var cmbModTurno = document.getElementById("cmbModTurno").value;
+        var txtCantidad = document.getElementById("txtCantidad").value;
+        //var txtKgRep = document.getElementById("txtKgRep").value;
+        var txtKgSob = document.getElementById("txtKgSob").value;
+        var txtKgCorte = document.getElementById("txtKgCorte").value;        
+        var txtAyudante = document.getElementById("txtAyudante").value;
+        var txtOperador = document.getElementById("txtOperador").value;
+        var txtFechaContab = document.getElementById("txtFechaContab").value;
+        var txtFecha = document.getElementById("txtFecha").value;
+        var txtItemCodeOF = document.getElementById("txtItemCodeOF").value;
+        var txtIdSecuenciaCab = document.getElementById("txtIdSecuenciaCab").value;
+        var txtFamSob = document.getElementById("txtFamSob").value;
+
+        var data = new Array();
+
+        $.each(dd, function (index, value) {
+            var recib = {};
+            recib.NNuIdRecibo = value[0];
+            recib.NNuSecuencia = value[1];
+            //En el caso que solo obtengas de la variable a la que le hiciste .datatable() (obtener value de los input)
+            //recib.NNuPesoNeto = dd.cell(index, 2).nodes().to$().find('input').val();
+            //recib.NNuPesoBruto = table.cell(index, 3).nodes().to$().find('input').val();
+            //recib.NNuCiclo = table.cell(index, 4).nodes().to$().find('input').val();
+            recib.NNuPesoNeto = jQuery(value[2]).val();
+            recib.NNuPesoBruto = jQuery(value[3]).val();
+            recib.NNuCiclo = jQuery(value[4]).val();
+            data.push(recib);
+        });
+
+        var table2 = $('#example3').DataTable();
+        var ee = table2.rows().data().toArray();
+
+        var data2 = new Array();
+
+        $.each(ee, function (index, value) {
+
+            var umalas = {};
+            var fechaini = "";
+            var fechafin = "";
+
+            if (document.getElementById("txtFecha").value != "") {
+                if (value[2] == "MPAR") {
+                    fechaini = new Date(document.getElementById("txtFecha").value + ' ' + jQuery(value[7]).val());
+                    fechafin = new Date(document.getElementById("txtFecha").value + ' ' + jQuery(value[8]).val());
+                    umalas.HrxInicio = fechaini;
+                    umalas.HrxFin = fechafin;
+                }
+            }
+
+            umalas.NNuIdRecibo = value[0];
+            umalas.NNuSecuencia = value[1];
+            umalas.CTpRegistro = value[2];
+            umalas.CTpCausa = value[3];
+            umalas.NNuCantidad = jQuery(value[5]).val();
+            umalas.NNuKilosUMalas = jQuery(value[6]).val();
+            umalas.CCiMaquina = txtMaquina;
+            umalas.NNuIdOF = txtIdOF;
+            umalas.ItemCode = txtItemCodeOF;
+            data2.push(umalas);
+        });
+
+        var i = {};
+        i.NNuIdRecibo = txtIdRecibo;
+        i.NNuSecuencia = txtIdSecuenciaCab;
+        i.CCiMaquina = txtMaquina;
+        i.ItemCode = txtItemCodeOF;
+        i.ItemName = txtArticuloOF;
+        i.NNuIdOF = txtIdOF;
+        i.CCiModTurno = cmbModTurno;
+        i.CCiTurno = cmbTurno;
+        i.NNuCantBuenas = txtCantidad;
+        //i.NVtKgReProcesados = txtKgRep;
+        i.NVtKgReProcesados = 0;
+        i.NVtKgSobrantes = txtKgSob;
+        i.NVtKgCorte = txtKgCorte;        
+        i.NNuIdAyudante = txtAyudante;
+        i.NNuIdMaquinista = txtOperador;
+        i.DFxContabiliza = txtFechaContab;
+        i.DFxFechaProduccion = txtFecha;
+        i.NNuIdFamilia = txtFamSob;
+
+        var fechainiproduccion = new Date(jQuery('#txtFechaIni').val() + ' ' + jQuery('#txtHoraIniPr').val());
+        i.DFxIniProceso = fechainiproduccion;
+
+        var fechafinproduccion = new Date(jQuery('#txtFechaFin').val() + ' ' + jQuery('#txtHoraFinPr').val());
+        i.DFxFinProceso = fechafinproduccion;
+
+        var hora = jQuery('#txtHoraIniPr').val();
+        var horafin = jQuery('#txtHoraFinPr').val();
+
+        if ($('#cmbTP').val() == "Si") {
+            var chkTP = true;
+        } else {
+            var chkTP = false;
+        }
+
+        if ($('#cboxAR').is(":checked")) {
+            i.CCeReciboProduccion = "N";
+        } else {
+            i.CCeReciboProduccion = "A";
+        }
+
+        var myJsonData = {
+            detParam: data,
+            detUMal: data2,
+            recibo: i, hora: hora, horafin: horafin, chkTP: chkTP
+        };
+        var previousWindowKeyDown = window.onkeydown;
+
+        var text = "¿Desea grabar el recibo de producción?";
+        var type = "info";
+
+        if (chkTP) {
+            if (parseFloat($('#lblCantRes').text()) > 0) {
+                text = "¿Está seguro que desea grabar el recibo de producción y cerrar la orden de fabricación? Aún restan " + $('#lblCantRes').text() + " unidades";
+                type = "warning"
+            }
+        }
+
+
+        swal({
+            title: "Recibo de producción ",
+            text: text,
+            type: type,
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true
+        }, function (isConfirm) {
+            window.onkeydown = previousWindowKeyDown;
+            if (isConfirm) {                
+
+                $.ajax({
+                    url: "/Recibo/GeneraRecibo",
+                    type: "POST",
+                    data: JSON.stringify(myJsonData),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.bResultado) {
+                            swal("Saved", data.Message, "success");
+
+                                window.setTimeout(function () {
+                                    location.href = '@Url.Action("Index", "Recibo")';
+                                }, 1500);
+                            }
+                            else {
+                                swal("Cancelled", data.Message, "error");
+                            }
+                    }
+                });
+            }
+        });
+    });
+
+    $('#btnKgRep').on('click', function () {
+
+        $.ajax({
+            type: 'GET',
+            url: "/Recibo/IngresarKgRep",
+            data: { NNuIdRecibo: document.getElementById("txtIdRecibo2").value, NNuIdOF: document.getElementById("txtIdOF2").value},
+            dataType: 'html',
+
+        }).done(function (response) {
+            $('.table-placeholder2').html(response);
+            $('#lista_productosModal').modal('show');
+        }
+        ).fail(function () {
+            alert("error");
+        });
+
+    });
+</script>

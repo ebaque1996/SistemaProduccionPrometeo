@@ -1,0 +1,45 @@
+﻿@model IEnumerable<Prometeo.TblGeCabDefinicion>
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+@{
+    ViewBag.Title = "ListCabDefinicion";
+}
+
+<h2>ListCabDefinicion</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")
+</p>
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.CDsDefinicion)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.CCeDefinicon)
+        </th>
+        <th></th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.CDsDefinicion)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CCeDefinicon)
+            </td>
+            <td>
+                @Html.ActionLink("Edit", "Edit", new { id = item.CCiDefinicion }) |
+                @Html.ActionLink("Details", "Details", new { id = item.CCiDefinicion }) |
+                @Html.ActionLink("Delete", "Delete", new { id = item.CCiDefinicion })
+            </td>
+        </tr>
+    }
+
+</table>

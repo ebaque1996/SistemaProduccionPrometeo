@@ -1,0 +1,170 @@
+﻿@model List<Prometeo.TblProDetKgRepReciboProd>
+
+<div class="content">
+
+    <div class="row">
+        <div class="form-group">
+            <div class="col-md-3">
+                <label class="form-control no-border">Kg Rep:</label>
+            </div>
+            <div class="col-md-3">
+                <input min="0" step="1" class="form-control" id="txtKgRepModal" type="number" name="txtKgRepModal" placeholder="Kg Rep" />
+            </div>
+
+            <div class="col-md-6">
+                <input type="button" class="btn btn-primary" id="btnAgregar" value="Agregar" />
+            </div>
+
+        </div>
+        <label id="lblNNuIdRecibo" hidden>@ViewBag.NNuIdRecibo</label>
+        <label id="lblNNuIdOF" hidden>@ViewBag.NNuIdOF</label>
+    </div>
+
+
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-body with-border">
+                <table id="example6" class="table table-striped table-bordered dt-responsive nowrap">
+                    <thead>
+                        <tr>
+                            <th>Kg</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <label>Total: </label>
+        <label id="lblTotal"></label>
+    </div>
+
+    <div class="row">
+        <input type="button" class="btn btn-primary" id="btnGrabarModal" value="Grabar" />
+    </div>
+
+</div>
+
+<script type="text/javascript">
+    var total = 0;
+</script>
+
+<script>
+    $(document).ready(function () {
+        var model = '@Html.Raw(Json.Encode(Model))';
+        var data = JSON.parse(model);
+        var table = $('#example6').DataTable();
+
+        $.each(data, function (index, value) {           
+            table.row.add([
+                value.NNuKgRep,
+                '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria-hidden="true"></i></button>'
+            ]).draw(false);
+            total = total + value.NNuKgRep;
+        });
+
+        $("#lblTotal").text(total)
+    });
+
+    $('#btnAgregar').on('click', function () {
+
+        var esvalido = true;
+        var msg = "";
+
+        if ($('#txtKgRepModal').val() == "" || $('#txtKgRepModal').val() <= 0) {
+            msg = 'Ingrese un valor de kg válido';
+            esvalido = false;
+        }
+
+        if (esvalido) {
+            var table = $('#example6').DataTable();
+
+            table.row.add([
+                $('#txtKgRepModal').val(),
+                '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria-hidden="true"></i></button>'
+            ]).draw(false);
+
+            total = total + parseInt($('#txtKgRepModal').val());
+            $("#lblTotal").text(total)
+
+            $('#txtKgRepModal').val("");
+            
+        } else {
+            swal({
+                type: "error",
+                title: 'Cancelled',
+                text: msg,
+                showConfirmButton: true
+            });
+        }
+
+    });
+
+    $('#example6').on('click', 'button', function () {
+        var table = $('#example6').DataTable();
+        var row = $(this).parents('tr');
+        var temp = table.row($(this).parents('tr')).data();
+
+        if ($(row).hasClass('child')) {
+            table.row($(row).prev('tr')).remove().draw();
+        } else {
+            table.row($(this).parents('tr')).remove()
+                .draw();
+        }
+
+        total = total - parseInt(temp[0]);
+        $("#lblTotal").text(total)
+
+    });
+
+    $('#btnGrabarModal').on('click', function () {
+
+        var table = $('#example6').DataTable();
+        var dd = table.rows().data().toArray();
+        var data = new Array();
+
+        $.each(dd, function (index, value) {
+            var recib = {};
+            recib.NNuIdRecibo = $('#lblNNuIdRecibo').text();
+            recib.NNuIdOF = $('#lblNNuIdOF').text();
+            recib.NNuKgRep = value[0];
+            data.push(recib);
+        });
+
+        var myJsonData = { detKgRep: data, idrecibo: $('#lblNNuIdRecibo').text()};
+
+        swal({
+            title: "Kilogramos reprocesados ",
+            text: "¿Desea grabar los kilogramos reprocesados?",
+            type: "info",
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true
+        }, function (isConfirm) {    
+            if (isConfirm) {
+
+                $.ajax({
+                    url: "/Recibo/GrabarKgRep",
+                    type: "POST",
+                    data: JSON.stringify(myJsonData),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.bResultado) {
+                                swal("Saved", data.Message, "success");
+                            }
+                            else {
+                                swal("Cancelled", data.Message, "error");
+                            }
+                    }
+                }).done(function (response) {
+                    $('#lista_productosModal').modal('hide');
+                });
+            }
+        });
+
+    });
+
+</script>
