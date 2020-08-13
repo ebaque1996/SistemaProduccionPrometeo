@@ -738,6 +738,9 @@
     <Content Include="Scripts\ActProduccion_Mant.js" />
     <Content Include="Scripts\DefinicionesGenerales.js" />
     <Content Include="Scripts\GetIp.js" />
+    <Content Include="Scripts\jquery.inputmask.bundle.js" />
+    <Content Include="Scripts\jquery.mask.js" />
+    <Content Include="Scripts\jquery.mask.min.js" />
     <Content Include="Scripts\login\css\main.css" />
     <Content Include="Scripts\login\css\util.css" />
     <Content Include="Scripts\login\js\main.js" />
@@ -1088,6 +1091,7 @@
     <Content Include="Views\Nomina\Index.cshtml" />
     <Content Include="Views\Produccion\RegActProduccion.cshtml" />
     <Content Include="Views\Requisicion\Devolucion.cshtml" />
+    <Content Include="Views\Partial\OrdenFabricacion\_DetOFsRegistradas.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

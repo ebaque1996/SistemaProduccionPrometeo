@@ -19,9 +19,12 @@ namespace wAppPrometeoV2.Models
         public double IsCommited { get; set; }
         public double NNuStockDisponible { get; set; }
         public double OnOrder { get; set; }
+        public bool HasOF { get; set; } //Se añade este campo para retornar si el producto tiene o no ofs creadas
+        public double NNuCicloSt { get; set; }
+        public double NNuCavidades { get; set; }
+        public double NNuPesoNeto { get; set; }
+        public double NNuPesoBruto { get; set; }
 
-        public int NNuCantOF { get; set; }
-        
     }
     public class DetOFModal {
         public int NNuIdOF { get; set; }

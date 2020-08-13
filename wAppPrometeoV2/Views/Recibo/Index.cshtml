@@ -196,7 +196,7 @@
 
                 </div>
 
-                
+
 
             </div>
         </div>
@@ -350,7 +350,9 @@
                                     <label class="form-control no-border">Cantidad Buenas:</label>
                                 </div>
                                 <div class="col-md-8">
-                                    <input min="0" step="1" class="form-control" id="txtCantidad" type="number" name="txtCantidad" placeholder="Cantidad" />
+                                    @*<input min="0" step="1" class="form-control" id="txtCantidad" type="number" name="txtCantidad" placeholder="Cantidad" />*@
+                                    @*<input min="1" @*step="1" pattern="[0-9]" onkeypress="return event.charCode >= 48 && event.charCode <= 57" class="form-control" id="txtCantidad" type="number" name="txtCantidad" placeholder="Cantidad" />*@
+                                    <input type="text" id="txtCantidad" name="txtCantidad" class="form-control int" placeholder="Cantidad Buenas" />
                                 </div>
                             </div>
                         </div>
@@ -426,14 +428,16 @@
                     </div>
 
 
-                    <div class="row">      
+                    <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
                                 <div class="col-md-4">
                                     <label class="form-control no-border">Kg Sobrantes:</label>
                                 </div>
                                 <div class="col-md-8">
-                                    <input min="0" step="1" class="form-control" id="txtKgSob" type="number" name="txtKgSob" placeholder="Kg Sobrantes" />
+                                    @*<input min="0" step="1" class="form-control" id="txtKgSob" type="number" name="txtKgSob" placeholder="Kg Sobrantes" />*@
+                                    @*<input min="1" @*step="1" class="form-control" id="txtKgSob" type="number" pattern="^[0-9]+" name="txtKgSob" placeholder="Kg Sobrantes" />*@
+                                    <input type="text" id="txtKgSob" name="txtKgSob" class="form-control decimal" placeholder="Kg Sobrantes" />
                                 </div>
                             </div>
                         </div>
@@ -458,7 +462,8 @@
                                     <label class="form-control no-border">Kg Corte:</label>
                                 </div>
                                 <div class="col-md-8">
-                                    <input min="0" step="1" class="form-control" id="txtKgCorte" type="number" name="txtKgCorte" placeholder="Kg Corte" />
+                                    @*<input min="0" step="1" class="form-control" id="txtKgCorte" type="number" name="txtKgCorte" placeholder="Kg Corte" />*@
+                                    <input type="text" id="txtKgCorte" name="txtKgCorte" class="form-control decimal" placeholder="Kg Sobrantes" />
                                 </div>
                             </div>
                         </div>
@@ -500,7 +505,8 @@
                                     <label class="form-control no-border">Peso Nt:</label>
                                 </div>
                                 <div class="col-md-8">
-                                    <input min="0" step="1" class="form-control" id="txtPesoNeto" type="number" name="txtPesoNeto" placeholder="Peso Neto" />
+                                    @*<input min="0" step="1" class="form-control" id="txtPesoNeto" type="number" name="txtPesoNeto" placeholder="Peso Neto" />*@
+                                    <input type="text" id="txtPesoNeto" name="txtPesoNeto" class="form-control int" placeholder="Peso Neto" />
                                 </div>
                             </div>
 
@@ -509,7 +515,8 @@
                                     <label class="form-control no-border">Peso Br:</label>
                                 </div>
                                 <div class="col-md-8">
-                                    <input min="0" step="1" class="form-control" id="txtPesoBruto" type="number" name="txtPesoBruto" placeholder="Peso Bruto" />
+                                    @*<input min="0" step="1" class="form-control" id="txtPesoBruto" type="number" name="txtPesoBruto" placeholder="Peso Bruto" />*@
+                                    <input type="text" id="txtPesoBruto" name="txtPesoBruto" class="form-control int" placeholder="Peso Bruto" />
                                 </div>
                             </div>
                             <div class="row">
@@ -517,7 +524,8 @@
                                     <label class="form-control no-border">Ciclo:</label>
                                 </div>
                                 <div class="col-md-8">
-                                    <input min="0" step="1" class="form-control" id="txtCiclo" type="number" name="txtCiclo" placeholder="Ciclo" />
+                                    @*<input min="0" step="1" class="form-control" id="txtCiclo" type="number" name="txtCiclo" placeholder="Ciclo" />*@
+                                    <input type="text" id="txtCiclo" name="txtCiclo" class="form-control int" placeholder="Ciclo" />
                                 </div>
                             </div>
 
@@ -592,14 +600,16 @@
                                         <label class="form-control no-border">Unidades:</label>
                                     </div>
                                     <div class="col-md-3">
-                                        <input min="0" step="1" class="form-control" id="txtUnidades" type="number" name="txtUnidades" placeholder="Unidades" />
+                                        @*<input min="0" step="1" class="form-control" id="txtUnidades" type="number" name="txtUnidades" placeholder="Unidades" />*@
+                                        <input type="text" id="txtUnidades" name="txtUnidades" class="form-control int" placeholder="Unidades" />
                                     </div>
 
                                     <div class="col-md-3">
                                         <label class="form-control no-border">Kilos:</label>
                                     </div>
                                     <div class="col-md-3">
-                                        <input min="0" step="1" class="form-control" id="txtKilos" type="number" name="txtKilos" placeholder="Kilos" />
+                                        @*<input min="0" step="1" class="form-control" id="txtKilos" type="number" name="txtKilos" placeholder="Kilos" />*@
+                                        <input type="text" id="txtKilos" name="txtKilos" class="form-control decimal" placeholder="Kilos" />
                                     </div>
                                 </div>
                             </div>
@@ -665,7 +675,7 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="box box-default">
-                    <div class="box-body">                        
+                    <div class="box-body">
                         <input type="button" class="btn btn-primary" id="btnGenerar2" value="Grabar" />
                     </div>
                 </div>
@@ -689,6 +699,11 @@
         </div>
     </div>
 </div>
+
+@*<script src="~/Scripts/jquery.mask.js"></script>
+<script src="~/Scripts/jquery.mask.min.js"></script>
+<script src="~/Scripts/jquery.inputmask.bundle.js"></script>*@
+@*<script type='text/javascript' src="https://rawgit.com/RobinHerbots/jquery.inputmask/3.x/dist/jquery.inputmask.bundle.js"></script>*@
 
 <script type="text/javascript">
 
@@ -731,7 +746,7 @@
         },
         minLength: 3,
         select: function (event, result) {
-            autocompletar(2, result);            
+            autocompletar(2, result);
         }
     });
 
@@ -824,7 +839,7 @@
         $("#txtIdOFProm").val(result.item.nnuidof);
         $("#txtCodArt").val(result.item.cciarticulo);
 
-        if (campo ==1) {
+        if (campo == 1) {
             $("#txtArticulo").val(result.item.cdsarticulo);
             $("#txtArticuloOF").val(result.item.cdsarticulo);
             $("#txtIdOF").val(result.item.value);
@@ -895,12 +910,15 @@
 
     $(document).ready(function () {
 
+        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+        $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
         $("#lblUser").hide();
         $("#btnKgRep").prop("disabled", true);
-        
+
         //if ($("#lblUser").text() == "OPER") {
-        //    $("#cmbTP").hide();            
-        //    $("#lblcboxTP").hide();            
+        //    $("#cmbTP").hide();
+        //    $("#lblcboxTP").hide();
         //}
 
 
@@ -954,11 +972,11 @@
             }
         });
 
-        $('input[type=number]').blur(function () {
-            var num = parseFloat($(this).val());
-            var cleanNum = num;
-            $(this).val(cleanNum);
-        });        
+        //$('input[type=number]').blur(function () {
+        //    var num = parseFloat($(this).val());
+        //    var cleanNum = num;
+        //    $(this).val(cleanNum);
+        //});
 
         $('#example2').DataTable({
             "scrollX": true,
@@ -967,22 +985,32 @@
                 $(".trackInput").on("change", function () {
                     var $row = $(this).parents("tr");
                     var rowData = $('#example2').DataTable().row($row).data();
-                    rowData[2] = '<input type="number" step="any" id="idpesoneto" class="form-control trackInput" name="idpesoneto" value = "' + $(this).val() + '" style="max-width: 70;" />'
+                    //rowData[2] = '<input type="number" step="any" id="idpesoneto" class="form-control trackInput" name="idpesoneto" value = "' + $(this).val() + '" style="max-width: 70;" />'
+                    //'<input type="text" id="idpesoneto" class="form-control trackInput int" name="idpesoneto" value = "' + (document.getElementById("txtPesoNeto").value).split(',').join('') + '" style="max-width: 70;" />',
+                    //rowData[2] = '<input type="text" id="idpesoneto" class="form-control trackInput int" name="idpesoneto" value = "' + $(this).val() + '" style="max-width: 70;" />'
+                    rowData[2] = '<input type="text" id="idpesoneto" class="form-control trackInput int" name="idpesoneto" value = "' + $(this).val() + '" style="max-width: 70;" />'
                 });
 
                 $(".trackInput2").on("change", function () {
                     var $row = $(this).parents("tr");
                     var rowData = $('#example2').DataTable().row($row).data();
-                    rowData[3] = '<input type="number" step="any" id="idpesobruto" class="form-control trackInput2" name="idpesobruto" value = "' + $(this).val() + '" style="max-width: 70;" />';
+                    //rowData[3] = '<input type="number" step="any" id="idpesobruto" class="form-control trackInput2" name="idpesobruto" value = "' + $(this).val() + '" style="max-width: 70;" />';
+                    rowData[3] = '<input type="text" id="idpesobruto" class="form-control trackInput2 int" name="idpesobruto" value = "' + $(this).val() + '" style="max-width: 70;" />'
                 })
 
                 $(".trackInput3").on("change", function () {
                     var $row = $(this).parents("tr");
                     var rowData = $('#example2').DataTable().row($row).data();
-                    rowData[4] = '<input type="number" step="any" id="idciclo" class="form-control trackInput3" name="idciclo" value = "' + $(this).val() + '" style="max-width: 70;" />';
+                    //rowData[4] = '<input type="number" step="any" id="idciclo" class="form-control trackInput3" name="idciclo" value = "' + $(this).val() + '" style="max-width: 70;" />';
+                    rowData[4] = '<input type="text" id="idciclo" class="form-control trackInput3 int" name="idciclo" value = "' + $(this).val() + '" style="max-width: 70;" />';
                 })
 
             }
+            //,
+            //"columnDefs": [{
+            //    //targets: '_all',
+            //    className: 'int'
+            //}]
         });
 
         $('#example4').DataTable({
@@ -1017,13 +1045,18 @@
                 table.row.add([
                     index + 1,
                     value[1],
-                    '<input type="number" step="any" id="idpesoneto" class="form-control trackInput" name="idpesoneto" value = "' + jQuery(value[2]).val() + '" style="max-width: 70;" />',
-                    '<input type="number" step="any" id="idpesobruto" class="form-control trackInput2" name="idpesobruto" value = "' + jQuery(value[3]).val() + '" style="max-width: 70;" />',
-                    '<input type="number" step="any" id="idciclo" class="form-control trackInput3" name="idciclo" value = "' + jQuery(value[4]).val() + '" style="max-width: 70;" />',
+                    //'<input type="number" step="any" id="idpesoneto" class="form-control trackInput" name="idpesoneto" value = "' + jQuery(value[2]).val() + '" style="max-width: 70;" />',
+                    '<input type="text" id="idpesoneto" class="form-control trackInput int" name="idpesoneto" value = "' + jQuery(value[2]).val() + '" style="max-width: 70;" />',
+                    //'<input type="number" step="any" id="idpesobruto" class="form-control trackInput2" name="idpesobruto" value = "' + jQuery(value[3]).val() + '" style="max-width: 70;" />',
+                    '<input type="text" id="idpesobruto" class="form-control trackInput2 int" name="idpesobruto" value = "' + jQuery(value[3]).val() + '" style="max-width: 70;" />',
+                    //'<input type="number" step="any" id="idciclo" class="form-control trackInput3" name="idciclo" value = "' + jQuery(value[4]).val() + '" style="max-width: 70;" />',
+                    '<input type="text" id="idciclo" class="form-control trackInput3 int" name="idciclo" value = "' + jQuery(value[4]).val() + '" style="max-width: 70;" />',
                     '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
                 ]).draw(false);
 
             });
+
+            $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
 
         });
 
@@ -1048,7 +1081,7 @@
                     //$("#txtKgRep").val(data[0].nnukgreprocesados);
                     $("#txtKgSob").val(data[0].nnukgsobrantes);
                     $("#txtKgCorte").val(data[0].nnukgcorte);
-           
+
 
                     $('#txtSelectAyudante').select2('data', { id: data[0].nnuidayudante, text: data[0].cdsayudante });
                     document.getElementById('txtAyudante').value = data[0].nnuidayudante;
@@ -1129,9 +1162,12 @@
                                     table.row.add([
                                         index + 1,
                                         value.NNuSecuencia,
-                                        '<input type="number" step="any" id="idpesoneto" class="form-control trackInput" name="idpesoneto" value = "' + value.NNuPesoNeto + '" style="max-width: 70;" />',
-                                        '<input type="number" step="any" id="idpesobruto" class="form-control trackInput2" name="idpesobruto" value = "' + value.NNuPesoBruto + '" style="max-width: 70;" />',
-                                        '<input type="number" step="any" id="idciclo" class="form-control trackInput3" name="idciclo" value = "' + value.NNuCiclo + '" style="max-width: 70;" />',                                        
+                                        //'<input type="number" step="any" id="idpesoneto" class="form-control trackInput" name="idpesoneto" value = "' + value.NNuPesoNeto + '" style="max-width: 70;" />',
+                                        '<input type="text" id="idpesoneto" class="form-control trackInput int" name="idpesoneto" value = "' + value.NNuPesoNeto + '" style="max-width: 70;" />',
+                                        //'<input type="number" step="any" id="idpesobruto" class="form-control trackInput2" name="idpesobruto" value = "' + value.NNuPesoBruto + '" style="max-width: 70;" />',
+                                        '<input type="text" id="idpesobruto" class="form-control trackInput2 int" name="idpesobruto" value = "' + value.NNuPesoBruto + '" style="max-width: 70;" />',
+                                        //'<input type="number" step="any" id="idciclo" class="form-control trackInput3" name="idciclo" value = "' + value.NNuCiclo + '" style="max-width: 70;" />',
+                                        '<input type="text" id="idciclo" class="form-control trackInput3 int" name="idciclo" value = "' + value.NNuCiclo + '" style="max-width: 70;" />',
                                         '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
                                     ]).draw(false);
                                 });
@@ -1146,9 +1182,11 @@
                                                 value.NNuSecuencia,
                                                 value.CTpRegistro,
                                                 value.CTpCausa,
-                                                value.CDsCausa,                                                
-                                                '<input type="number" step="any" id="idcantidad" class="form-control trackInput4" name="idcantidad" value = "' + value.NNuCantidad + '" style="max-width: 80;" />',
-                                                '<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + value.NNuKilosUMalas + '" style="max-width: 80;"/>',
+                                                value.CDsCausa,
+                                                //'<input type="number" step="any" id="idcantidad" class="form-control trackInput4" name="idcantidad" value = "' + value.NNuCantidad + '" style="max-width: 80;" />',
+                                                //'<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + value.NNuKilosUMalas + '" style="max-width: 80;"/>',
+                                                '<input type="text" id="idcantidad" class="form-control trackInput4 int" name="idcantidad" value = "' + value.NNuCantidad + '" style="max-width: 80;" />',
+                                                '<input type="text" id="idkilos" class="form-control trackInput5 decimal" name="idkilos" value = "' + value.NNuKilosUMalas + '" style="max-width: 80;"/>',
                                                 null,
                                                 null,
                                                 '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
@@ -1159,9 +1197,10 @@
                                                 value.NNuSecuencia,
                                                 value.CTpRegistro,
                                                 value.CTpCausa,
-                                                value.CDsCausa,                                                
+                                                value.CDsCausa,
                                                 value.NNuCantidad,
-                                                '<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + value.NNuKilosUMalas + '" style="max-width: 80;"/>',
+                                                //'<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + value.NNuKilosUMalas + '" style="max-width: 80;"/>',
+                                                '<input type="text" id="idkilos" class="form-control trackInput5 decimal" name="idkilos" value = "' + value.NNuKilosUMalas + '" style="max-width: 80;"/>',
                                                 null,
                                                 null,
                                                 '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
@@ -1189,6 +1228,9 @@
                                     }
 
                                 });
+
+                                $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });                                
+                                $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
 
                             }
                     });
@@ -1228,10 +1270,12 @@
                         value[2],
                         value[3],
                         value[4],
-                        '<input type="number" step="any" id="idcantidad" class="form-control trackInput4" name="idcantidad" value = "' + jQuery(value[5]).val() + '" style="max-width: 80;"/>',
-                        '<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + jQuery(value[6]).val() + '" style="max-width: 80;"/>',
+                        //'<input type="number" step="any" id="idcantidad" class="form-control trackInput4" name="idcantidad" value = "' + jQuery(value[5]).val() + '" style="max-width: 80;"/>',
+                        //'<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + jQuery(value[6]).val() + '" style="max-width: 80;"/>',
+                        '<input type="text" id="idcantidad" class="form-control trackInput4 int" name="idcantidad" value = "' + jQuery(value[5]).val() + '" style="max-width: 80;"/>',
+                        '<input type="text" id="idkilos" class="form-control trackInput5 decimal" name="idkilos" value = "' + jQuery(value[6]).val() + '" style="max-width: 80;"/>',
                         null,
-                        null,                        
+                        null,
                         '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
                     ]).draw(false);
                     } else {
@@ -1242,9 +1286,10 @@
                         value[3],
                         value[4],
                         value[5],
-                        '<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + jQuery(value[6]).val() + '" style="max-width: 80;"/>',
+                        //'<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + jQuery(value[6]).val() + '" style="max-width: 80;"/>',
+                        '<input type="text" id="idkilos" class="form-control trackInput5 decimal" name="idkilos" value = "' + jQuery(value[6]).val() + '" style="max-width: 80;"/>',
                         null,
-                        null,                        
+                        null,
                         '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
                     ]).draw(false);
                     }
@@ -1261,12 +1306,15 @@
                         null,
                         null,
                         '<input type="time" id="idhorainicio" class="form-control trackInput6" name="idhorainicio" value = "' + horainicio + '" />',
-                        '<input type="time" id="idhorafin" class="form-control trackInput7" name="idhorafin" value = "' + horafin + '" />',                        
+                        '<input type="time" id="idhorafin" class="form-control trackInput7" name="idhorafin" value = "' + horafin + '" />',
                         '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
                     ]).draw(false);
                 }
 
             });
+
+            $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+            $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
 
         });
 
@@ -1276,14 +1324,18 @@
             "drawCallback": function (settings) {
                 $(".trackInput4").on("change", function () {
                     var $row = $(this).parents("tr");
-                    var rowData = $('#example3').DataTable().row($row).data();                    
-                    rowData[5] = '<input type="number" step="any" id="idcantidad" class="form-control trackInput4" name="idcantidad" value = "' + $(this).val() + '" style="max-width: 80;"/>'
+                    var rowData = $('#example3').DataTable().row($row).data();
+                    //rowData[5] = '<input type="number" step="any" id="idcantidad" class="form-control trackInput4" name="idcantidad" value = "' + $(this).val() + '" style="max-width: 80;"/>'
+                    rowData[5] = '<input type="text" id="idcantidad" class="form-control trackInput4 int" name="idcantidad" value = "' + $(this).val() + '" style="max-width: 80;" />'                        
+                    $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
                 });
 
                 $(".trackInput5").on("change", function () {
                     var $row = $(this).parents("tr");
-                    var rowData = $('#example3').DataTable().row($row).data();                    
-                    rowData[6] = '<input type="number" step="any" id="kilos" class="form-control trackInput5" name="kilos" value = "' + $(this).val() + '" style="max-width: 80;"/>'
+                    var rowData = $('#example3').DataTable().row($row).data();
+                    //rowData[6] = '<input type="number" step="any" id="kilos" class="form-control trackInput5" name="kilos" value = "' + $(this).val() + '" style="max-width: 80;"/>'
+                    rowData[6] = '<input type="text" id="idkilos" class="form-control trackInput5 decimal" name="idkilos" value = "' + value.NNuKilosUMalas + '" style="max-width: 80;"/>',
+                        $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
                 });
 
                 $(".trackInput6").on("change", function () {
@@ -1446,16 +1498,27 @@
                 var table = $('#example2').DataTable();
                 table.column(1).visible(false);
 
+                //var txtCantidad = (document.getElementById("txtCantidad").value).split(',').join('');
+                //<input type="text" id="txtUnidades" name="txtUnidades" class="form-control int" placeholder="Unidades" />
+
                 var counter = table.rows().count();
                 counter = counter + 1;
                 table.row.add([
                     counter,
                     0,
-                    '<input type="number" step="any" id="idpesoneto" class="form-control trackInput" name="idpesoneto" value = "' + $('#txtPesoNeto').val() + '" style="max-width: 70;" />',
-                    '<input type="number" step="any" id="idpesobruto" class="form-control trackInput2" name="idpesobruto" value = "' + $('#txtPesoBruto').val() + '" style="max-width: 70;" />',
-                    '<input type="number" step="any" id="idciclo" class="form-control trackInput3" name="idciclo" value = "' + $('#txtCiclo').val() + '" style="max-width: 70;" />',
+                    //'<input type="number" step="any" id="idpesoneto" class="form-control trackInput" name="idpesoneto" value = "' + $('#txtPesoNeto').val() + '" style="max-width: 70;" />',
+                    //'<input type="text" id="idpesoneto" class="form-control trackInput int" name="idpesoneto" value = "' + $('#txtPesoNeto').val() + '" style="max-width: 70;" />',
+                    '<input type="text" class="form-control trackInput int" id="idpesoneto" name="idpesoneto" value = "' + $('#txtPesoNeto').val() + '" style="max-width: 70;" />',
+                    //'<input type="number" step="any" id="idpesobruto" class="form-control trackInput2" name="idpesobruto" value = "' + $('#txtPesoBruto').val() + '" style="max-width: 70;" />',
+                    '<input type="text" id="idpesobruto" class="form-control trackInput2 int" name="idpesobruto" value = "' + $('#txtPesoBruto').val() + '" style="max-width: 70;" />',
+                    //'<input type="number" step="any" id="idciclo" class="form-control trackInput3" name="idciclo" value = "' + $('#txtCiclo').val() + '" style="max-width: 70;" />',
+                    '<input type="text" id="idciclo" class="form-control trackInput3 int" name="idciclo" value = "' + $('#txtCiclo').val() + '" style="max-width: 70;" />',
                     '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
                 ]).draw(false);
+
+                $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+                //$('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+                //$('#example2').find('td').find('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
 
                 $('#txtPesoNeto').val("");
                 $('#txtPesoBruto').val("");
@@ -1519,8 +1582,10 @@
                                 $('#cmbTipoRegPro').val(),
                                 document.getElementById("txtCausa2").value,
                                 $(txtSelectCausa2).select2('data').text,
-                                '<input type="number" step="any" id="idcantidad" class="form-control trackInput4" name="idcantidad" value = "' + $('#txtUnidades').val() + '" style="max-width: 80;" />',
-                                '<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + $('#txtKilos').val() + '" style="max-width: 80;"/>',
+                                //'<input type="number" step="any" id="idcantidad" class="form-control trackInput4" name="idcantidad" value = "' + $('#txtUnidades').val() + '" style="max-width: 80;" />',
+                                //'<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + $('#txtKilos').val() + '" style="max-width: 80;"/>',
+                                '<input type="text" id="idcantidad" class="form-control trackInput4 int" name="idcantidad" value = "' + $('#txtUnidades').val() + '" style="max-width: 80;" />',
+                                '<input type="text" id="idkilos" class="form-control trackInput5 decimal" name="idkilos" value = "' + $('#txtKilos').val() + '" style="max-width: 80;"/>',
                                 $('#txtHoraInicio').val(),
                                 $('#txtHoraFin').val(),
                                 '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
@@ -1533,7 +1598,8 @@
                                 document.getElementById("txtCausa2").value,
                                 $(txtSelectCausa2).select2('data').text,
                                 $('#txtUnidades').val(),
-                                '<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + $('#txtKilos').val() + '" style="max-width: 80;"/>',
+                                //'<input type="number" step="any" id="idkilos" class="form-control trackInput5" name="idkilos" value = "' + $('#txtKilos').val() + '" style="max-width: 80;"/>',
+                                '<input type="text" id="idkilos" class="form-control trackInput5 decimal" name="idkilos" value = "' + $('#txtKilos').val() + '" style="max-width: 80;"/>',
                                 $('#txtHoraInicio').val(),
                                 $('#txtHoraFin').val(),
                                 '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
@@ -1551,8 +1617,11 @@
                         $("#txtHoraFin").prop("disabled", false);
                         lastTextCausa = '';
                     } else {
-                        presentarSwal(msg2)  
+                        presentarSwal(msg2)
                     }
+
+                    $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+                    $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
 
                 } else {
 
@@ -1631,9 +1700,9 @@
 
     $('#txtSelectOperador').on("change", function (e) {
         if ($(txtSelectOperador).select2('data') != null) {
-            $('#txtSelectAyudante').select2('enable');            
+            $('#txtSelectAyudante').select2('enable');
         } else {
-            document.getElementById('txtOperador').value = null;            
+            document.getElementById('txtOperador').value = null;
             $('#txtSelectAyudante').select2('disable');
         }
 
@@ -1810,7 +1879,7 @@
         $('#txtCantidad').val("");
         //$('#txtKgRep').val("");
         $('#txtKgSob').val("");
-        $('#txtKgCorte').val("");        
+        $('#txtKgCorte').val("");
         $('#txtItemCodeOF').val("");
         $('#txtIdSecuenciaCab').val("");
         $('#txtPesoNeto').val("");
@@ -1888,10 +1957,19 @@
         var txtIdOF = document.getElementById("txtIdOF2").value;
         var cmbTurno = document.getElementById("cmbTurno").value;
         var cmbModTurno = document.getElementById("cmbModTurno").value;
-        var txtCantidad = document.getElementById("txtCantidad").value;
+        //var txtCantidad = document.getElementById("txtCantidad").value;
+        var txtCantidad = (document.getElementById("txtCantidad").value).split(',').join('');
+        //txtCantidad = txtCantidad.split(',').join('');
+        //var txtCantidad = parseFloat(document.getElementById("txtCantidad").value);
         //var txtKgRep = document.getElementById("txtKgRep").value;
-        var txtKgSob = document.getElementById("txtKgSob").value;
-        var txtKgCorte = document.getElementById("txtKgCorte").value;        
+
+        //var txtKgSob = document.getElementById("txtKgSob").value;
+        //txtKgSob = txtKgSob.split(',').join('');
+
+        var txtKgSob = (document.getElementById("txtKgSob").value).split(',').join('');
+
+        //var txtKgCorte = document.getElementById("txtKgCorte").value;
+        var txtKgCorte = (document.getElementById("txtKgCorte").value).split(',').join('');;
         var txtAyudante = document.getElementById("txtAyudante").value;
         var txtOperador = document.getElementById("txtOperador").value;
         var txtFechaContab = document.getElementById("txtFechaContab").value;
@@ -1910,9 +1988,11 @@
             //recib.NNuPesoNeto = dd.cell(index, 2).nodes().to$().find('input').val();
             //recib.NNuPesoBruto = table.cell(index, 3).nodes().to$().find('input').val();
             //recib.NNuCiclo = table.cell(index, 4).nodes().to$().find('input').val();
-            recib.NNuPesoNeto = jQuery(value[2]).val();
-            recib.NNuPesoBruto = jQuery(value[3]).val();
-            recib.NNuCiclo = jQuery(value[4]).val();
+
+            //recib.NNuPesoNeto = jQuery(value[2]).val();
+            recib.NNuPesoNeto = (jQuery(value[2]).val()).split(',').join('');
+            recib.NNuPesoBruto = (jQuery(value[3]).val()).split(',').join('');
+            recib.NNuCiclo = (jQuery(value[4]).val()).split(',').join('');
             data.push(recib);
         });
 
@@ -1940,8 +2020,12 @@
             umalas.NNuSecuencia = value[1];
             umalas.CTpRegistro = value[2];
             umalas.CTpCausa = value[3];
-            umalas.NNuCantidad = jQuery(value[5]).val();
-            umalas.NNuKilosUMalas = jQuery(value[6]).val();
+            //umalas.NNuCantidad = jQuery(value[5]).val();
+            //umalas.NNuKilosUMalas = jQuery(value[6]).val();
+            //umalas.NNuCantidad = (jQuery(value[5]).val()).split(',').join('');
+            //umalas.NNuKilosUMalas = (jQuery(value[6]).val()).split(',').join('');
+            umalas.NNuCantidad = jQuery(value[5]).val() != undefined ? (jQuery(value[5]).val()).split(',').join('') : jQuery(value[5]).val();
+            umalas.NNuKilosUMalas = jQuery(value[6]).val() != undefined ? (jQuery(value[6]).val()).split(',').join('') : jQuery(value[6]).val();
             umalas.CCiMaquina = txtMaquina;
             umalas.NNuIdOF = txtIdOF;
             umalas.ItemCode = txtItemCodeOF;
@@ -1961,7 +2045,7 @@
         //i.NVtKgReProcesados = txtKgRep;
         i.NVtKgReProcesados = 0;
         i.NVtKgSobrantes = txtKgSob;
-        i.NVtKgCorte = txtKgCorte;        
+        i.NVtKgCorte = txtKgCorte;
         i.NNuIdAyudante = txtAyudante;
         i.NNuIdMaquinista = txtOperador;
         i.DFxContabiliza = txtFechaContab;
@@ -2016,7 +2100,7 @@
             showLoaderOnConfirm: true
         }, function (isConfirm) {
             window.onkeydown = previousWindowKeyDown;
-            if (isConfirm) {                
+            if (isConfirm) {
 
                 $.ajax({
                     url: "/Recibo/GeneraRecibo",

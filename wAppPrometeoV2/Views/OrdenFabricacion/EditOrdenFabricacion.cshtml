@@ -197,11 +197,13 @@ else
             var postData = [];
 
             iSecuencia = diff[0].newPosition + 1;
+
             for (var i = 0, ien = diff.length; i < ien; i++) {
                 var rowData = table1.row(diff[i].node).data();
 
                 newData.push(rowData);
                 newData[i].NNuPrioridad = iSecuencia;
+                //newData[i].NNuPrioridad = diff[i].newData + 1;
                 iSecuencia++;
             }
 

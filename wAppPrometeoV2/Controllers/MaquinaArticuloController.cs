@@ -17,6 +17,7 @@ namespace wAppPrometeoV2.Controllers
         public string c = "\"";
         private string dbNameSAP = ConfigurationManager.AppSettings["CompanyDB"];
         //FuncionesSAP clsFuncionesSap = new FuncionesSAP();
+        string error = "";
 
         private void ConnectSQL()
         {
@@ -71,56 +72,122 @@ namespace wAppPrometeoV2.Controllers
             , string CDsProducto, int NNuPrioridad, int NVtTiempoCambioMolde
             , int NNuTiempoSubida, int NNuTiempoBajada)
         {
-
+            bool bResult = false;
+            string strResult = string.Empty;
 
             List<TblProRelaMaquinaMolde> response;
 
             try
             {
-                List<TblProRelaMaquinaMolde> tblProRelaMaquinaMoldes = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
-                TblProRelaMaquinaMolde tblProRelaMaquinaMoldes1 = (from rela in db.TblProRelaMaquinaMolde
-                                                                   where rela.CCiMaquina == CCiMaquina
-                                                                   orderby rela.NNuSecuencia
-                                                                   select rela).ToList().LastOrDefault();
-                ;
 
-                TblProRelaMaquinaMolde tblProRelaMaquinaMolde = new TblProRelaMaquinaMolde();
-                
-
-                int NNuSecuencia = 1;
-                if (tblProRelaMaquinaMoldes1 != null)
+                if (esValido(CCiMaquina, CCiProducto, NNuPrioridad, NNuTiempoSubida, NNuTiempoBajada))
                 {
-                    if (tblProRelaMaquinaMoldes1.NNuSecuencia == 0)
+                    List<TblProRelaMaquinaMolde> tblProRelaMaquinaMoldes = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
+                    TblProRelaMaquinaMolde tblProRelaMaquinaMoldes1 = (from rela in db.TblProRelaMaquinaMolde
+                                                                       where rela.CCiMaquina == CCiMaquina
+                                                                       orderby rela.NNuSecuencia
+                                                                       select rela).ToList().LastOrDefault();
+                    ;
+
+                    TblProRelaMaquinaMolde tblProRelaMaquinaMolde = new TblProRelaMaquinaMolde();
+
+                    //CORREGIR SECUENCIA
+                    int NNuSecuencia = 1;
+                    if (tblProRelaMaquinaMoldes1 != null)
                     {
-                        NNuSecuencia = 1;
+                        if (tblProRelaMaquinaMoldes1.NNuSecuencia == 0)
+                        {
+                            NNuSecuencia = 1;
+                        }
+                        else
+                        {
+                            NNuSecuencia = tblProRelaMaquinaMoldes1.NNuSecuencia;
+                            NNuSecuencia++;
+                        }
                     }
-                    else
-                    {
-                        NNuSecuencia = tblProRelaMaquinaMoldes1.NNuSecuencia;
-                        NNuSecuencia++;
-                    }
+
+                    tblProRelaMaquinaMolde.NNuSecuencia = NNuSecuencia;
+                    tblProRelaMaquinaMolde.CCiMaquina = CCiMaquina;
+                    tblProRelaMaquinaMolde.ItemCode = CCiProducto;
+                    tblProRelaMaquinaMolde.ItemName = CDsProducto;
+                    tblProRelaMaquinaMolde.CCeRelaMaquinaMolde = "A";
+                    tblProRelaMaquinaMolde.NNuPrioridad = NNuPrioridad;
+                    tblProRelaMaquinaMolde.NNuTiempoCambioMolde = NVtTiempoCambioMolde;
+                    tblProRelaMaquinaMolde.NNuTiempoSubida = NNuTiempoSubida;
+                    tblProRelaMaquinaMolde.NNuTiempoBajada = NNuTiempoBajada;
+
+                    db.TblProRelaMaquinaMolde.Add(tblProRelaMaquinaMolde);
+                    db.SaveChanges();
+
+                    response = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
+                    bResult = true;
+                    strResult = "Datos Grabados Correctamente";
+                    return Json(new { items = response, bResultado = bResult, Message = strResult }, JsonRequestBehavior.AllowGet);
                 }
-
-                tblProRelaMaquinaMolde.NNuSecuencia = NNuSecuencia;
-                tblProRelaMaquinaMolde.CCiMaquina = CCiMaquina;
-                tblProRelaMaquinaMolde.ItemCode = CCiProducto;
-                tblProRelaMaquinaMolde.ItemName = CDsProducto;
-                tblProRelaMaquinaMolde.CCeRelaMaquinaMolde = "A";
-                tblProRelaMaquinaMolde.NNuPrioridad = NNuPrioridad;
-                tblProRelaMaquinaMolde.NNuTiempoCambioMolde = NVtTiempoCambioMolde;
-                tblProRelaMaquinaMolde.NNuTiempoSubida = NNuTiempoSubida;
-                tblProRelaMaquinaMolde.NNuTiempoBajada = NNuTiempoBajada;
-
-                db.TblProRelaMaquinaMolde.Add(tblProRelaMaquinaMolde);
-                db.SaveChanges();
+                else
+                {
+                    response = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
+                    bResult = false;
+                    strResult = error;
+                    return Json(new { items = response, bResultado = bResult, Message = strResult }, JsonRequestBehavior.AllowGet);
+                }
+                
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 response = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
+                bResult = false;
+                strResult = ex.Message;
+                return Json(new { items = response, bResultado = bResult, Message = strResult }, JsonRequestBehavior.AllowGet);
+            }
+            
+            //return Json(new { items = response }, JsonRequestBehavior.AllowGet);
+            //return Json(new { items = response, bResultado = bResult, Message = strResult }, JsonRequestBehavior.AllowGet);
+        }
+
+        public bool esValido(string CCiMaquina, string CCiProducto
+            , int NNuPrioridad
+            , int NNuTiempoSubida, int NNuTiempoBajad)
+        {
+            if (String.IsNullOrEmpty(CCiMaquina))
+            {
+                error = "Debe ingresar la máquina";
+                return false;
             }
 
-            response = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
-            return Json(new { items = response }, JsonRequestBehavior.AllowGet);
+            if (String.IsNullOrEmpty(CCiProducto))
+            {
+                error = "Debe ingresar el producto";
+                return false;
+            }
+
+            if (NNuPrioridad == 0)
+            {
+                error = "Debe ingresar prioridad";
+                return false;
+            }
+
+            if (NNuTiempoSubida == 0)
+            {
+                error = "Debe ingresar tiempo de subida";
+                return false;
+            }
+
+            if (NNuTiempoBajad == 0)
+            {
+                error = "Debe ingresar tiempo de bajada";
+                return false;
+            }
+
+            TblProRelaMaquinaMolde consDup = db.TblProRelaMaquinaMolde.AsNoTracking().Where(x => x.CCiMaquina == CCiMaquina && x.ItemCode == CCiProducto).FirstOrDefault();
+
+            if (consDup != null)
+            {
+                error = "Ya existe un registro con esta máquina y este producto";
+                return false;
+            }
+
+            return true;
         }
 
 
