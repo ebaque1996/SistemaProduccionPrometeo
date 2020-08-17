@@ -693,9 +693,39 @@ namespace wAppPrometeoV2.Controllers
             sQuery = string.Concat(sQuery, " , @DFxModificacion = '", DateTime.Now.ToString("yyyyMMdd hh:mm:ss"), "'");
             sQuery = string.Concat(sQuery, " , @CCiUsuarioModifica = '", userName, "'");
             sQuery = string.Concat(sQuery, " , @CTxEstacionModifica = '", IpAddress, "/", Globals.GetIpAddressClient().ComputerName, "'");
-          
+
+            int idOf = int.Parse(NNuIdOF);
+            TblProDetOrdenFabricacion consOf = db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == idOf).FirstOrDefault();
+
             dtsResultado = GlobalSQL.objSQL.TraerDataSetSql(sQuery);
 
+            if (sAnulaOF == "S")
+            {
+
+                try
+                {
+                    GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + CCiMaquina + "'");
+                }
+                catch (Exception ex)
+                {
+                    var data2 = new { bResultado = false, strResultado = "Ocurrió un error al actualizar la prioridad: " + ex.Message };
+                    return Json(data2, JsonRequestBehavior.AllowGet);
+                }
+
+            }
+
+            if (CCiMaquina != consOf.CCiMaquina)
+            {
+                try
+                {
+                    GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + consOf.CCiMaquina + "'");
+                }
+                catch (Exception ex)
+                {
+                    var data2 = new { bResultado = false, strResultado = "Ocurrió un error al actualizar la prioridad: " + ex.Message };
+                    return Json(data2, JsonRequestBehavior.AllowGet);
+                }
+            }
 
             foreach (DataRow row in dtsResultado.Tables[0].Rows)
             {
@@ -738,6 +768,7 @@ namespace wAppPrometeoV2.Controllers
                     if (!string.IsNullOrEmpty(CCiMaquina))
                     {
                         sQuery = string.Concat(sQuery, " where CCiMaquina = '", CCiMaquina, "'");
+                        sQuery = string.Concat(sQuery, " and CCeDetProduccion in ('P','R')");
                     }
                 }
 

@@ -27,9 +27,9 @@
                             </div>
                         </div>
 
-                    @*</div>*@
+                        @*</div>*@
 
-                    @*<div class="row">*@
+                        @*<div class="row">*@
                         <div class="col-lg-3">
                             <div class="form-group">
                                 <input type="text" id="txtSelectMaquina" placeholder="Máquina" />
@@ -60,8 +60,12 @@
                                     <label class="form-control no-border">Cant. Planificada</label>
                                 </div>
                                 <div class="col-md-8">
-                                    <input id="txtCantidadCab" name="Cantidad" type="number"
+                                    @*<input id="txtCantidadCab" name="Cantidad" type="number"
                                            placeholder="Cantidad Planificada"
+                                           style="text-align:right" />*@
+
+                                    <input id="txtCantidadCab" name="Cantidad" type="text"
+                                           placeholder="Cantidad Planificada" class="int"
                                            style="text-align:right" />
                                 </div>
 
@@ -100,6 +104,7 @@
                                 <tr>
                                     <th> No.</th>
                                     <th> Cant. Planificada </th>
+                                    <th></th> @*Columna para pintar icono*@
                                     <th> Cod. Artículo </th>
                                     <th> Desc. Artículo </th>
                                     <th> F. Doc</th>
@@ -107,14 +112,34 @@
                                     <th> Pedido </th>
                                     <th> Comprometido </th>
                                     <th> Disponible</th>
+                                    <th> Ciclo St. </th>
+                                    <th> Cavidades </th>
+                                    <th> Peso Neto </th>
+                                    <th> Peso Bruto</th>
 
                                 </tr>
                             </thead>
                             <tbody>
                         </table>
                     </div>
-                    
+
                 </div>
+            </div>
+        </div>
+    </div>
+
+
+    //Nuevo modal
+    <div class="modal fade" id="lista_productosModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title"> Ordenes de Fabricacion Registradas</h4>
+                </div>
+                <div class="modal-body table-placeholder2"></div>
             </div>
         </div>
     </div>
@@ -193,6 +218,8 @@
 
             document.getElementById('txFechaOF').value = fechacontab;
 
+            $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
         })
 
         $('#txtSelectMaquina').on("change", function (e) {
@@ -223,7 +250,7 @@
                 data: function (term, page) {
                     return {
                         q: term, // search term
-                        CCiProdPadre : $("#txtProdPadre").val()
+                        CCiProdPadre: $("#txtProdPadre").val()
                     };
                 },
                 results: function (data, page) { // parse the results into the format expected by Select2.
@@ -286,7 +313,7 @@
 
 
         $('#btnBusqueda').click(function () {
-            
+
             //if (document.getElementById("txtProductoPadre").value != "") {
             //    if ($(txtSelectMaquina).select2('data') != null) {
             var txtMaquina = document.getElementById("txtMaquina").value;
@@ -349,13 +376,21 @@
 
                                         if (txtCantidad == "") { txtCantidad = 0; }
 
+                                        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
                                         row.NNuCantidad = txtCantidad;
 
-                                        var scad = '<input class="form-control trackInput" ';
+                                        //var scad = '<input class="form-control trackInput" ';
+                                        //scad = scad + ' id="NNuCantidad" ';
+                                        //scad = scad + ' name="NNuCantidad" ';
+                                        //scad = scad + ' class = "NNuCantidad" ';
+                                        //scad = scad + ' type = "number"   ';
+
+                                        var scad = '<input class="form-control trackInput int" ';
                                         scad = scad + ' id="NNuCantidad" ';
                                         scad = scad + ' name="NNuCantidad" ';
-                                        scad = scad + ' class = "NNuCantidad" ';
-                                        scad = scad + ' type = "number"   ';
+                                        //scad = scad + ' class = "NNuCantidad" ';
+                                        scad = scad + ' type = "text"   ';
 
                                         if (txtCantidad == 0) {
                                             scad = scad + ' value = "0" />';
@@ -365,6 +400,27 @@
                                         return scad;
                                     }
                                 },
+
+                                //Nueva columna de icono
+                                {
+                                    "render": function (data, type, row) {
+                                        if (row.HasOF) {
+
+                                            var sCad = '<button type="button" class="btn btn-light btn-sm btnShowInfo"> ';                                            
+                                            sCad = sCad + '<i class="fa fas fa-exclamation" aria - hidden="true" style="color:red" ></i >';
+                                            sCad = sCad + '</button>';
+
+                                            return sCad;
+                                        } else {              
+                                            var sCad = '<i class="fa fas fa-check" aria - hidden="true" style="color:green"></i >';
+                                            return sCad;
+                                        }
+
+                                    }
+                                    , orderable: false, "width": "5%", "className": "text-center"
+
+                                },
+
                                 { "data": "ItemCode", "className": 'ItemCode', "title": "Cod. Artículo" },
                                 { "data": "ItemName", "className": 'ItemName', "title": "Descp. Artículo" },
                                 {
@@ -387,29 +443,59 @@
                                     , "title": "Stock Disponible"
                                 },
 
+                                { "data": "NNuCicloSt", "className": 'NNuCicloSt', "title": "Ciclo St" },
+                                { "data": "NNuCavidades", "className": 'NNuCavidades', "title": "Cavidades" },
+                                { "data": "NNuPesoNeto", "className": 'NNuPesoNeto', "title": "Peso Nt" },
+                                { "data": "NNuPesoBruto", "className": 'NNuPesoBruto', "title": "Peso Br" },
                             ]
 
 
                             , "drawCallback": function (row, data) {
                                 $(".trackInput").on("change", function (row, data) {
                                     var $row = $(this).parents("tr");
-                                    var rowData = $('#example2').DataTable().row($row).data();
+                                    var rowData = $('#example2').DataTable().row($row).data();                                    
 
                                     rowData.NNuCantidad = $(this).val();
+                                    
                                 })
 
                             }
                         });
                     }
                 });
+
             //    } else {
             //        toastr.error('Debe seleccionar Maquina', 'Crear Ordenes de Fabricacion');
             //    }
             //} else {
             //    toastr.error('Debe seleccionar Producto padre', 'Crear Ordenes de Fabricacion');
             //}
-            
+
         });
+
+
+
+        $('#example2').DataTable({}).on('click', '.btnShowInfo', function () {
+            var table = $('#example2').DataTable();
+            var data = table.row($(this).parents('tr')).data();
+
+            $.ajax({
+                type: 'GET',
+                url: "/OrdenFabricacion/GetInfoProductoModal",
+                data: { ItemCode: data.ItemCode },
+                dataType: 'html',
+
+            }).done(function (response) {
+                $('.table-placeholder2').html(response);
+                $('#lista_productosModal').modal('show');
+
+            }
+            ).fail(function () {
+                alert("error");
+            });
+        });
+
+
 
         $('#btnRefresh').click(function () {
             RefreshTable();
@@ -448,6 +534,7 @@
                 var txtFecha = document.getElementById("txFechaOF").value;
                 fechaini = new Date(document.getElementById("txFechaOF").value + ' 00:00:00');
                 dataSelected[i].DFxOrdenFabricacion = fechaini;
+                dataSelected[i].NNuCantidad = (dataSelected[i].NNuCantidad).split(',').join('');
 
                 newData.push(dataSelected[i]);
 

@@ -61,7 +61,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <div class="col-md-4">
-                                        <label class="form-control no-border">Prioridad:</label>
+                                        <label class="form-control no-border">Prioridad (Efic):</label>
                                     </div>
                                     <div class="col-md-8">
                                         <input type="text" class="form-control" id="txtNNuPrioridad"
@@ -96,7 +96,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <div class="col-md-4">
-                                        <label class="form-control no-border">Tiempo Subida</label>
+                                        <label class="form-control no-border">Tiempo Subida (min):</label>
                                     </div>
                                     <div class="col-md-8">
                                         <input type="number" id="txtNNuTiempoSubida" class="form-control" placeholder="Tiempo Subida" />
@@ -107,7 +107,7 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <div class="col-md-4">
-                                        <label class="form-control no-border">Tiempo Bajada</label>
+                                        <label class="form-control no-border">Tiempo Bajada (min):</label>
                                     </div>
                                     <div class="col-md-8">
                                         <input type="number" id="txtNNuTiempoBajada" class="form-control" placeholder="Tiempo Bajada" />
@@ -239,15 +239,30 @@ else
                         //alert('pilas ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
                         swal("error", data.responseText, "error");
                     }, success: function (data) {
-                        swal("Saved", "Datos Grabados Correctamete", "success");
+                        //swal("Saved", "Datos Grabados Correctamete", "success");
 
-                        GeneraConsulta(data.items);
+                        //GeneraConsulta(data.items);
 
-                        $("#txtSelectcCiProducto").select2("val", "");
-                        document.getElementById('txtNNuPrioridad').value = null;
-                        document.getElementById('NVtTiempoCambioMolde').value = null;
-                        document.getElementById('txtNNuTiempoSubida').value = null;
-                        document.getElementById('txtNNuTiempoBajada').value = null;
+                        //$("#txtSelectcCiProducto").select2("val", "");
+                        //document.getElementById('txtNNuPrioridad').value = null;
+                        //document.getElementById('NVtTiempoCambioMolde').value = null;
+                        //document.getElementById('txtNNuTiempoSubida').value = null;
+                        //document.getElementById('txtNNuTiempoBajada').value = null;
+
+                        if (data.bResultado) {
+                            swal("Saved", data.Message, "success");
+
+                            GeneraConsulta(data.items);
+
+                            $("#txtSelectcCiProducto").select2("val", "");
+                            document.getElementById('txtNNuPrioridad').value = null;
+                            document.getElementById('NVtTiempoCambioMolde').value = null;
+                            document.getElementById('txtNNuTiempoSubida').value = null;
+                            document.getElementById('txtNNuTiempoBajada').value = null;
+                        } else {
+                            swal("Cancelled", data.Message, "error");
+                        }
+
                     }
 
                 });

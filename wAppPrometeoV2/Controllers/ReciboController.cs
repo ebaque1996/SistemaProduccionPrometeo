@@ -532,6 +532,22 @@ namespace wAppPrometeoV2.Controllers
                         of.CCeDetProduccion = "L";
                         dbContextOF2.Entry(of).State = EntityState.Modified;
                         dbContextOF2.SaveChanges();
+
+                        try
+                        {
+                            if (!String.IsNullOrEmpty(recibo.CCiMaquina))
+                            {                                
+                                GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + recibo.CCiMaquina + "'");                              
+                            }
+                            
+                        }
+                        catch (Exception ex)
+                        {
+                            bResult = false;
+                            strResult = "Se grabó el recibo de producción pero ocurrio un error al actualizar las prioridades de las ordenes de fabricación de la máquina: " + ex.Message;
+
+                            return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+                        }
                     }
 
                     //dbContextOF.SaveChanges();
