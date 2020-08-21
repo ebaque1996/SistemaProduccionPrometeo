@@ -1345,7 +1345,14 @@ namespace wAppPrometeoV2.Controllers
 
 
                     //string query = "Update TblProDetOrdenFabricacion set CCiMaquina = '" + txtMaquinaDes + "' , DFxModificacion = '" + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss") + "', CCiUsuarioModifica = '" + userName + "', CTxEstacionModifica = '" + ip.ip + "/" + ip.ComputerName + "' where NNuIdOF = " + item.NNuIdOF;
-                    GlobalSQL.objSQL.TraerValorEscalarSql(query);                    
+                    GlobalSQL.objSQL.TraerValorEscalarSql(query);
+
+                    //Actualizo las prioridades en de las of en la maquina origen
+                    if (!String.IsNullOrEmpty(item.CCiMaquina))
+                    {
+                        GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + item.CCiMaquina + "'");
+                    }
+
                 }
 
                 string docsentrysap = "";
@@ -1427,6 +1434,12 @@ namespace wAppPrometeoV2.Controllers
                                     // + "', CCiUsuarioModifica = '" + userName + "', CTxEstacionModifica = '" + ip + "/" + ComputerName + "' where NNuIdOF = " + item.NNuIdOF;
 
                                     GlobalSQL.objSQL.TraerValorEscalarSql(query);
+
+                                    //Actualizo las prioridades en de las of en la maquina origen
+                                    if (!String.IsNullOrEmpty(item.CCiMaquina))
+                                    {
+                                        GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + item.CCiMaquina + "'");
+                                    }
                                 }
                             }
                             else

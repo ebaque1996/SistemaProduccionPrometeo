@@ -1334,7 +1334,8 @@
                     var $row = $(this).parents("tr");
                     var rowData = $('#example3').DataTable().row($row).data();
                     //rowData[6] = '<input type="number" step="any" id="kilos" class="form-control trackInput5" name="kilos" value = "' + $(this).val() + '" style="max-width: 80;"/>'
-                    rowData[6] = '<input type="text" id="idkilos" class="form-control trackInput5 decimal" name="idkilos" value = "' + value.NNuKilosUMalas + '" style="max-width: 80;"/>',
+                    //rowData[6] = '<input type="text" id="idkilos" class="form-control trackInput5 decimal" name="idkilos" value = "' + value.NNuKilosUMalas + '" style="max-width: 80;"/>',
+                    rowData[6] = '<input type="text" id="idkilos" class="form-control trackInput5 decimal" name="idkilos" value = "' + $(this).val() + '" style="max-width: 80;"/>',
                         $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
                 });
 
