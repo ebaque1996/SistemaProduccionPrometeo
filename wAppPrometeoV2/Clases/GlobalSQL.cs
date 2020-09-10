@@ -58,7 +58,7 @@ namespace wAppPrometeoV2.Clases
                 string sQuery = string.Empty;
 
                 /* recupero datos de SAP para insertarlos a SQL*/
-                DataTable dtConsultaOITM = Globals.GetRelaProducotArticulo(CCiMaquina, CCiMolde);
+                DataTable dtConsultaOITM = Globals.GetRelaProducotArticulo(CCiMaquina, CCiMolde, "");
                 Prometeo.wrkDetalleArticuloSAP wrkDetalleArticuloSAP = new Prometeo.wrkDetalleArticuloSAP();
 
                 /* Elimino todos los registros de wrkDetalleArticuloSAP*/

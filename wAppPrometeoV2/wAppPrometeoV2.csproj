@@ -101,7 +101,7 @@
     <Reference Include="PresentationCore" />
     <Reference Include="Prometeo, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>..\..\..\..\componentes\Prometeo.dll</HintPath>
+      <HintPath>C:\Users\ebaque\Documents\Prometeo.dll</HintPath>
     </Reference>
     <Reference Include="Sap.Data.Hana.v4.5, Version=1.0.120.0, Culture=neutral, PublicKeyToken=0326b8ea63db4bc4, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -1092,6 +1092,7 @@
     <Content Include="Views\Produccion\RegActProduccion.cshtml" />
     <Content Include="Views\Requisicion\Devolucion.cshtml" />
     <Content Include="Views\Partial\OrdenFabricacion\_DetOFsRegistradas.cshtml" />
+    <Content Include="Views\Partial\OrdenFabricacion\_DetOFsRegistradasPorMaq.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

@@ -19,7 +19,91 @@
                 </div>
                 <div class="box-body">
 
+                    @*<div class="row">
+            <div class="col-lg-8">
+                <div class="form-group">
+                    <div class="col-md-4">
+                        <label class="form-control no-border">Estado</label>
+                    </div>
+                    <div class="col-md-4">
+                        <input type="checkbox" name="chkEstado" checked data-toggle="toggle"
+                               data-on="Producto Padre" data-off="Molde" onchange="doalert(this)">
+                    </div>
+                </div>
+            </div>
+        </div>*@
+
                     <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Buscar por:</label>
+                                </div>
+                                <div class="col-md-4">
+                                    @*<input type="checkbox" name="chkEstado" data-toggle="toggle"
+                                           data-on="Producto Padre" data-off="Molde" onchange="doalert(this)">*@
+
+                                    <input type="checkbox" name="chkEstado" checked data-toggle="toggle"
+                                           data-on="Producto Padre" data-off="Molde" onchange="doalert(this)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Por Producto Padre:</label>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <input type="text" id="txtProductoPadre" placeholder="ProductoPadre" />
+                                        <input type="text" id="txtProdPadre" hidden />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <input type="text" id="txtSelectMaquina" placeholder="Máquina" />
+                                        <input type="text" id="txtMaquina" hidden />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Por Molde:</label>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <input type="text" id="txtMolde" placeholder="Molde" />
+                                        <input type="text" id="txtMol" hidden />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <input type="text" id="txtSelectMaquina2" placeholder="Máquina" />
+                                        <input type="text" id="txtMaquina2" hidden />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @*<div class="row">
+
+                        <div class="col-lg-3">
+                            <div class="form-group">
+                                <label for="rbProdPad">Por Producto Padre: </label><br>
+                            </div>
+                        </div>
+
                         <div class="col-lg-3">
                             <div class="form-group">
                                 <input type="text" id="txtProductoPadre" placeholder="ProductoPadre" />
@@ -27,9 +111,6 @@
                             </div>
                         </div>
 
-                        @*</div>*@
-
-                        @*<div class="row">*@
                         <div class="col-lg-3">
                             <div class="form-group">
                                 <input type="text" id="txtSelectMaquina" placeholder="Máquina" />
@@ -37,15 +118,37 @@
                             </div>
                         </div>
 
-                    </div>
+                    </div>*@
+
+                    @*<div class="row">
+
+                        <div class="col-lg-3">
+                            <div class="form-group">
+                                <label for="rbMol">Por Molde: </label><br>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3">
+                            <div class="form-group">
+
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3">
+                            <div class="form-group">
+
+                            </div>
+                        </div>
+
+                    </div>*@
 
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-8">
                             <div class="form-group">
-                                <div class="col-md-5">
+                                <div class="col-md-4">
                                     <label class="form-control no-border">F. Doc</label>
                                 </div>
-                                <div class="col-md-8">
+                                <div class="col-md-4">
                                     <input type="date" class="form-control" id="txFechaOF" placeholder="Fecha" />
                                 </div>
 
@@ -54,16 +157,12 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-10">
+                        <div class="col-md-8">
                             <div class="form-group">
-                                <div class="col-md-5">
+                                <div class="col-md-4">
                                     <label class="form-control no-border">Cant. Planificada</label>
                                 </div>
-                                <div class="col-md-8">
-                                    @*<input id="txtCantidadCab" name="Cantidad" type="number"
-                                           placeholder="Cantidad Planificada"
-                                           style="text-align:right" />*@
-
+                                <div class="col-md-4">
                                     <input id="txtCantidadCab" name="Cantidad" type="text"
                                            placeholder="Cantidad Planificada" class="int"
                                            style="text-align:right" />
@@ -129,7 +228,7 @@
     </div>
 
 
-    //Nuevo modal
+//Nuevo modal
     <div class="modal fade" id="lista_productosModal" tabindex="-1" role="dialog">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -143,7 +242,7 @@
             </div>
         </div>
     </div>
-
+    
 
     <script>
 
@@ -151,7 +250,17 @@
         var table;
         var selected = [];
 
-        $(document).ready(function () {
+        $(document).ready(function () {     
+
+            $('#txtProductoPadre').select2('enable');
+            $('#txtSelectMaquina').select2('enable');
+            $('#txtMolde').select2('disable');
+            $('#txtSelectMaquina2').select2('disable');
+
+            //$('#txtProductoPadre').select2('disable');
+            //$('#txtSelectMaquina').select2('disable');
+            //$('#txtMolde').select2('enable');
+            //$('#txtSelectMaquina2').select2('enable');
 
             toastr.options = {
                 "closeButton": false,
@@ -172,6 +281,8 @@
 
             $("#txtSelectMaquina").on("select2-selecting", function (e) { document.getElementById('txtMaquina').value = e.val; });
             $("#txtProductoPadre").on("select2-selecting", function (e) { document.getElementById('txtProdPadre').value = e.val; });
+            $("#txtSelectMaquina2").on("select2-selecting", function (e) { document.getElementById('txtMaquina2').value = e.val; });
+            $("#txtMolde").on("select2-selecting", function (e) { document.getElementById('txtMol').value = e.val; });
 
             $('#txtProductoPadre').hide();
 
@@ -230,10 +341,25 @@
             }
         });
 
+        $('#txtSelectMaquina2').on("change", function (e) {
+
+            if (e.val == "") {
+                $("#txtSelectMaquina2").select2("val", "");
+                document.getElementById('txtMaquina2').value = null;
+            }
+        });
+
         $('#txtProductoPadre').on("change", function (e) {
             if (e.val == "") {
                 $("#txtProductoPadre").select2("val", "");
                 document.getElementById('txtProdPadre').value = null;
+            }
+        });
+
+        $('#txtMolde').on("change", function (e) {
+            if (e.val == "") {
+                $("#txtMolde").select2("val", "");
+                document.getElementById('txtMol').value = null;
             }
         });
 
@@ -251,6 +377,32 @@
                     return {
                         q: term, // search term
                         CCiProdPadre: $("#txtProdPadre").val()
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+        $('#txtSelectMaquina2').select2({
+            width: '90%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Máquina",
+
+            ajax: {
+                url: '/OrdenFabricacion/GetMaquinaCrearOF',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        q: term, // search term
+                        CCiMolde: $("#txtMol").val()
                     };
                 },
                 results: function (data, page) { // parse the results into the format expected by Select2.
@@ -296,6 +448,39 @@
             escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
         });
 
+        $('#txtMolde').select2({
+            width: '90%',
+            allowClear: true,
+            minimumInputLength: 3,
+            placeholder: "Molde",
+
+            ajax: {
+                url: '/OrdenFabricacion/GetMoldeCrearOF',
+                dataType: 'json',
+                data: function (term, page) {
+                    //var CCiMaquina: document.getElementById("txtMaquina").value
+                    //CCiMaquina = $("#txtMaquina").val();
+
+                    return {
+                        keyword: term, // search term
+                        CCiMaquina: $("#txtMaquina2").val()
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            "language": {
+                "noResults": function () {
+                    return "No Results Found <a href='#' class='btn btn-danger'>Use it anyway</a>";
+                }
+            },
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
         $('#example2 tbody').on('click', 'tr', function () {
             var table1 = $('#example2').DataTable();
             var row = table1.row(this.closest('tr')).data();
@@ -316,23 +501,56 @@
 
             //if (document.getElementById("txtProductoPadre").value != "") {
             //    if ($(txtSelectMaquina).select2('data') != null) {
-            var txtMaquina = document.getElementById("txtMaquina").value;
-            var txtProductoPadre = document.getElementById("txtProdPadre").value;
+
+            //var txtMaquina = document.getElementById("txtMaquina").value;
+            //var txtProductoPadre = document.getElementById("txtProdPadre").value;
+
             var txtCantidad = document.getElementById("txtCantidadCab").value;
             var txFechaOF = document.getElementById("txFechaOF").value;
-
-            if (txtProductoPadre == "" || txtMaquina == "") {
-                toastr.error('Debe seleccionar Maquina / Producto Padre', 'Crear Ordenes de Fabricacion');
-                return;
-            }
+            var jsonCad = "";
 
             if (txtCantidad == "") {
                 txtCantidad = 0;
             }
 
-            var jsonCad = "{'CCiMaquina':'" + txtMaquina + "'"
-            jsonCad = jsonCad + ", 'CCiProductoPadre':'" + txtProductoPadre + "'"
-            jsonCad = jsonCad + "}";
+            var tipoBusqueda = $('input[name="chkEstado"]').is(':checked')          
+
+            if (tipoBusqueda) {
+
+                var txtMaquina = document.getElementById("txtMaquina").value;
+                var txtProductoPadre = document.getElementById("txtProdPadre").value;
+
+                if (txtProductoPadre == "" || txtMaquina == "") {
+                    toastr.error('Debe seleccionar Maquina / Producto Padre', 'Crear Ordenes de Fabricacion');
+                    return;
+                }
+
+                jsonCad = "{'CCiMaquina':'" + txtMaquina + "'"
+                jsonCad = jsonCad + ", 'CCiProductoPadre':'" + txtProductoPadre + "'"
+                jsonCad = jsonCad + "}";
+            } else {
+
+                var txtMaquina2 = document.getElementById("txtMaquina2").value;
+                var txtMolde = document.getElementById("txtMol").value;
+
+                if (txtMolde == "" || txtMaquina2 == "") {
+                    toastr.error('Debe seleccionar Maquina / Molde', 'Crear Ordenes de Fabricacion');
+                    return;
+                }
+
+                jsonCad = "{'CCiMaquina':'" + txtMaquina2 + "'"
+                jsonCad = jsonCad + ", 'CCiMolde':'" + txtMolde + "'"
+                jsonCad = jsonCad + "}";
+            }         
+
+            //if (txtProductoPadre == "" || txtMaquina == "") {
+            //    toastr.error('Debe seleccionar Maquina / Producto Padre', 'Crear Ordenes de Fabricacion');
+            //    return;
+            //}
+
+            //var jsonCad = "{'CCiMaquina':'" + txtMaquina + "'"
+            //jsonCad = jsonCad + ", 'CCiProductoPadre':'" + txtProductoPadre + "'"
+            //jsonCad = jsonCad + "}";
 
             $('#example2').DataTable().destroy();
 
@@ -406,12 +624,12 @@
                                     "render": function (data, type, row) {
                                         if (row.HasOF) {
 
-                                            var sCad = '<button type="button" class="btn btn-light btn-sm btnShowInfo"> ';                                            
+                                            var sCad = '<button type="button" class="btn btn-light btn-sm btnShowInfo"> ';
                                             sCad = sCad + '<i class="fa fas fa-exclamation" aria - hidden="true" style="color:red" ></i >';
                                             sCad = sCad + '</button>';
 
                                             return sCad;
-                                        } else {              
+                                        } else {
                                             var sCad = '<i class="fa fas fa-check" aria - hidden="true" style="color:green"></i >';
                                             return sCad;
                                         }
@@ -453,10 +671,10 @@
                             , "drawCallback": function (row, data) {
                                 $(".trackInput").on("change", function (row, data) {
                                     var $row = $(this).parents("tr");
-                                    var rowData = $('#example2').DataTable().row($row).data();                                    
+                                    var rowData = $('#example2').DataTable().row($row).data();
 
                                     rowData.NNuCantidad = $(this).val();
-                                    
+
                                 })
 
                             }
@@ -584,6 +802,8 @@
         });
 
 
+
+
         function RefreshTable() {
 
 
@@ -600,6 +820,30 @@
             document.getElementById('txtProdPadre').value = null;
         }
 
+        function doalert(checkboxElem) {
+            if (checkboxElem.checked) {                
+                $('#txtProductoPadre').select2('enable');
+                $('#txtSelectMaquina').select2('enable');
+                $('#txtMolde').select2('disable');
+                $('#txtSelectMaquina2').select2('disable');
+            } else {
+                $('#txtProductoPadre').select2('disable');
+                $('#txtSelectMaquina').select2('disable');
+                $('#txtMolde').select2('enable');
+                $('#txtSelectMaquina2').select2('enable');
+            }
+
+            $('#txtProductoPadre').select2('data', null);
+            $('#txtSelectMaquina').select2('data', null);
+            document.getElementById('txtMaquina').value = null;
+            document.getElementById('txtProdPadre').value = null;
+
+            $('#txtMolde').select2('data', null);
+            $('#txtSelectMaquina2').select2('data', null);
+            document.getElementById('txtMaquina2').value = null;
+            document.getElementById('txtMol').value = null;
+        }
+       
 
     </script>
 

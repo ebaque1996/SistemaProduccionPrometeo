@@ -1651,7 +1651,7 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:49</publishTime>
     </File>
     <File Include="bin/Prometeo.dll">
-      <publishTime>07/30/2020 10:24:53</publishTime>
+      <publishTime>08/27/2020 08:59:55</publishTime>
     </File>
     <File Include="bin/pt-BR/desktop.ini">
       <publishTime>02/18/2020 08:13:33</publishTime>
@@ -2239,10 +2239,10 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:49</publishTime>
     </File>
     <File Include="bin/wAppPrometeoV2.dll">
-      <publishTime>08/18/2020 10:36:50</publishTime>
+      <publishTime>09/09/2020 09:53:30</publishTime>
     </File>
     <File Include="bin/wAppPrometeoV2.pdb">
-      <publishTime>08/18/2020 10:36:50</publishTime>
+      <publishTime>09/09/2020 09:53:30</publishTime>
     </File>
     <File Include="bin/WebGrease.dll">
       <publishTime>07/30/2020 10:24:50</publishTime>
@@ -3832,13 +3832,13 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:52</publishTime>
     </File>
     <File Include="Views/Maquina/Create.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>08/25/2020 14:52:00</publishTime>
     </File>
     <File Include="Views/Maquina/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
     </File>
     <File Include="Views/Maquina/Edit.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>08/25/2020 14:03:32</publishTime>
     </File>
     <File Include="Views/Maquina/Index.cshtml">
       <publishTime>07/30/2020 10:24:52</publishTime>
@@ -3874,22 +3874,22 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:52</publishTime>
     </File>
     <File Include="Views/OrdenFabricacion/CambioMoldeMasivo.cshtml">
-      <publishTime>08/18/2020 10:42:58</publishTime>
+      <publishTime>09/09/2020 09:46:05</publishTime>
     </File>
     <File Include="Views/OrdenFabricacion/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
     </File>
     <File Include="Views/OrdenFabricacion/EditOrdenFabricacion.cshtml">
-      <publishTime>08/11/2020 14:20:25</publishTime>
+      <publishTime>08/28/2020 10:38:39</publishTime>
     </File>
     <File Include="Views/OrdenFabricacion/GeneraOrdenFabricacionSAP.cshtml">
       <publishTime>12/09/2019 10:22:46</publishTime>
     </File>
     <File Include="Views/OrdenFabricacion/GenerarOrdenFabricacionSAP.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>08/27/2020 09:48:24</publishTime>
     </File>
     <File Include="Views/OrdenFabricacion/RegOrdenFabricacion.cshtml">
-      <publishTime>08/10/2020 16:32:05</publishTime>
+      <publishTime>09/08/2020 13:45:31</publishTime>
     </File>
     <File Include="Views/Partial/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
@@ -3920,6 +3920,9 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
     </File>
     <File Include="Views/Partial/OrdenFabricacion/_DetOFsRegistradas.cshtml">
       <publishTime>07/28/2020 17:31:17</publishTime>
+    </File>
+    <File Include="Views/Partial/OrdenFabricacion/_DetOFsRegistradasPorMaq.cshtml">
+      <publishTime>09/09/2020 09:48:40</publishTime>
     </File>
     <File Include="Views/Partial/OrdenFabricacion/_DetParametros.cshtml">
       <publishTime>07/30/2020 10:24:52</publishTime>
@@ -3967,7 +3970,7 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:52</publishTime>
     </File>
     <File Include="Views/Requisicion/Index.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>09/07/2020 22:06:22</publishTime>
     </File>
     <File Include="Views/Shared/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
@@ -4000,7 +4003,7 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:52</publishTime>
     </File>
     <File Include="Web.config">
-      <publishTime>08/18/2020 13:27:32</publishTime>
+      <publishTime>09/09/2020 09:53:44</publishTime>
     </File>
   </ItemGroup>
 </Project>

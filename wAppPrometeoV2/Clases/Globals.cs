@@ -302,7 +302,7 @@ namespace wAppPrometeoV2.Clases
 
 
         //Selecte de Articulos de acuerdo a los productos padre
-        public static DataTable GetRelaProducotArticulo(string CCiProducto, string CCiArticulo)
+        public static DataTable GetRelaProducotArticulo(string CCiProducto, string CCiArticulo, string CCiMolde)
         {
             SAPB1Conect();
 
@@ -335,7 +335,8 @@ namespace wAppPrometeoV2.Clases
 
                 if (!string.IsNullOrEmpty(CCiProducto)) { sQuery = string.Concat(sQuery, " and ", '\u0022', "CCiProducto", '\u0022', "= '", CCiProducto, "'"); }
                 if (!string.IsNullOrEmpty(CCiArticulo)) { sQuery = string.Concat(sQuery, " and ", '\u0022', "ItemCode", '\u0022', "= '", CCiArticulo, "'"); }
-                
+                if (!string.IsNullOrEmpty(CCiMolde)) { sQuery = string.Concat(sQuery, " and ", '\u0022', "CCiMolde", '\u0022', "= '", CCiMolde, "'"); }
+
                 HanaCommand cmd = new HanaCommand(sQuery, conn);
                 HanaDataReader reader = cmd.ExecuteReader();
 

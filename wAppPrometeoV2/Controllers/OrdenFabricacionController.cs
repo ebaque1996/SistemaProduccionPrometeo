@@ -95,7 +95,7 @@ namespace wAppPrometeoV2.Controllers
         }
 
         [HttpGet]
-        public JsonResult GetMaquinaCrearOF(string q, string CCiProdPadre)
+        public JsonResult GetMaquinaCrearOF(string q, string CCiProdPadre, string CCiMolde)
         {
           
             Prometeo.PrometeoEntities db = new Prometeo.PrometeoEntities();
@@ -111,6 +111,26 @@ namespace wAppPrometeoV2.Controllers
                 sValue = string.Empty;
             }
 
+            //if (!String.IsNullOrEmpty(CCiProdPadre))
+            //{
+            //    //Modificacion de consulta, se quita distinct y se añade order by por prioridad, para mostrar de la mas a la menos eficiente
+            //    Maquina = (from maq in db.TblGeMaquina
+            //               join rela in db.TblProRelaMaquinaMolde on maq.CCiMaquina equals rela.CCiMaquina
+            //               where maq.CDsMaquina.Contains(sValue) && rela.ItemCode == CCiProdPadre
+            //               && maq.CCeMaquina.Equals("A")
+            //               orderby rela.NNuPrioridad
+            //               select new { id = maq.CCiMaquina, text = maq.CDsMaquina }
+            //               )/*.Distinct()*/.ToList();
+            //}
+            //else
+            //{
+            //    Maquina = (from maq in db.TblGeMaquina
+            //               join rela in db.TblProRelaMaquinaMolde on maq.CCiMaquina equals rela.CCiMaquina
+            //               where maq.CDsMaquina.Contains(sValue) && maq.CCeMaquina.Equals("A")
+            //               select new { id = maq.CCiMaquina, text = maq.CDsMaquina }
+            //               ).Distinct().ToList();
+            //}      
+
             if (!String.IsNullOrEmpty(CCiProdPadre))
             {
                 //Modificacion de consulta, se quita distinct y se añade order by por prioridad, para mostrar de la mas a la menos eficiente
@@ -122,16 +142,76 @@ namespace wAppPrometeoV2.Controllers
                            select new { id = maq.CCiMaquina, text = maq.CDsMaquina }
                            )/*.Distinct()*/.ToList();
             }
-            else
+            else if (!String.IsNullOrEmpty(CCiMolde))
             {
                 Maquina = (from maq in db.TblGeMaquina
-                           join rela in db.TblProRelaMaquinaMolde on maq.CCiMaquina equals rela.CCiMaquina
+                           join rela in db.TblProRelaMoldeMaquina on maq.CCiMaquina equals rela.CCiMaquina
+                           where maq.CDsMaquina.Contains(sValue) && rela.CCiMolde == CCiMolde
+                           && maq.CCeMaquina.Equals("A")
+                           orderby rela.NNuPrioridad
+                           select new { id = maq.CCiMaquina, text = maq.CDsMaquina }
+                           )/*.Distinct()*/.ToList();
+            }
+            else
+            {
+                //Maquina = (from maq in db.TblGeMaquina
+                //           join rela in db.TblProRelaMaquinaMolde on maq.CCiMaquina equals rela.CCiMaquina
+                //           where maq.CDsMaquina.Contains(sValue) && maq.CCeMaquina.Equals("A")
+                //           select new { id = maq.CCiMaquina, text = maq.CDsMaquina }
+                //           ).Distinct().ToList();
+
+                Maquina = (from maq in db.TblGeMaquina
                            where maq.CDsMaquina.Contains(sValue) && maq.CCeMaquina.Equals("A")
                            select new { id = maq.CCiMaquina, text = maq.CDsMaquina }
-                           ).Distinct().ToList();
-            }      
+                          ).ToList();
+                Maquina.RemoveAll(item => item == null);
+            }
 
             Maquina.RemoveAll(item => item == null);
+            return Json(new { items = Maquina }, JsonRequestBehavior.AllowGet);
+        }
+
+        public JsonResult GetMaquinaEditarOF(string q)
+        {
+            string sValue = q;
+
+            if (string.IsNullOrEmpty(q))
+            {
+                sValue = string.Empty;
+            }
+
+            var Maquina = (from maq in db.TblGeMaquina
+                           where maq.CDsMaquina.Contains(sValue) && maq.CCeMaquina.Equals("A")
+                           select new { id = maq.CCiMaquina, text = maq.CDsMaquina }
+                          ).ToList();
+            Maquina.RemoveAll(item => item == null);
+
+            //Maquina.Insert(0, new { id = "TODAS", text = "TODAS" });
+
+            Maquina = Maquina.Where(x => x.text.IndexOf(sValue, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+
+            return Json(new { items = Maquina }, JsonRequestBehavior.AllowGet);
+        }
+
+        public JsonResult GetMaquinaGeneraOFSap(string q)
+        {
+            string sValue = q;
+
+            if (string.IsNullOrEmpty(q))
+            {
+                sValue = string.Empty;
+            }
+
+            var Maquina = (from maq in db.TblGeMaquina
+                           where maq.CDsMaquina.Contains(sValue) && maq.CCeMaquina.Equals("A")
+                           select new { id = maq.CCiMaquina, text = maq.CDsMaquina }
+                          ).ToList();
+            Maquina.RemoveAll(item => item == null);
+
+            //Maquina.Insert(0, new { id = "TODAS", text = "TODAS" });
+
+            Maquina = Maquina.Where(x => x.text.IndexOf(sValue, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+
             return Json(new { items = Maquina }, JsonRequestBehavior.AllowGet);
         }
 
@@ -167,6 +247,7 @@ namespace wAppPrometeoV2.Controllers
                                         join maq in db.TblGeMaquina on rela.CCiMaquina equals maq.CCiMaquina
                                         where rela.ItemCode.Equals(CCiProducto) // ItemCode => CCiProducto
                                         && maq.CCeMaquina.Equals("A")
+                                        orderby rela.NNuPrioridad
                                         select new
                                         {
                                             id = maq.CCiMaquina,
@@ -560,6 +641,66 @@ namespace wAppPrometeoV2.Controllers
 
         }
 
+
+        //Modal para visualizar ofs registradas de la maquina
+        [HttpGet]
+        public PartialViewResult GetInfoMaquinaModal(string CCiMaquina)
+        {
+
+            string PartialUrl = "~/Views/Partial/OrdenFabricacion/_DetOFsRegistradasPorMaq.cshtml";
+            List<DetOFModal> listOfs = new List<DetOFModal>();
+
+            try
+            {
+
+                listOfs = (from of in db.TblProDetOrdenFabricacion.AsNoTracking()
+                           join maq in db.TblGeMaquina.AsNoTracking() on of.CCiMaquina equals maq.CCiMaquina
+                           //where of.ItemCode == ItemCode && (of.CCeDetProduccion == "P" || of.CCeDetProduccion == "R")
+                           where of.CCiMaquina == CCiMaquina && (of.CCeDetProduccion == "P" || of.CCeDetProduccion == "R")
+                           orderby of.NNuPrioridad
+                           select new
+                           {
+                               NNuPrioridad = of.NNuPrioridad,
+                               NNuIdOF = of.NNuIdOF,
+                               DocNum = of.DocNum,
+                               CDsMaquina = maq.CDsMaquina,
+                               NNuCantPlanificada = of.NNuCantPlanificada,
+                               ItemCode = of.ItemCode,
+                               ItemName = of.ItemName
+                           }
+                               ).ToList()
+                               .Select(c => new DetOFModal()
+                               {
+                                   NNuPrioridad = c.NNuPrioridad,
+                                   NNuIdOF = c.NNuIdOF,
+                                   DocNum = Convert.ToInt32(c.DocNum),
+                                   CDsMaquina = c.CDsMaquina,
+                                   NNuCantPlanificada = Convert.ToDecimal(c.NNuCantPlanificada),
+                                   CCiArticulo = c.ItemCode,
+                                   CDsArticulo = c.ItemName
+                               }).ToList();
+
+            }
+            catch (Exception ex)
+            {
+                listOfs = new List<DetOFModal>();
+            }
+
+            if (listOfs.Count()>0 && listOfs != null)
+            {
+                ViewBag.DescMaquina = listOfs.FirstOrDefault().CDsMaquina;
+            }
+            else
+            {
+                ViewBag.DescMaquina = CCiMaquina;
+            }
+            
+
+            return PartialView(PartialUrl, listOfs);
+
+        }
+
+
         [HttpPost]
         public JsonResult GetDetalleOrdenFabricacion(string CCiMaquina, string CCiMolde)
         {
@@ -629,8 +770,9 @@ namespace wAppPrometeoV2.Controllers
                 detOrdenFabricacion.NNuPrioridad = int.Parse(dataRow["NNuPrioridad"].ToString());
                 detOrdenFabricacion.NVtUnXDia = decimal.Parse(dataRow["NNuCantProdXdia"].ToString());
                 detOrdenFabricacion.NVtKgXDia = decimal.Parse(dataRow["NVtKgXDia"].ToString());
-                detOrdenFabricacion.NNuDiasdeProduccion = decimal.Parse(dataRow["NNuDiasdeProduccion"].ToString());
-                detOrdenFabricacion.NNuHorasProduccion = decimal.Parse(dataRow["NNuHorasProduccion"].ToString());
+
+                //detOrdenFabricacion.NNuDiasdeProduccion = decimal.Parse(dataRow["NNuDiasdeProduccion"].ToString());
+                //detOrdenFabricacion.NNuHorasProduccion = decimal.Parse(dataRow["NNuHorasProduccion"].ToString());
 
                 detOrdenFabricacion.DFxInicioProceso = DateTime.Parse(dataRow["DFxInicioProceso"].ToString());
                 detOrdenFabricacion.DFxFinProceso = DateTime.Parse(dataRow["DFxFinProceso"].ToString());
@@ -869,13 +1011,13 @@ namespace wAppPrometeoV2.Controllers
         }
 
         [HttpPost]
-        public JsonResult GetRelaProdArticulo(string CCiMaquina, string CCiProductoPadre)
+        public JsonResult GetRelaProdArticulo(string CCiMaquina, string CCiProductoPadre, string CCiMolde)
         {
             List<OrdenFabricacion> lstProduccion = new List<OrdenFabricacion>();            
 
             try
             {
-                DataTable dtConsulta = Globals.GetRelaProducotArticulo(CCiProductoPadre, null);
+                DataTable dtConsulta = Globals.GetRelaProducotArticulo(CCiProductoPadre, null, CCiMolde);
 
                 var RelaMaquinaMolde = (from rela in db.TblProRelaMaquinaMolde
                                        where rela.CCiMaquina == CCiMaquina
@@ -966,7 +1108,7 @@ namespace wAppPrometeoV2.Controllers
             else
             {
                 FatherItem = (from rela in db.TblProRelaMaquinaMolde
-                              where rela.ItemName.Contains(keyword)                              
+                              where rela.ItemName.Contains(keyword)
                               && rela.CCeRelaMaquinaMolde == "A"
                               select new
                               {
@@ -983,6 +1125,46 @@ namespace wAppPrometeoV2.Controllers
             //                      text = rela.ItemName,
             //                      id = rela.ItemCode
             //                  }).Distinct().ToList().ToList();            
+
+            return Json(new { items = FatherItem }, JsonRequestBehavior.AllowGet);
+
+        }
+
+        [HttpGet]
+        public JsonResult GetMoldeCrearOF(string keyword, string CCiMaquina)
+        {
+
+            TblProRelaMoldeMaquina v = new TblProRelaMoldeMaquina();
+            v = db.TblProRelaMoldeMaquina.AsNoTracking().FirstOrDefault();
+
+            var FatherItem = new List<object>().Select(t => new {
+                id = default(string),
+                text = default(string)
+            }).ToList();
+
+            if (!String.IsNullOrEmpty(CCiMaquina))
+            {
+                FatherItem = (from rela in db.TblProRelaMoldeMaquina
+                              where rela.CDsMolde.Contains(keyword)
+                              && rela.CCiMaquina.Equals(CCiMaquina)
+                              && rela.CCeRelaMoldeMaquina == "A"
+                              select new
+                              {
+                                  id = rela.CCiMolde,
+                                  text = rela.CDsMolde
+                              }).Distinct().ToList().ToList();
+            }
+            else
+            {
+                FatherItem = (from rela in db.TblProRelaMoldeMaquina
+                              where rela.CDsMolde.Contains(keyword)
+                              && rela.CCeRelaMoldeMaquina == "A"
+                              select new
+                              {
+                                  id = rela.CCiMolde,
+                                  text = rela.CDsMolde
+                              }).Distinct().ToList().ToList();
+            }         
 
             return Json(new { items = FatherItem }, JsonRequestBehavior.AllowGet);
 
@@ -1161,8 +1343,47 @@ namespace wAppPrometeoV2.Controllers
         [HttpPost]
         public JsonResult GetOFCambioMaquina(string CCiMaquina)
         {
-            List<TblProDetOrdenFabricacion> list = new List<TblProDetOrdenFabricacion>();
-            List<TblProDetOrdenFabricacion> list2 = new List<TblProDetOrdenFabricacion>();
+            //List<TblProDetOrdenFabricacion> list = new List<TblProDetOrdenFabricacion>();
+            var list = new List<object>().Select(t => new {
+                //NNuSecuencia = default(string),
+                NNuIdOF = default(int),
+                DocEntry = default(long?),
+                DocNum = default(long?),
+                CCiMaquina = default(string),
+                ItemCode = default(string),
+                ItemName = default(string),
+                CCeDetProduccion = default(string),
+                NNuCantPlanificada = default(long?),
+                CCiProducto = default(string),
+                NNuPrioridad = default(int)
+            }).ToList();
+
+            var list2 = new List<object>().Select(t => new {
+                //NNuSecuencia = default(string),
+                NNuIdOF = default(int),
+                DocEntry = default(long?),
+                DocNum = default(long?),
+                CCiMaquina = default(string),
+                ItemCode = default(string),
+                ItemName = default(string),
+                CCeDetProduccion = default(string),
+                NNuCantPlanificada = default(long?),
+                CCiProducto = default(string),
+                NNuPrioridad = default(int)
+            }).ToList();
+
+            //NNuSecuencia = Rank.ToString(),
+            //                        of.NNuIdOF,
+            //                        of.DocEntry,
+            //                        of.DocNum,
+            //                        of.CCiMaquina,
+            //                        of.ItemCode,
+            //                        of.ItemName,
+            //                        of.CCeDetProduccion,
+            //                        of.NNuCantPlanificada,
+
+
+            //List<TblProDetOrdenFabricacion> list2 = new List<TblProDetOrdenFabricacion>();
             Prometeo.PrometeoEntities db = new Prometeo.PrometeoEntities();
 
             var ip = Globals.GetIpAddressClient();
@@ -1170,8 +1391,27 @@ namespace wAppPrometeoV2.Controllers
 
             try
             {
-                list = db.TblProDetOrdenFabricacion.Where(x => x.CCeDetProduccion == "P"
-                           ).ToList();
+                //list = db.TblProDetOrdenFabricacion.Where(x => x.CCeDetProduccion == "P"
+                //           ).ToList();
+
+                list = (from of in db.TblProDetOrdenFabricacion.AsNoTracking()
+                        join rela in db.ZPLA_RELA_PRODUCTO_ARTICULOS.AsNoTracking() on of.ItemCode equals rela.ItemCode
+                        where of.CCeDetProduccion == "P"
+                        select new
+                        {
+                            //NNuSecuencia = default(string),
+                            of.NNuIdOF,
+                            of.DocEntry,
+                            of.DocNum,
+                            of.CCiMaquina,
+                            of.ItemCode,
+                            of.ItemName,
+                            of.CCeDetProduccion,
+                            of.NNuCantPlanificada,
+                            rela.CCiProducto,
+                            of.NNuPrioridad
+                        }
+                    ).ToList();
                 
                 if (CCiMaquina != "")
                 {
@@ -1202,9 +1442,52 @@ namespace wAppPrometeoV2.Controllers
                 }
 
                 //var response = list2;
-                var response = list2.OrderBy(x => x.NNuPrioridad);
+                //var response = list2.OrderBy(x => x.NNuPrioridad);
+
+                int i = 1;
+
+                var response = (from of in list2
+                                orderby of.ItemName //of.NNuPrioridad
+                                let Rank = i++
+                                select new
+                                {
+                                    NNuSecuencia = Rank.ToString(),
+                                    of.NNuIdOF,
+                                    of.DocEntry,
+                                    of.DocNum,
+                                    of.CCiMaquina,
+                                    of.ItemCode,
+                                    of.ItemName,
+                                    of.CCeDetProduccion,
+                                    of.NNuCantPlanificada,
+                                    //ListMaquinas = db.TblProRelaMaquinaMolde.AsNoTracking().Where(x => x.ItemCode == of.CCiProducto && x.CCeRelaMaquinaMolde == "A").OrderBy(x => x.NNuPrioridad).Select(x => x.CCiMaquina).ToList()
+                                    ListMaquinas = (from rela in db.TblProRelaMaquinaMolde.AsNoTracking()
+                                                    join maq in db.TblGeMaquina.AsNoTracking() on rela.CCiMaquina equals maq.CCiMaquina
+                                                    where rela.ItemCode == of.CCiProducto && rela.CCeRelaMaquinaMolde == "A" && maq.CCeMaquina == "A"
+                                                    //&& rela.CCiMaquina not in       !ofValidas.Contains(x.NNuIdOF)
+                                                    && !of.CCiMaquina.Contains(rela.CCiMaquina)
+                                                    orderby rela.NNuPrioridad
+                                                    select new {
+                                                        maq.CCiMaquina
+                                                       ,maq.CDsMaquina
+                                                    }
+                                                    ).ToList(),
+                                    CCiMaquinaDes = (from rela in db.TblProRelaMaquinaMolde.AsNoTracking()
+                                                      join maq in db.TblGeMaquina.AsNoTracking() on rela.CCiMaquina equals maq.CCiMaquina
+                                                      where rela.ItemCode == of.CCiProducto && rela.CCeRelaMaquinaMolde == "A" && maq.CCeMaquina == "A"
+                                                      //&& rela.CCiMaquina not in       !ofValidas.Contains(x.NNuIdOF)
+                                                      && !of.CCiMaquina.Contains(rela.CCiMaquina)
+                                                      orderby rela.NNuPrioridad
+                                                      select new
+                                                      {
+                                                          maq.CCiMaquina                                                         
+                                                      }
+                                                    ).ToList().Select(x=> x.CCiMaquina).FirstOrDefault()
+                                }).ToList();
+
                 //Session["lstProduccion2"] = list2;
-                Session["lstProduccion2"] = list2.OrderBy(x => x.NNuPrioridad);
+                
+                //Session["lstProduccion2"] = list2.OrderBy(x => x.NNuPrioridad);
 
                 return Json(new { data = response }, JsonRequestBehavior.AllowGet);
             }
@@ -1218,7 +1501,7 @@ namespace wAppPrometeoV2.Controllers
         }
 
         [HttpPost]
-        public ActionResult ActualizarMaquinaOF(List<TblProDetOrdenFabricacion> detOrdenFabricacion, string txtMaquinaDes) 
+        public ActionResult ActualizarMaquinaOF(List<TblProDetOrdenFabricacion> detOrdenFabricacion/*, string txtMaquinaDes*/) 
         {
             string strResult = string.Empty;
             bool bResult = false;
@@ -1231,8 +1514,6 @@ namespace wAppPrometeoV2.Controllers
             string[] ip2 = Globals.GetAllLocalIPv4(NetworkInterfaceType.Ethernet);
             string ip3 = Globals.GetLocalIPv4(NetworkInterfaceType.Ethernet);
             string ip4 = Globals.GetLocalIPAddress2();
-
-
 
             try
             {
@@ -1250,11 +1531,11 @@ namespace wAppPrometeoV2.Controllers
                     return Json(new { Message = strResult, bResultado = bResult, login = true }, JsonRequestBehavior.AllowGet);
                 }
 
-                if (txtMaquinaDes == "")
-                {
-                    strResult = "Debe ingresar máquina destino";
-                    return Json(new { Message = strResult, bResultado = bResult, login = true }, JsonRequestBehavior.AllowGet);
-                }
+                //if (txtMaquinaDes == "")
+                //{
+                //    strResult = "Debe ingresar máquina destino";
+                //    return Json(new { Message = strResult, bResultado = bResult, login = true }, JsonRequestBehavior.AllowGet);
+                //}
 
                 //Si es que no esta logueado (no hay cookies grabados), va a redireccionar a la pagina                
                 string userName = Request.Cookies["UserCode"].Value;
@@ -1280,7 +1561,8 @@ namespace wAppPrometeoV2.Controllers
                 {                                        
                     DataRow rowdetofsdt = detofsdt.NewRow();
                     rowdetofsdt["NNuIdOF"] = item.NNuIdOF;
-                    rowdetofsdt["CCiMaquina"] = txtMaquinaDes;
+                    //rowdetofsdt["CCiMaquina"] = txtMaquinaDes;
+                    rowdetofsdt["CCiMaquina"] = item.CCiMaquina;
                     rowdetofsdt["Code"] = relaprodart.Where(x => x.ItemCode == item.ItemCode).FirstOrDefault().CCiProducto;
                     rowdetofsdt["ItemCode"] = item.ItemCode;
                     detofsdt.Rows.Add(rowdetofsdt);
@@ -1332,11 +1614,18 @@ namespace wAppPrometeoV2.Controllers
                 //Actualizo primero la maquina en las OFS planificadas que no se encuentran en SAP, solo en prometeo
                 foreach (var item in detOrdenFabricacion.Where(x => x.DocEntry == 0))
                 {
-                    int prioridad = consultarPrioridad(txtMaquinaDes);
+
+                    //Consulto maquina origen
+                    //TblProDetOrdenFabricacion consof = db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == item.NNuIdOF).FirstOrDefault();
+                    string maqOr = db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == item.NNuIdOF).FirstOrDefault().CCiMaquina;
+
+                    //int prioridad = consultarPrioridad(txtMaquinaDes);
+                    int prioridad = consultarPrioridad(item.CCiMaquina);
 
                     string query = string.Empty;
                     query = string.Concat(query, "Update TblProDetOrdenFabricacion ");
-                    query = string.Concat(query, " set CCiMaquina = '", txtMaquinaDes, "'");
+                    //query = string.Concat(query, " set CCiMaquina = '", txtMaquinaDes, "'");
+                    query = string.Concat(query, " set CCiMaquina = '", item.CCiMaquina, "'");
                     query = string.Concat(query, " , NNuPrioridad = " + prioridad);
                     query = string.Concat(query, " , DFxModificacion = '" + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss"), "'");
                     query = string.Concat(query, " , CCiUsuarioModifica = '", userName, "'");
@@ -1348,9 +1637,13 @@ namespace wAppPrometeoV2.Controllers
                     GlobalSQL.objSQL.TraerValorEscalarSql(query);
 
                     //Actualizo las prioridades en de las of en la maquina origen
-                    if (!String.IsNullOrEmpty(item.CCiMaquina))
+                    //if (!String.IsNullOrEmpty(item.CCiMaquina))
+                    //if (!String.IsNullOrEmpty(consof.CCiMaquina))
+                    if (!String.IsNullOrEmpty(maqOr))
                     {
-                        GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + item.CCiMaquina + "'");
+                        //GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + item.CCiMaquina + "'");
+                        //GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + consof.CCiMaquina + "'");
+                        GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + maqOr + "'");
                     }
 
                 }
@@ -1386,7 +1679,8 @@ namespace wAppPrometeoV2.Controllers
 
                     //Actualizo las maquinas de las OF en SAP
                     //erroresSap = Globals.UpdateMaquinasSAP(dt, txtMaquinaDes, userName, dtDetallesSap);
-                    erroresSap = UpdateMaquinasSAP(dt, txtMaquinaDes, userName, dtDetallesSap);
+                    //erroresSap = UpdateMaquinasSAP(dt, txtMaquinaDes, userName, dtDetallesSap);
+                    erroresSap = UpdateMaquinasSAP(dt, detOrdenFabricacion, userName, dtDetallesSap);
 
                     //Si hubo un error en la conexion a SAP, quiere decir que no se actualizo ninguna orden en SAP, por lo tanto no se actualiza tampoco
                     //en prometeo
@@ -1403,7 +1697,12 @@ namespace wAppPrometeoV2.Controllers
                         }
 
                         foreach (var item in detOrdenFabricacion.Where(x => x.DocEntry > 0))
-                        {                            
+                        {
+
+                            //Consulto maquina origen
+                            //TblProDetOrdenFabricacion consof = db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == item.NNuIdOF).FirstOrDefault();
+                            string maqOr = db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == item.NNuIdOF).FirstOrDefault().CCiMaquina;
+
                             //Consulto si la OF a actualizar en prometeo esta planificada en SAP, si no lo esta no lo actualizo en prometeo
                             bool PlanEnSap = dt.AsEnumerable().Where(c => c.Field<int>("DocEntry").Equals(int.Parse(item.DocEntry.ToString()))).Count() > 0;
 
@@ -1417,11 +1716,13 @@ namespace wAppPrometeoV2.Controllers
 
                                     //Recupero prioridad, al momento de cambiar la maquina recupero la ultima prioridad guardada de esas maquinas con respecto a las of
                                     //planificadas y liberadas
-                                    int prioridad = consultarPrioridad(txtMaquinaDes);
+                                    //int prioridad = consultarPrioridad(txtMaquinaDes);
+                                    int prioridad = consultarPrioridad(item.CCiMaquina);
 
                                     string query = string.Empty;
                                     query = string.Concat(query, "Update TblProDetOrdenFabricacion ");
-                                    query = string.Concat(query, "  set CCiMaquina = '", txtMaquinaDes, "'" );
+                                    //query = string.Concat(query, "  set CCiMaquina = '", txtMaquinaDes, "'" );
+                                    query = string.Concat(query, "  set CCiMaquina = '", item.CCiMaquina, "'");
                                     query = string.Concat(query, "  , NNuPrioridad = ", prioridad);
                                     query = string.Concat(query, "  , DFxModificacion = '", DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss"), "'");
                                     query = string.Concat(query, "  , CCiUsuarioModifica = '", userName, "'");
@@ -1436,9 +1737,16 @@ namespace wAppPrometeoV2.Controllers
                                     GlobalSQL.objSQL.TraerValorEscalarSql(query);
 
                                     //Actualizo las prioridades en de las of en la maquina origen
-                                    if (!String.IsNullOrEmpty(item.CCiMaquina))
+                                    //if (!String.IsNullOrEmpty(item.CCiMaquina))
+                                    //{
+                                    //    GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + item.CCiMaquina + "'");
+                                    //}
+
+                                    //if (!String.IsNullOrEmpty(consof.CCiMaquina))
+                                    if (!String.IsNullOrEmpty(maqOr))
                                     {
-                                        GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + item.CCiMaquina + "'");
+                                        //GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + consof.CCiMaquina + "'");
+                                        GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + maqOr + "'");
                                     }
                                 }
                             }
@@ -1492,7 +1800,8 @@ namespace wAppPrometeoV2.Controllers
             return priori;
         }
 
-        public static DataTable UpdateMaquinasSAP(DataTable dt, string maquina, string username, DataTable dtDetallesSap)
+        //public static DataTable UpdateMaquinasSAP(DataTable dt, string maquina, string username, DataTable dtDetallesSap)
+        public static DataTable UpdateMaquinasSAP(DataTable dt, List<TblProDetOrdenFabricacion> detOrdenFabricacion, string username, DataTable dtDetallesSap)
         {
             List<string> errores = new List<string>();
             DataTable errores2 = new DataTable();
@@ -1514,9 +1823,16 @@ namespace wAppPrometeoV2.Controllers
                 {
                     int error = 0;
                     ProductionOrders poOFSap = Globals.otherCompany.GetBusinessObject(BoObjectTypes.oProductionOrders);
-                    poOFSap.GetByKey(int.Parse(row["DocEntry"].ToString()));
 
-                    poOFSap.DistributionRule2 = maquina;
+                    int docEntry = int.Parse(row["DocEntry"].ToString());
+
+                    //poOFSap.GetByKey(int.Parse(row["DocEntry"].ToString()));
+                    poOFSap.GetByKey(docEntry);
+
+                    //Consulto maquina destino
+                    string maquina = detOrdenFabricacion.Where(x => x.DocEntry == docEntry).FirstOrDefault().CCiMaquina;
+
+                    poOFSap.DistributionRule2 = maquina;                    
 
                     var res = from row2 in dtDetallesSap.AsEnumerable()
                               where row2.Field<int>("DocEntry") == int.Parse(row["DocEntry"].ToString())

@@ -60,7 +60,7 @@
                                         <th>Id RMP</th>
                                         <th>Num Trans</th>
                                         <th>Num OF Prom</th>
-                                        <th>Estado</th>                                        
+                                        <th>Estado</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -189,7 +189,7 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-6">                            
+                        <div class="col-md-6">
                             <div class="form-group">
                                 <div class="col-md-4">
                                     <label class="form-control no-border">Peso Bruto ST:</label>
@@ -403,7 +403,7 @@
                                 <div class="col-md-4">
                                     <label class="form-control no-border">Kg a Requerir:</label>
                                 </div>
-                                <div class="col-md-8">                                    
+                                <div class="col-md-8">
                                     <input min="0" step="1" class="form-control" id="txtKgReq" type="number" name="txtKgReq" placeholder="Kg a Requerir" />
                                 </div>
                             </div>
@@ -480,7 +480,7 @@
                                     <div class="col-md-4">
                                         <label class="form-control no-border">Kg/Par:</label>
                                     </div>
-                                    <div class="col-md-8">                                        
+                                    <div class="col-md-8">
                                         <label id="lblKgXPar1" class="form-control no-border"></label>
                                     </div>
                                 </div>
@@ -639,7 +639,7 @@
                                     <input type="text" id="txtComprometido" hidden />
                                     <input type="text" id="txtDisp" hidden />
                                     <input type="text" id="txtCompras" hidden />
-                                    <input type="text" id="txtTotCantReq" hidden/>
+                                    <input type="text" id="txtTotCantReq" hidden />
                                 </div>
                             </div>
 
@@ -724,7 +724,7 @@
         $('#boxCab').find('input, textarea').attr('disabled', 'disabled');
         $('#boxPar').find('input').attr('disabled', 'disabled');
         $('#boxDet').find('input, button, select').attr('disabled', 'disabled');
-        $('#boxCalcProd').find('input, button, select').attr('disabled', 'disabled');        
+        $('#boxCalcProd').find('input, button, select').attr('disabled', 'disabled');
         $('#txtSelectOFArt, #txtSelectTipoReq, #txtSelectFam, #txtSelectArticulo').select2('disable');
         $('#btnCollapseCab, #btnCollapseCalcProd, #btnCollapsePar, #btnCollapseDet').hide();
     }
@@ -768,7 +768,7 @@
     $('#txtSelectOFArt').select2({
         width: '100%',
         allowClear: true,
-        // minimumInputLength: 3,
+        minimumInputLength: 3,
         placeholder: "OF Sap | Artículo",
 
         ajax: {
@@ -843,7 +843,7 @@
     $('#txtSelectArticulo').select2({
         width: '100%',
         allowClear: true,
-        // minimumInputLength: 3,
+        minimumInputLength: 3,
         placeholder: "Articulo | Stock | Comp | Disp | Compras/Producción",
 
         ajax: {
@@ -858,7 +858,7 @@
             results: function (data, page) { // parse the results into the format expected by Select2.
                 // since we are using custom formatting functions we do not need to alter the remote JSON data
                 return { results: data.items };
-                
+
             },
             cache: true
         },
@@ -1048,7 +1048,7 @@
         $("#lblHorasProd").text(HorasProd);
     }
 
-    function recalcularSacKilDet(index,value) {
+    function recalcularSacKilDet(index, value) {
         var rowData = $('#example2').DataTable().row(index).data();
         var parada = 0;
         if (value["NuPar"] == "1") {
@@ -1061,11 +1061,11 @@
             }
         }
 
-        //rowData.Sacos = +((value["CantBase"] * parada) / 25).toFixed(6);
-        //rowData.CantReq = +(((value["CantBase"] * parada) / 25) * 25).toFixed(6);
+        rowData.Sacos = +((value["CantBase"] * parada) / 25).toFixed(6);
+        rowData.CantReq = +(((value["CantBase"] * parada) / 25) * 25).toFixed(6);
 
-        rowData.Sacos = +((jQuery(value["CantBase"]).val() * parada) / 25).toFixed(6);
-        rowData.CantReq = +(((jQuery(value["CantBase"]).val() * parada) / 25) * 25).toFixed(6);
+        //rowData.Sacos = +((jQuery(value["CantBase"]).val() * parada) / 25).toFixed(6);
+        //rowData.CantReq = +(((jQuery(value["CantBase"]).val() * parada) / 25) * 25).toFixed(6);
         $('#example2').DataTable().row(index).data(rowData).draw();
     }
 
@@ -1076,8 +1076,73 @@
         $('#txtSelectArticulo, #txtSelectFam').select2('data', null);
     }
 
+
+    $('#example2').DataTable().on('row-reordered', function (e, diff, edit) {
+        // var result = 'Reorder started on row: ' + edit.triggerRow.data()[1] + '<br>';
+        var table1 = $('#example2').DataTable().data();
+        var table2 = table1.sort((a, b) => (a.LineNum - b.LineNum));
+        var iLine = 0;
+        var iPrioridadOld = 0;
+        var iPrioridadNew = 0;
+
+
+        if (diff.length > 0) {
+
+            var iSecuencia = 1;
+            var newData = new Array();
+            var strResultado = "";
+            //var rowData = diff;
+
+            var postData = [];
+
+            iSecuencia = diff[0].newPosition + 1;
+            //for (var i = 0, ien = diff.length; i < ien; i++) {
+            for (var i = 0; i < table1.length; i++) {
+                //var rowData = table1.row(diff[i].node).data();
+                var rowData = table1[i];
+
+                //newData.push(rowData);
+                //newData[i].NNuPrioridad = iSecuencia;
+                $('#example2').DataTable().row(i).data(rowData).draw();
+                iSecuencia++;
+            }
+
+
+            //var myJsonData = { detOrdens: newData };
+            ////console.log(myJsonData);
+
+            //$.ajax({
+            //    type: "POST",
+            //    cache: false,
+            //    url: "/OrdenFabricacion/EditaPosicion",
+            //    contentType: "application/json; charset=utf-8",
+            //    data: JSON.stringify(myJsonData)
+            //}).done(function (data) {
+
+            //    if (data.bResultado) {
+            //        var selectedEffect = 'Se ha acutalizado la prioridad';
+            //        var options = {};
+
+            //        $(".panel-collapse").collapse("show");
+
+            //        document.getElementById("lblMsg1").innerHTML = "Se ha acutalizado la prioridad";
+
+            //        toastr.options.progressBar = true;
+            //        toastr.success(selectedEffect, 'Plapasa - Prometeo');
+
+            //    } else {
+            //        toastr.error(data.strResult, 'Plapasa - Prometeo');
+            //    }
+
+            //}).fail(function (xhr, result, status) {
+            //    alert('GetPermissions ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
+            //});
+        }
+    }).order([0, 'asc']).draw();
+
+
     function loadDetalle() {
-        if ($(txtSelectOFArt).select2('data') != null && $(txtSelectTipoReq).select2('data') != null) {            
+        if ($(txtSelectOFArt).select2('data') != null && $(txtSelectTipoReq).select2('data') != null) {
 
             $.ajax({
                 type: "GET",
@@ -1099,7 +1164,7 @@
                         });
 
                         $("#txtPar1, #txtKgPar1, #txtPar2, #txtKgPar2").val(0);
-                        $("#lblDiasProd, #lblHorasProd, #lblKgXPar1, #lblKgXPar2, #lblTotalKgXPar").text(0);                        
+                        $("#lblDiasProd, #lblHorasProd, #lblKgXPar1, #lblKgXPar2, #lblTotalKgXPar").text(0);
                         llenarDatosProd(data);
                         $("#txtKgReq").val((data.catfal * data.pesoBrAct) / 1000);
                         calcularDiasHorasProd();
@@ -1118,70 +1183,84 @@
                             //"scrollCollapse": true,
                             //"responsive": true,
                             //"processing": true,
-                            //"data": data.detsOF,
-                            //"columns": [
-                            //    { "data": "LineNum", "className": 'LineNum', "title": "Line Num" },
-                            //    { "data": "NuPar", "className": 'NuPar', "title": "Id Par" },
-                            //    { "data": "ItemCode", "className": 'ItemCode', "title": "ItemCode" },
-                            //    { "data": "Articulo", "className": 'Articulo', "title": "Articulo" },
-                            //    { "data": "StCompDisCom", "className": 'StCompDisCom', "title": "Stock | Comprometido | Disponible | Compras" },
-                            //    { "data": "Disp", "className": 'Disp', "title": "Disp", "visible": false },
-                            //    {
-                            //        "data": "CantBase", "className": 'CantBase', "title": "Cant Base"
-                            //        //,"render": function (data, type, row) {                                        
-                            //        //    if (row.Disp <= 0.00) {
-                            //        //        return '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + row.CantBase + '" disabled style="max-width: 50;" />';
-                            //        //    } else {
-                            //        //        return '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + row.CantBase + '" style="max-width: 50;" />';
-                            //        //    }
-                                        
-                            //        //}
-                            //    },
-                            //    { "data": "Sacos", "className": 'Sacos', "title": "Sacos" },
-                            //    { "data": "CantReq", "className": 'CantReq', "title": "Cant Req" },
-                            //    { "data": "AlmOr", "className": 'AlmOr', "title": "Whs Or", "visible": false },
-                            //    { "data": "AlmDes", "className": 'AlmDes', "title": "Whs Des", "visible": false },
-                            //    {
-                            //        "data": "btnElim", "className": 'btnElim', "title": "", "width": "5%"
-                            //        //,"render": function (data, type, row) {
-                            //        //    return '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>';
-                            //        //}
-                            //    },
-                            //    //{ "data": "Disp", "className": 'Disp', "title": "Disp", "visible": false },
-                            //],
+                            //"rowReorder": true,
 
-                            //"drawCallback": function (row, data) {
-                            //    $(".trackInput").on("change", function (row, data) {
-                            //        var $row = $(this).parents("tr");
-                            //        var rowData = $('#example2').DataTable().row($row).data();
+                            "autoWidth": false,
+                            "orderable": false,
+                            "rowReorder": true,
+                            //"retrieve": true,
+                            //"searching": true,
+                            //"scrollY": true,
+                            //"scrollX": true,
+                            //"scrollCollapse": false,
+                            //"fixedColumns": true,
+                            "paging": false,
+                            //select: { style: 'single' },
 
-                            //        var parada = 0;
-                            //        if (rowData["NuPar"] == "1") {
-                            //            if ($('#txtPar1').val() != "") {
-                            //                parada = $('#txtPar1').val();
-                            //            }
-                            //        } else {
-                            //            if ($('#txtPar2').val() != "") {
-                            //                parada = $('#txtPar2').val();
-                            //            }
-                            //        }
+                            "data": data.detsOF,
+                            "columns": [
+                                { "data": "LineNum", "className": 'LineNum', "title": "Line Num" },
+                                { "data": "NuPar", "className": 'NuPar', "title": "Id Par" },
+                                { "data": "ItemCode", "className": 'ItemCode', "title": "ItemCode" },
+                                { "data": "Articulo", "className": 'Articulo', "title": "Articulo" },
+                                { "data": "StCompDisCom", "className": 'StCompDisCom', "title": "Stock | Comprometido | Disponible | Compras" },
+                                { "data": "Disp", "className": 'Disp', "title": "Disp", "visible": false },
+                                {
+                                    "data": "CantBase", "className": 'CantBase', "title": "Cant Base"
+                                    , "render": function (data, type, row) {
+                                        //if (row.Disp <= 0.00) {
+                                        //    return '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + row.CantBase + '" disabled style="max-width: 50;" />';
+                                        //} else {
+                                        //    return '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + row.CantBase + '" style="max-width: 50;" />';
+                                        //}
+                                        return '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + row.CantBase + '" style="max-width: 50;" />';
+                                    }
+                                },
+                                { "data": "Sacos", "className": 'Sacos', "title": "Sacos" },
+                                { "data": "CantReq", "className": 'CantReq', "title": "Cant Req" },
+                                { "data": "AlmOr", "className": 'AlmOr', "title": "Whs Or", "visible": false },
+                                { "data": "AlmDes", "className": 'AlmDes', "title": "Whs Des", "visible": false },
+                                {
+                                    "data": "btnElim", "className": 'btnElim', "title": "", "width": "5%"
+                                    , "render": function (data, type, row) {
+                                        return '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>';
+                                    }
+                                },
+                                //{ "data": "Disp", "className": 'Disp', "title": "Disp", "visible": false },
+                            ],
 
-                            //        //rowData.CantBase = $(this).val();
+                            "drawCallback": function (row, data) {
+                                $(".trackInput").on("change", function (row, data) {
+                                    var $row = $(this).parents("tr");
+                                    var rowData = $('#example2').DataTable().row($row).data();
 
-                            //        rowData.CantBase = rowData.Disp > 0.000000 ?
-                            //            '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + $(this).val() + '" style="max-width: 50;" />'
-                            //            : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + $(this).val() + '" disabled style="max-width: 50;" />'
+                                    var parada = 0;
+                                    if (rowData["NuPar"] == "1") {
+                                        if ($('#txtPar1').val() != "") {
+                                            parada = $('#txtPar1').val();
+                                        }
+                                    } else {
+                                        if ($('#txtPar2').val() != "") {
+                                            parada = $('#txtPar2').val();
+                                        }
+                                    }
 
-                            //        rowData.Sacos = +(($(this).val() * parada) / 25).toFixed(6);
-                            //        rowData.CantReq = +((($(this).val() * parada) / 25) * 25).toFixed(6);
+                                    rowData.CantBase = $(this).val();
 
-                            //        var index = $('#example2').DataTable().row($row).index();
-                            //        $('#example2').DataTable().row(index).data(rowData).draw();
+                                    //rowData.CantBase = rowData.Disp > 0.000000 ?
+                                    //    '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + $(this).val() + '" style="max-width: 50;" />'
+                                    //    : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + $(this).val() + '" disabled style="max-width: 50;" />'
 
-                            //    });
+                                    rowData.Sacos = +(($(this).val() * parada) / 25).toFixed(6);
+                                    rowData.CantReq = +((($(this).val() * parada) / 25) * 25).toFixed(6);
 
-                            //}
-                            //,
+                                    var index = $('#example2').DataTable().row($row).index();
+                                    $('#example2').DataTable().row(index).data(rowData).draw();
+
+                                });
+
+                            }
+                            ,
 
                             "footerCallback": function (row, data, start, end, display) {
                                 var api = this.api(), data;
@@ -1196,8 +1275,8 @@
 
                                 // Total over all pages
                                 total = api.column(8).data().reduce(function (a, b) {
-                                                                return intVal(a) + intVal(b);
-                                                            }, 0);
+                                    return intVal(a) + intVal(b);
+                                }, 0);
 
                                 // Update footer
                                 $(api.column(8).footer()).html(total);
@@ -1206,53 +1285,66 @@
 
                                 // Total over all pages
                                 total2 = api.column(6).data().reduce(function (a, b) {
-                                                                return intVal(a) + intVal(b);
-                                                             }, 0);
+                                    return intVal(a) + intVal(b);
+                                }, 0);
 
                                 // Update footer
                                 $(api.column(6).footer()).html(total2);
                             }
+                            ,
+                            "rowReorder": {
+                                dataSrc: 'LineNum'
+                                //, selector: 'td:not(:first-child):not(:nth-child(2))'
+                                , "orderable": false,
+                            },
+                            "columnDefs": [
+                                {
+                                    "targets": "LineNum",
+                                    "orderable": false,
+                                },
+
+                            ]
                         });
 
                         //Agrego filas
-                        $.each(data.detsOF, function (index, value) {
-                            //$('#example2').DataTable().row.add({
-                            //    "LineNum": value.LineNum,
-                            //    "NuPar": value.NuPar,
-                            //    "ItemCode": value.ItemCode,
-                            //    "Articulo": value.Articulo,
-                            //    "StCompDisCom": value.StCompDisCom,
-                            //    "Disp": value.Disp,                                
-                            //    "CantBase": value.Disp > 0.000000 ?
-                            //            '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" style="max-width: 50;" />'
-                            //        : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" disabled style="max-width: 50;" />'
-                            //    ,
-                            //    "Sacos": value.Sacos,
-                            //    "CantReq": value.CantReq,
-                            //    "AlmOr": data.AlmOr,
-                            //    "AlmDes": data.AlmDes,
-                            //    "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',                               
-                            //}).draw(false);
+                        //$.each(data.detsOF, function (index, value) {
+                        //    //$('#example2').DataTable().row.add({
+                        //    //    "LineNum": value.LineNum,
+                        //    //    "NuPar": value.NuPar,
+                        //    //    "ItemCode": value.ItemCode,
+                        //    //    "Articulo": value.Articulo,
+                        //    //    "StCompDisCom": value.StCompDisCom,
+                        //    //    "Disp": value.Disp,
+                        //    //    "CantBase": value.Disp > 0.000000 ?
+                        //    //            '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" style="max-width: 50;" />'
+                        //    //        : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" disabled style="max-width: 50;" />'
+                        //    //    ,
+                        //    //    "Sacos": value.Sacos,
+                        //    //    "CantReq": value.CantReq,
+                        //    //    "AlmOr": data.AlmOr,
+                        //    //    "AlmDes": data.AlmDes,
+                        //    //    "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',
+                        //    //}).draw(false);
 
-                            $('#example2').DataTable().row.add([
-                                value.LineNum,
-                                value.NuPar,
-                                value.ItemCode,
-                                value.Articulo,
-                                value.StCompDisCom,
-                                value.Disp,
-                                value.Disp > 0.000000 ?
-                                    '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" style="max-width: 50;" />'
-                                    : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" disabled style="max-width: 50;" />'
-                                ,
-                                value.Sacos,
-                                value.CantReq,
-                                data.AlmOr,
-                                data.AlmDes,
-                                '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',
-                            ]).draw(false);
+                        //    $('#example2').DataTable().row.add([
+                        //        value.LineNum,
+                        //        value.NuPar,
+                        //        value.ItemCode,
+                        //        value.Articulo,
+                        //        value.StCompDisCom,
+                        //        value.Disp,
+                        //        value.Disp > 0.000000 ?
+                        //            '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" style="max-width: 50;" />'
+                        //            : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" disabled style="max-width: 50;" />'
+                        //        ,
+                        //        value.Sacos,
+                        //        value.CantReq,
+                        //        data.AlmOr,
+                        //        data.AlmDes,
+                        //        '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',
+                        //    ]).draw(false);
 
-                        });   
+                        //});
 
                     } else {
                         alert(data.Message)
@@ -1269,7 +1361,7 @@
                 url: "/Requisicion/GetRequisiciones"
                 , type: "GET"
                 , dataType: "json",
-                data: { idof: $('#txtOFArt').val(), idreq: $('#txtTipoReq').val()},
+                data: { idof: $('#txtOFArt').val(), idreq: $('#txtTipoReq').val() },
                 success: function (data) {
                     $.each(data.data, function (index, value) {
                         table.row.add([
@@ -1283,7 +1375,7 @@
                 }
             });
         }
-    }        
+    }
 
     $('#example3').on('click', 'button', function () {
 
@@ -1322,29 +1414,29 @@
                 $("#lblKgXPar1").text(data.kgxpar1);
                 $("#lblKgXPar2").text(data.kgxpar2);
                 $("#lblTotalKgXPar").text(data.totalkgxpar);
-                
+
                 var table = $('#example2').DataTable();
                 table.clear().draw();
 
-                //$.each(data.detsOF, function (index, value) {
-                //    table.row.add({
-                //        "LineNum": value.LineNum,
-                //        "NuPar": value.NuPar,
-                //        "ItemCode": value.ItemCode,
-                //        "Articulo": value.Articulo,
-                //        "StCompDisCom": value.StCompDisCom,
-                //        "Disp": value.Disp,
-                //        "CantBase": value.CantBase,
-                //        //"CantBase": '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" disabled style="max-width: 50;" />',
-                //        "Sacos": value.Sacos,
-                //        "CantReq": value.CantReq,
-                //        "AlmOr": data.AlmOr,
-                //        "AlmDes": data.AlmDes,
-                //        "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>', 
-                //        "Disp": value.Disp,
-                //    }).draw(false);
-                    
-                //});     
+                $.each(data.detsOF, function (index, value) {
+                    table.row.add({
+                        "LineNum": value.LineNum,
+                        "NuPar": value.NuPar,
+                        "ItemCode": value.ItemCode,
+                        "Articulo": value.Articulo,
+                        "StCompDisCom": value.StCompDisCom,
+                        "Disp": value.Disp,
+                        "CantBase": value.CantBase,
+                        //"CantBase": '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" disabled style="max-width: 50;" />',
+                        "Sacos": value.Sacos,
+                        "CantReq": value.CantReq,
+                        "AlmOr": data.AlmOr,
+                        "AlmDes": data.AlmDes,
+                        "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',
+                        "Disp": value.Disp,
+                    }).draw(false);
+
+                });
 
                 //$.each(data.detsOF, function (index, value) {
                 //    $('#example2').DataTable().row.add({
@@ -1365,27 +1457,27 @@
                 //        "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',
                 //    }).draw(false);
 
-                //});   
+                //});
 
-                $.each(data.detsOF, function (index, value) {
-                    $('#example2').DataTable().row.add([
-                        value.LineNum,
-                        value.NuPar,
-                        value.ItemCode,
-                        value.Articulo,
-                        value.StCompDisCom,
-                        value.Disp,
-                        value.Disp > 0.000000 ?
-                            '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" style="max-width: 50;" />'
-                            : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" disabled style="max-width: 50;" />'
-                        ,
-                        value.Sacos,
-                        value.CantReq,
-                        data.AlmOr,
-                        data.AlmDes,
-                        '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',
-                    ]).draw(false);
-                });
+                //$.each(data.detsOF, function (index, value) {
+                //    $('#example2').DataTable().row.add([
+                //        value.LineNum,
+                //        value.NuPar,
+                //        value.ItemCode,
+                //        value.Articulo,
+                //        value.StCompDisCom,
+                //        value.Disp,
+                //        value.Disp > 0.000000 ?
+                //            '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" style="max-width: 50;" />'
+                //            : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" disabled style="max-width: 50;" />'
+                //        ,
+                //        value.Sacos,
+                //        value.CantReq,
+                //        data.AlmOr,
+                //        data.AlmDes,
+                //        '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',
+                //    ]).draw(false);
+                //});
                 //var data = table.rows().data();
                 //data.each(function (value, index) {
                 //    var rowData = $('#example2').DataTable().row(index).data();
@@ -1427,7 +1519,7 @@
         $("#txtNVtDiasProduccion").val(data.nvtdiasdeproduccion);
         $("#txtNVtHorasProduccion").val(data.nvthorasproduccion);
         $('#txtComentarios').val(data.itemname);
-        $('#txtRemarks').val("Se generó durante Transferencia de componente para Órdenes fabricación " + data.ofsap + "-" + data.itemname);        
+        $('#txtRemarks').val("Se generó durante Transferencia de componente para Órdenes fabricación " + data.ofsap + "-" + data.itemname);
     }
 
     $('#btnGenerar').on('click', function () {
@@ -1495,7 +1587,7 @@
                 objDet.NNuCantRequerida = value.CantReq;
                 objDet.CCeDetRequisicion = "A";
                 listDet.push(objDet);
-            }            
+            }
         });
 
         var myJsonData = { objCabReq: objCabReq, objDatProdReq: objDatProdReq, listDet: listDet, totCantReq: $('#txtTotCantReq').val() };

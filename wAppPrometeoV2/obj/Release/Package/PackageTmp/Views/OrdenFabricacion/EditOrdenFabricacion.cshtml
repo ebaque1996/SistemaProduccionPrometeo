@@ -83,14 +83,14 @@
                                     <th> Cant. Buenas</th>
                                     <th> Cant. Malas </th>
                                     <th> Cant. Faltante</th>
-                                    <th> Días Prod </th>
-                                    <th> Horas Prod.</th>
+
+                                    @*<th> Días Prod </th>
+                                    <th> Horas Prod.</th>*@
+
                                     <th> Kg/Día </th>
                                     <th> Prod Día </th>
-
                                     <th> Días Prod / Falta  </th>
-                                    <th> Horas Prod / Falta </th>
-                                    
+                                    <th> Horas Prod / Falta </th>                                    
                                     <th>F. Ini Proceso</th>
                                     <th>F. Fin Proceso </th>
                                     <th> Estado </th>
@@ -459,8 +459,10 @@ else
                     { "data": "NNuCantBuenas", "className": 'NNuCantBuenas', "title": "Cant. Buenas", orderable: false, "width": "5%" },
                     { "data": "NNuCantUnMalas", "className": 'NNuCantUnMalas', "title": "Cant. Malas", orderable: false, "width": "5%" },
                     { "data": "NNuCantFaltante", "className": 'NNuCantFaltante', "title": "Cant. Faltante", orderable: false, "width": "5%" },
-                    { "data": "NNuDiasdeProduccion", "className": 'NNuDiasProd', "title": "Dias Prod", orderable: false, "width": "5%" },
-                    { "data": "NNuHorasProduccion", "className": 'NNuHorasProd', "title": "Horas Prod", orderable: false, "width": "5%" },
+
+                    //{ "data": "NNuDiasdeProduccion", "className": 'NNuDiasProd', "title": "Dias Prod", orderable: false, "width": "5%" },
+                    //{ "data": "NNuHorasProduccion", "className": 'NNuHorasProd', "title": "Horas Prod", orderable: false, "width": "5%" },
+
                     { "data": "NVtKgXDia", "className": 'NVtKgProdxDia', "title": "Kg/Dia", orderable: false, "width": "5%" },
                     { "data": "NVtUnXDia", "className": 'NVtUnXDia', "title": "Prod Día", orderable: false, "width": "5%" },
                     { "data": "NNuDiasProduccionFalta", "className": 'NNuDiasProduccionFalta', "title": "Días Prod / Falta ", orderable: false, "width": "5%" },
@@ -552,7 +554,8 @@ else
         placeholder: "Máquina",
 
         ajax: {
-            url: '/OrdenFabricacion/GetMaquinaCrearOF',
+            //url: '/OrdenFabricacion/GetMaquinaCrearOF',
+            url: '/OrdenFabricacion/GetMaquinaEditarOF',
             dataType: 'json',
 
             data: function (term, page) {

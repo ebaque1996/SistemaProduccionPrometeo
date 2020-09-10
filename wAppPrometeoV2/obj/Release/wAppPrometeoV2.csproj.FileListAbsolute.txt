@@ -1437,3 +1437,4 @@ D:\Git\Prometeo\wAppPrometeoV2\bin\es\Microsoft.AspNet.Identity.Core.resources.d
 D:\Git\Prometeo\wAppPrometeoV2\bin\es\Microsoft.AspNet.Identity.Owin.resources.dll
 D:\Git\Prometeo\wAppPrometeoV2\bin\es\Microsoft.AspNet.Identity.EntityFramework.resources.dll
 D:\Git\Prometeo\wAppPrometeoV2\obj\Release\wAppPrometeoV2.csproj.CopyComplete
+D:\Git\Prometeo\wAppPrometeoV2\bin\Prometeo.dll

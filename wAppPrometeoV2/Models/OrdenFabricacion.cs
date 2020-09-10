@@ -43,6 +43,7 @@ namespace wAppPrometeoV2.Models
         public DateTime DFxFinProduccion { get; set; }
         public int NNuCantRecibosProduccion { get; set; }
         public string CSnReciboProduccionActivo { get; set; }
+        public int NNuPrioridad { get; set; }
 
 
     }

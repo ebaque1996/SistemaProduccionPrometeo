@@ -222,6 +222,22 @@ namespace wAppPrometeoV2.Controllers
             return Json(new { data = response }, JsonRequestBehavior.AllowGet);
         }
 
+        public JsonResult GetDescMaqSap(string CCiMaquina)
+        {
+            string dsMaquina = "";
+
+            var MaquinaSAP = (from maq in db.ZPLA_MAQUINAS
+                              where maq.OcrCode.Equals(CCiMaquina)
+                              select maq).ToList();
+
+            if (MaquinaSAP.Count()>0)
+            {
+                dsMaquina = MaquinaSAP.FirstOrDefault().OcrName;
+            }
+
+            return Json(new { dsMaquina }, JsonRequestBehavior.AllowGet);
+        }
+
         [HttpGet]
         public JsonResult GetMolde()
         {

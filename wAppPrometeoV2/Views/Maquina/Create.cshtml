@@ -29,7 +29,7 @@
 
                     <div class="input-group">
                         <label for="CDsMaquina" class="control-label">Descripción</label>
-                        @Html.EditorFor(model => model.CDsMaquina, new { htmlAttributes = new { @id = "txtCDSMaquina", @class = "form-control" } })
+                        @Html.EditorFor(model => model.CDsMaquina, new { htmlAttributes = new { @id = "txtCDSMaquina", @class = "form-control", @disabled = "disabled" } })
                     </div>
 
                     <label for="NNuTonelaje" class="control-label">Num. Tonelaje</label>
@@ -122,6 +122,29 @@ else
         });
         return false;
     }
+
+    //$('#txtCCIMaquina').on('change textInput input', function () {
+    //    var val = this.value;
+    //    if (val !== oldVal) {
+    //        oldVal = val;
+    //        checkLength(val);
+    //    }
+    //});
+
+    $('#txtCCIMaquina').focusout(function () {
+
+        $.ajax({
+            type: "GET",
+            url: "/Maquina/GetDescMaqSap",
+            data: { CCiMaquina: document.getElementById("txtCCIMaquina").value },
+            dataType: "json",
+            success: function (data) {
+                $('#txtCDSMaquina').val(data.dsMaquina);
+            }
+        });
+    });
+
+
 </script>
 
 <div>
