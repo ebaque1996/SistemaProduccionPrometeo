@@ -36,11 +36,11 @@ namespace wAppPrometeoV2.Controllers
             GlobalSQL.InitializeSQL();
         }
 
-        private void ConnectSAP(string dbName = "")
-        {
-            Globals.InitializeCompany();
-            Globals.SAPB1Conect(dbName);
-        }
+        //private void ConnectSAP(string dbName = "")
+        //{
+        //    Globals.InitializeCompany();
+        //    Globals.SAPB1Conect(dbName);
+        //}
 
         public ActionResult Index()
         {

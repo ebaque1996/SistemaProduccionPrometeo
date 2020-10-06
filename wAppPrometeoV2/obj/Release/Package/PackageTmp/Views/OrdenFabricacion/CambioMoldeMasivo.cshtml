@@ -89,6 +89,7 @@
                                     <th> Num OF SAP </th>
                                     <th> Màquina </th>
                                     <th> Màquina Des </th>
+                                    @*<th> Días Prod / Falta </th>*@
                                     <th> Cod. Artículo </th>
                                     <th> Descripción </th>
                                     <th> Estado OF </th>
@@ -416,6 +417,7 @@ else
                                 }
                             },
 
+                            //{ "data": "NNuDiasProduccionFalta", "className": 'NNuDiasProduccionFalta', "title": "Días Prod / Falta ",  "width": "10%" },
                             { "data": "ItemCode", "className": 'ItemCode', "title": "Cod. Articulo" },
                             { "data": "ItemName", "className": 'ItemName', "title": "Descripción" },
                             { "data": "CCeDetProduccion", "className": 'CCeDetProduccion', "title": "Estado OF", "visible": false },
@@ -446,6 +448,25 @@ else
                                 var $row = $(this).parents("tr");
                                 var rowData = $('#example2').DataTable().row($row).data();
                                 rowData.CCiMaquinaDes = $(this).val();
+
+                                //var a = $(this).val();
+                                //var b = rowData.CCiMaquinaDes;
+                                //var jsonCad = "{'CCiMaquina':" + rowData.CCiMaquinaDes + "}"
+                                
+
+                                ////Actualizar Dias Prod falta
+                                //$.ajax({
+                                //    type: "GET",
+                                //    url: "/OrdenFabricacion/GetDiasProdFalta",
+                                //    //data: jsonCad,
+                                //    data: { CCiMaquina: rowData.CCiMaquinaDes },
+                                //    //contentType: "application/json; charset=utf-8",
+                                //    //dataType: "json",
+                                //    success: function (data) {
+                                //        //$('#txtIdRecibo').val(data3.maxsec);
+                                //        rowData.NNuDiasProduccionFalta = data.NNuDiasProduccionFalta;
+                                //    }
+                                //});
 
                             })
                         }
@@ -593,7 +614,7 @@ else
                         return scad;
                     }
                 },
-
+                //{ "data": "NNuDiasProduccionFalta", "className": 'NNuDiasProduccionFalta', "title": "Días Prod / Falta ", "width": "10%" },
                 { "data": "ItemCode", "className": 'ItemCode', "title": "Cod. Articulo" },
                 { "data": "ItemName", "className": 'ItemName', "title": "Descripción" },
                 { "data": "CCeDetProduccion", "className": 'CCeDetProduccion', "title": "Estado OF", "visible": false },
@@ -641,7 +662,7 @@ else
                 //}
 
                 if (arrSel.includes(data.NNuSecuencia)) {
-                    $(row).addClass('selected');
+                    //$(row).addClass('selected');
                     if (!arrCam.includes(data.NNuSecuencia)) {
                         if (data.CCiMaquina == txtMaquinaDes) {
                             $("#menu").append('<li>Error en la línea: ' + data.NNuSecuencia + '. La máquina origen es igual a la máquina destino</li>');
@@ -649,6 +670,8 @@ else
                             $("#menu").append('<li>Error en la línea: ' + data.NNuSecuencia + '. No existe la relación máquina - molde</li>');
                         }
 
+                    } else {
+                        $(row).addClass('selected');
                     }
                 }
             }

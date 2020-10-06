@@ -1180,7 +1180,7 @@ namespace wAppPrometeoV2.Controllers
                     string DocEntryBorr = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == objCabReq.NNuIdRequisicion).FirstOrDefault().DocEntryBorrador.ToString();
                     string estadoTrans = Globals.GetEstadoTransBorr(DocEntryBorr).Tables[0].Rows[0]["Status"].ToString();
 
-                    if (estadoTrans == "Autorizado")
+                    if (estadoTrans == "Autorizado" || estadoTrans == "Generado")
                     {
                         error = "No es posible modificar una requisición cuya transferencia tenga estado Autorizado";
                         return false;
@@ -1264,11 +1264,9 @@ namespace wAppPrometeoV2.Controllers
                 //Recupero doc entry y docnum de of
                 TblProDetOrdenFabricacion objOF = db.TblProDetOrdenFabricacion.Where(x => x.NNuIdOF == objCabReq.NNuIdOF).FirstOrDefault();
 
+
                 int error = 0;
                 StockTransfer poTrans = Globals.otherCompany.GetBusinessObject(BoObjectTypes.oStockTransfer);
-                //StockTransfer poTrans = Globals.otherCompany.GetBusinessObject(BoObjectTypes.oStockTransferDraft);
-                //poTrans.DocObjectCode = BoObjectTypes.oStockTransfer;
-
                 poTrans.FromWarehouse = objCabReq.WhsCodeOrigen;
                 poTrans.ToWarehouse = objCabReq.WhsCodeDestino;
                 poTrans.PriceList = -2;
@@ -1289,7 +1287,7 @@ namespace wAppPrometeoV2.Controllers
                     poTrans.Lines.DistributionRule = dtsNR["OcrCode"].ToString() == null ? "" : dtsNR["OcrCode"].ToString();
                     poTrans.Lines.DistributionRule2 = dtsNR["OcrCode2"].ToString() == null ? "" : dtsNR["OcrCode2"].ToString();
                     i++;
-                }
+                }      
 
                 error = poTrans.Add();
 
@@ -1302,12 +1300,31 @@ namespace wAppPrometeoV2.Controllers
                 {
                     //Obtener docentry de sap
                     docEntryBorr = int.Parse(Globals.otherCompany.GetNewObjectKey());
+
+                    //Documents oDrf = (SAPbobsCOM.Documents)Globals.otherCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oDrafts);
+
+                    ////SAPbobsCOM.AdminInfo oAdminInfo = Globals.otherCompany.GetCompanyService().GetAdminInfo();
+
+                    ////oAdminInfo.EnableApprovalProcedureInDI = SAPbobsCOM.BoYesNoEnum.tYES;
+                    ////oAdminInfo.DocConfirmation = SAPbobsCOM.BoYesNoEnum.tYES;
+                    ////Globals.otherCompany.GetCompanyService().UpdateAdminInfo(oAdminInfo);
+
+                    //oDrf.GetByKey(docEntryBorr);
+                    //int res = oDrf.SaveDraftToDocument();
+
+                    //if (res != 0)
+                    //{
+                    //    Globals.otherCompany.GetLastError(out res, out respuesta);
+                    //    errorSap = "Error al grabar la transferencia en SAP: " + respuesta;
+                    //}
+
                     grabaSap = true;
                 }
             }
             else
             {
-                errorSap = respuesta;
+                //errorSap = respuesta;
+                errorSap = errorcdb;
             }
 
             Globals.DisconnectOtherCompany();

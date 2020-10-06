@@ -7,26 +7,25 @@
 <div class="row">
     <div class="col-md-12">
         <div class="form-group">
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <label class="form-control no-border">Máquina: </label>
             </div>
-            @*<div class="col-md-3"> <input type="text" id="txtCCiArticulo" disabled value="@Model.FirstOrDefault().CCiArticulo "> </div>*@
-            @*<div class="col-md-9"> <label class="form-control no-border">@Model.FirstOrDefault().CDsMaquina </label> </div>*@
-            <div class="col-md-9"> <label class="form-control no-border">@ViewBag.DescMaquina </label> </div>
+            <div class="col-md-8"> <label class="form-control no-border">@ViewBag.DescMaquina </label> </div>
         </div>
     </div>
 </div>
 
-@*<div class="row">
+<div class="row">
     <div class="col-md-12">
         <div class="form-group">
-            <div class="col-md-3">
-                <label class="form-control no-border">Descripción: </label>
-            </div>            
-            <div class="col-md-9">  <label class="form-control no-border">@Model.FirstOrDefault().CDsArticulo </label> </div>
+            <div class="col-md-4">
+                <label class="form-control no-border">Dias Prod Falta: </label>
+            </div>
+            <div class="col-md-8"> <label class="form-control no-border">@ViewBag.NNuDiasProduccionFalta </label> </div>
         </div>
     </div>
-</div>*@
+</div>
+
 
 <div class="box-body table-responsive">
     <form class="form-horizontal" id="lstParametersOF" name="form_ParametrosOf">
@@ -46,14 +45,14 @@
 
                 @foreach (var item in Model)
                 {
-                <tr>
-                    <td>@item.NNuPrioridad</td>
-                    <td>@item.NNuIdOF</td>
-                    <td>@item.DocNum</td>
-                    <td>@item.CCiArticulo</td>
-                    <td>@item.CDsArticulo</td>
-                    <td>@item.NNuCantPlanificada</td>
-                </tr>
+                    <tr>
+                        <td>@item.NNuPrioridad</td>
+                        <td>@item.NNuIdOF</td>
+                        <td>@item.DocNum</td>
+                        <td>@item.CCiArticulo</td>
+                        <td>@item.CDsArticulo</td>
+                        <td>@item.NNuCantPlanificada</td>
+                    </tr>
                 }
 
             </tbody>

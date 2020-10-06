@@ -55,16 +55,16 @@ namespace wAppPrometeoV2.Controllers.Consulta
             GlobalSQL.InitializeSQL();
         }
 
-        private void ConnectSAP(string dbName)
-        {
-            Globals.InitializeCompany();
-            Globals.SAPB1Conect(dbName);
-        }
-        private void ConnectSAP()
-        {
-            Globals.InitializeCompany();
-            Globals.SAPB1Conect();
-        }
+        //private void ConnectSAP(string dbName)
+        //{
+        //    Globals.InitializeCompany();
+        //    Globals.SAPB1Conect(dbName);
+        //}
+        //private void ConnectSAP()
+        //{
+        //    Globals.InitializeCompany();
+        //    Globals.SAPB1Conect();
+        //}
 
         [HttpGet]
         public JsonResult GetActividadesProduccion(string CCiBusqueda)
@@ -187,6 +187,30 @@ namespace wAppPrometeoV2.Controllers.Consulta
             Maquina = Maquina.Where(x => x.text.IndexOf(sValue, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
 
             return Json(new { items = Maquina }, JsonRequestBehavior.AllowGet);
+        }
+
+        [HttpGet]
+        public JsonResult GetListaTurnos(string CCiTurno)
+        {
+            string value = CCiTurno;
+            if (string.IsNullOrEmpty(value))
+            {
+                value = string.Empty;
+            }
+
+            var listaTurno = (from turno in db.ZPLA_MANT_MODELOTURNOS
+                              where turno.CCiDetTurno.Contains(value)
+                              select new
+                              {
+                                  id = turno.CCiDetTurno,
+                                  text = turno.CTxDetalleTurno
+                              }).ToList();
+
+            listaTurno.RemoveAll(item => item == null);
+
+            listaTurno.Insert(0, new { id = "TODAS", text = "TODAS" });
+            listaTurno = listaTurno.Where(x => x.text.IndexOf(value, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+            return Json(new { items = listaTurno }, JsonRequestBehavior.AllowGet);
         }
 
 
@@ -346,40 +370,45 @@ namespace wAppPrometeoV2.Controllers.Consulta
             List<DetOrdenFabricacion> lstOF = new List<DetOrdenFabricacion>();
             DetOrdenFabricacion detOrdenFabricacion = new DetOrdenFabricacion();
 
-            foreach(DataRow dataRow in dtsConsulta.Tables[0].Rows)
+            if (dtsConsulta.Tables.Count>0)
             {
-                detOrdenFabricacion = new DetOrdenFabricacion();
+                foreach (DataRow dataRow in dtsConsulta.Tables[0].Rows)
+                {
+                    detOrdenFabricacion = new DetOrdenFabricacion();
 
-                detOrdenFabricacion.NNuTonelaje = double.Parse(dataRow["NVtPesoMaquina"].ToString());
-                detOrdenFabricacion.NNuIdOF = int.Parse( dataRow["NNuIdOF"].ToString());
-                detOrdenFabricacion.CCiMaquina = dataRow["CCiMaquina"].ToString();
-                detOrdenFabricacion.CDsMaquina = dataRow["CDsMaquina"].ToString();
-                detOrdenFabricacion.ItemCode = dataRow["ItemCode"].ToString();
-                detOrdenFabricacion.ItemName = dataRow["ItemName"].ToString();
-                detOrdenFabricacion.DocNum = int.Parse(dataRow["DocNum"].ToString());
-                detOrdenFabricacion.NNuCantPlanificada = decimal.Parse(dataRow["NNuCantPlanificada"].ToString());
-                detOrdenFabricacion.NNuCantBuenas = decimal.Parse(dataRow["NNuCantBuenas"].ToString());
-                detOrdenFabricacion.NNuCantUnMalas = decimal.Parse(dataRow["NNuCantUnMalas"].ToString());
-                detOrdenFabricacion.NNuCantFaltante = decimal.Parse(dataRow["NNuCantFaltante"].ToString());
-                detOrdenFabricacion.NNuCicloSt = double.Parse(dataRow["NNuCiCloST"].ToString());
-                detOrdenFabricacion.NVtPesoBrutoSt = double.Parse(dataRow["NVtPesoBrutoST"].ToString());
-                detOrdenFabricacion.NVtPesoNetoSt = double.Parse(dataRow["NVtPesoNetoST"].ToString());
-                detOrdenFabricacion.NNuCicloActual = double.Parse(dataRow["NNuCicloActual"].ToString());
-                detOrdenFabricacion.NVtPesoNetoActual = double.Parse(dataRow["NVtPesoNetoActual"].ToString());
-                detOrdenFabricacion.NVtPesoBrutoActual = double.Parse(dataRow["NVtPesoBrutoActual"].ToString());
-                detOrdenFabricacion.NNuCicloReal = 0; //double.Parse(dataRow["NNuCicloReal"].ToString());
-                detOrdenFabricacion.NVtPesoNetoReal = 0; //double.Parse(dataRow["NVtPesoNetoReal"].ToString());
-                detOrdenFabricacion.NVtPesoBrutoReal = 0; //double.Parse(dataRow["NVtPesoBrutoReal"].ToString());
-                detOrdenFabricacion.NVtPesoMaquina = decimal.Parse(dataRow["NVtPesoMaquina"].ToString());
-                detOrdenFabricacion.NNuPrioridad = int.Parse(dataRow["NNuPrioridad"].ToString());
-                detOrdenFabricacion.NVtUnXDia = decimal.Parse(dataRow["NNuCantProdXdia"].ToString());
-                detOrdenFabricacion.NVtKgXDia = decimal.Parse(dataRow["NVtKgXDia"].ToString());
-                detOrdenFabricacion.NNuDiasdeProduccion = decimal.Parse(dataRow["NNuDiasdeProduccion"].ToString());
-                detOrdenFabricacion.NNuHorasProduccion = decimal.Parse(dataRow["NNuHorasProduccion"].ToString());
-                detOrdenFabricacion.NNuDiasProduccionFalta = decimal.Parse(dataRow["NNuDiasProduccionFalta"].ToString());
-                detOrdenFabricacion.NNuHorasProdFalta = decimal.Parse(dataRow["NNuHorasProdFalta"].ToString());
-                lstOF.Add(detOrdenFabricacion);
+                    detOrdenFabricacion.NNuTonelaje = double.Parse(dataRow["NVtPesoMaquina"].ToString());
+                    detOrdenFabricacion.NNuIdOF = int.Parse(dataRow["NNuIdOF"].ToString());
+                    detOrdenFabricacion.CCiMaquina = dataRow["CCiMaquina"].ToString();
+                    detOrdenFabricacion.CDsMaquina = dataRow["CDsMaquina"].ToString();
+                    detOrdenFabricacion.ItemCode = dataRow["ItemCode"].ToString();
+                    detOrdenFabricacion.ItemName = dataRow["ItemName"].ToString();
+                    detOrdenFabricacion.DocNum = int.Parse(dataRow["DocNum"].ToString());
+                    detOrdenFabricacion.NNuCantPlanificada = decimal.Parse(dataRow["NNuCantPlanificada"].ToString());
+                    detOrdenFabricacion.NNuCantBuenas = decimal.Parse(dataRow["NNuCantBuenas"].ToString());
+                    detOrdenFabricacion.NNuCantUnMalas = decimal.Parse(dataRow["NNuCantUnMalas"].ToString());
+                    detOrdenFabricacion.NNuCantFaltante = decimal.Parse(dataRow["NNuCantFaltante"].ToString());
+                    detOrdenFabricacion.NNuCicloSt = double.Parse(dataRow["NNuCiCloST"].ToString());
+                    detOrdenFabricacion.NVtPesoBrutoSt = double.Parse(dataRow["NVtPesoBrutoST"].ToString());
+                    detOrdenFabricacion.NVtPesoNetoSt = double.Parse(dataRow["NVtPesoNetoST"].ToString());
+                    detOrdenFabricacion.NNuCicloActual = double.Parse(dataRow["NNuCicloActual"].ToString());
+                    detOrdenFabricacion.NVtPesoNetoActual = double.Parse(dataRow["NVtPesoNetoActual"].ToString());
+                    detOrdenFabricacion.NVtPesoBrutoActual = double.Parse(dataRow["NVtPesoBrutoActual"].ToString());
+                    detOrdenFabricacion.NNuCicloReal = 0; //double.Parse(dataRow["NNuCicloReal"].ToString());
+                    detOrdenFabricacion.NVtPesoNetoReal = 0; //double.Parse(dataRow["NVtPesoNetoReal"].ToString());
+                    detOrdenFabricacion.NVtPesoBrutoReal = 0; //double.Parse(dataRow["NVtPesoBrutoReal"].ToString());
+                    detOrdenFabricacion.NVtPesoMaquina = decimal.Parse(dataRow["NVtPesoMaquina"].ToString());
+                    detOrdenFabricacion.NNuPrioridad = int.Parse(dataRow["NNuPrioridad"].ToString());
+                    detOrdenFabricacion.NVtUnXDia = decimal.Parse(dataRow["NNuCantProdXdia"].ToString());
+                    detOrdenFabricacion.NVtKgXDia = decimal.Parse(dataRow["NVtKgXDia"].ToString());
+                    detOrdenFabricacion.NNuDiasdeProduccion = decimal.Parse(dataRow["NNuDiasdeProduccion"].ToString());
+                    detOrdenFabricacion.NNuHorasProduccion = decimal.Parse(dataRow["NNuHorasProduccion"].ToString());
+                    detOrdenFabricacion.NNuDiasProduccionFalta = decimal.Parse(dataRow["NNuDiasProduccionFalta"].ToString());
+                    detOrdenFabricacion.NNuHorasProdFalta = decimal.Parse(dataRow["NNuHorasProdFalta"].ToString());
+                    lstOF.Add(detOrdenFabricacion);
+                }
+
             }
+
 
             response = lstOF.ToList();
             Session["DetOrdenFabricacion"] = response;
@@ -652,16 +681,22 @@ namespace wAppPrometeoV2.Controllers.Consulta
         //    return Json(new { items = response }, JsonRequestBehavior.AllowGet);
         //}
 
-
         [HttpGet]
-        public ActionResult ExportDataProduccion(string CCiMaquina)
+        public ActionResult ExportDataProduccion(string CCiMaquina, string CTpReporte)
         {
             if (CCiMaquina == "TODAS") { CCiMaquina = ""; }
 
             string RutaRpt = ConfigurationManager.AppSettings["PathRpt"];
             string RutaPdf = ConfigurationManager.AppSettings["PathPdf"];
+            string NombreReporte = string.Empty;
 
-            string NombreReporte = "rptProDetProgramacionDiaria.rpt";
+            switch(CTpReporte)
+            {
+                case "St": NombreReporte = "rptProDetProgramacionDiaria.rpt"; break;
+                case "PER1": NombreReporte = "rptProDetProgramacionDiaria_Per1.rpt"; break;
+            }
+           
+
             string RutaCompleto = Path.Combine(RutaRpt, NombreReporte);
             
             string CCiMolde = string.Empty;
@@ -738,9 +773,6 @@ namespace wAppPrometeoV2.Controllers.Consulta
                 Stream stream1 = null;
                 return File(stream1, "application/pdf", "");
             }
-
-
-
             
         }
 

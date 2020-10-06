@@ -42,24 +42,21 @@
                     <div class="row">
                         <div class="box-body">
                             <div class="col-md-5">
-                                <div class="col-lg-2">
+                                <div class="col-lg-3">
 
-                                    @*<a href="@Url.Action("ExportDataProduccion", "Produccion")">
-                                        <i class="fa fa-file-pdf-o" aria-hidden="true" style="font-size:24px">
-                                        </i> <label> PDF</label>
-                                    </a>*@
-
-                                    @using (Html.BeginForm("ExportDataProduccion", "Produccion", FormMethod.Get))
-                                    {
+                                    <!-- a href="@Url.Action("ExportDataProduccion", "Produccion")" id="ExportPdf" -->
+                                    <a href="#" id="ExportPdfSt">
                                         <input type="text" id="CCiMaquina" name="CCiMaquina" hidden />
-
-                                        <label style="color:#028CC1">
-                                            <input type="submit" value="pdf" hidden />
-                                            <i class="fa fa-file-pdf-o" aria-hidden="true" style="font-size:24px"></i>
-                                            PDF
-                                        </label>
-                                    }
-
+                                        <i class="fa fa-file-pdf-o" aria-hidden="true" style="font-size:24px">
+                                        </i> <label> PDF (St) </label>
+                                    </a>
+                                </div>
+                                <div class="col-lg-3">
+                                    <a href="#" id="ExportPdf2">
+                                        <input type="text" id="CCiMaquina" name="CCiMaquina" hidden />
+                                        <i class="fa fa-file-pdf-o" aria-hidden="true" style="font-size:24px">
+                                        </i> <label> PDF (Personalizado)</label>
+                                    </a>
                                 </div>
                                 <div class="col-md-2">
                                     <a href="@Url.Action("ExportaExcel", "Produccion")"> 
@@ -135,9 +132,23 @@ else
         var month = d.getMonth();
         var monthArr = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
         month = monthArr[month];
-        // document.getElementById("date").innerHTML = date + " " + month + ", " + year;
     }
 
+    //ExportPdfSt, ExportPdf2
+
+
+    function ExportaPDF(sCTpReporte) {
+        var baseurl = '@Url.Action("ExportDataProduccion", "Produccion")';
+
+        var url = baseurl + '?CCiMaquina=' + document.getElementById('CCiMaquina').value;
+        url = url + "&CTpReporte=" + sCTpReporte;
+
+        location.href = url;
+
+    }
+
+    $('#ExportPdf2').click(function () { ExportaPDF("PER1") });
+    $('#ExportPdfSt').click(function () { ExportaPDF("St") });
 
     $(document).ready(function () {
         $("#txtSelectMaquina").on("select2-selecting", function (e) { document.getElementById('txtMaquina').value = e.val; });

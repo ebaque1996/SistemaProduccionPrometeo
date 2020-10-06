@@ -304,7 +304,8 @@ namespace wAppPrometeoV2.Clases
         //Selecte de Articulos de acuerdo a los productos padre
         public static DataTable GetRelaProducotArticulo(string CCiProducto, string CCiArticulo, string CCiMolde)
         {
-            SAPB1Conect();
+            //SAPB1Conect();
+            GetVariables();
 
             try
             {
@@ -360,13 +361,15 @@ namespace wAppPrometeoV2.Clases
             string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
             HanaConnection conn = new HanaConnection(ConnectionStrinHANA);
             conn.Open();
+            GetVariables();
 
-            if (otherCompany == null) { SAPB1Conect(); }
+            //if (otherCompany == null) { SAPB1Conect(); }
 
             string sQuery = string.Empty;
             sQuery = string.Concat(sQuery, "Select ");
             sQuery = string.Concat(sQuery, '\u0022', "DocNum", '\u0022');
-            sQuery = string.Concat(sQuery, " From ", '\u0022', otherCompany.CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, " From ", '\u0022', otherCompany.CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
             sQuery = string.Concat(sQuery, '\u0022', tabla, '\u0022');
             sQuery = string.Concat(sQuery, " where ", '\u0022', "DocEntry", '\u0022');
             sQuery = string.Concat(sQuery, "= ", DocEntry);
@@ -424,6 +427,7 @@ namespace wAppPrometeoV2.Clases
             sQuery = string.Concat(sQuery, '\u0022', "DocEntry", '\u0022', ',', "case");
             sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='Y' then 'Autorizado'");
             sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='W' then 'Pendiente'");
+            sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='-' then 'Generado'");
             sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='N' then 'Rechazado'", " end as Status");
             sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
             sQuery = string.Concat(sQuery, '\u0022', "ODRF", '\u0022');
@@ -802,8 +806,9 @@ namespace wAppPrometeoV2.Clases
             string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
             HanaConnection conn = new HanaConnection(ConnectionStrinHANA);
             conn.Open();
+            GetVariables();
 
-            if(oCompany==null) { SAPB1Conect(); }
+            //if(oCompany==null) { SAPB1Conect(); }
 
             string sQuery = string.Empty;
             sQuery = string.Concat(sQuery, "Select ");
@@ -813,7 +818,8 @@ namespace wAppPrometeoV2.Clases
             sQuery = string.Concat(sQuery, " , ", '\u0022', "NNuPesoNeto", '\u0022');
             sQuery = string.Concat(sQuery, " , ", '\u0022', "NNuPesoBruto", '\u0022');
             sQuery = string.Concat(sQuery, " , ", '\u0022', "NNuCavidades", '\u0022');
-            sQuery = string.Concat(sQuery, " From ", '\u0022', oCompany.CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, " From ", '\u0022', oCompany.CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
             sQuery = string.Concat(sQuery, '\u0022', "ZPLA_RELA_PRODUCTO_ARTICULOS", '\u0022');
 
             if (CCiMolde != "")
@@ -1128,7 +1134,8 @@ namespace wAppPrometeoV2.Clases
 
         public static DataSet ConsultarArticulo(string ItemCode)
         {
-            SAPB1Conect();
+            //SAPB1Conect();
+            GetVariables();
 
             string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
             HanaConnection conn = new HanaConnection(ConnectionStrinHANA);

@@ -110,6 +110,8 @@ namespace wAppPrometeoV2.Models
         public string CTxDetalleProd { get; set; }
         public decimal NNuDiasProduccionFalta { get; set; }
         public decimal NNuHorasProdFalta { get; set; }
+
+        public decimal NVtKgFalta { get; set; }
         //public DateTime DFxInicioProd { get; set; }
         //public DateTime DFxFinProd { get; set; }
         //public string CTxInicioProduccion { get; set; }

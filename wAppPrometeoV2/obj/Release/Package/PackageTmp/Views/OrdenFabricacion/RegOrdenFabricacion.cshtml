@@ -34,36 +34,36 @@
         </div>*@
 
                     <div class="row">
-                        <div class="col-md-8">
+                        <div class="col-md-12">
                             <div class="form-group">
-                                <div class="col-md-4">
+                                <div class="col-md-2">
                                     <label class="form-control no-border">Buscar por:</label>
                                 </div>
-                                <div class="col-md-4">
-                                    @*<input type="checkbox" name="chkEstado" data-toggle="toggle"
-                                           data-on="Producto Padre" data-off="Molde" onchange="doalert(this)">*@
-
-                                    <input type="checkbox" name="chkEstado" checked data-toggle="toggle"
+                                <div class="col-md-3">
+                                    <input type="checkbox" name="chkEstado" data-toggle="toggle"
                                            data-on="Producto Padre" data-off="Molde" onchange="doalert(this)">
+
+                                    @*<input type="checkbox" name="chkEstado" checked data-toggle="toggle"
+                                           data-on="Producto Padre" data-off="Molde" onchange="doalert(this)">*@
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div class="row">
-                        <div class="col-md-8">
+                        <div class="col-md-12">
                             <div class="form-group">
-                                <div class="col-md-4">
+                                <div class="col-md-2">
                                     <label class="form-control no-border">Por Producto Padre:</label>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <div class="form-group">
                                         <input type="text" id="txtProductoPadre" placeholder="ProductoPadre" />
                                         <input type="text" id="txtProdPadre" hidden />
                                     </div>
                                 </div>
 
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <div class="form-group">
                                         <input type="text" id="txtSelectMaquina" placeholder="Máquina" />
                                         <input type="text" id="txtMaquina" hidden />
@@ -74,27 +74,47 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-8">
+                        <div class="col-md-12">
                             <div class="form-group">
-                                <div class="col-md-4">
+                                <div class="col-md-2">
                                     <label class="form-control no-border">Por Molde:</label>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <div class="form-group">
                                         <input type="text" id="txtMolde" placeholder="Molde" />
                                         <input type="text" id="txtMol" hidden />
                                     </div>
                                 </div>
 
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <div class="form-group">
                                         <input type="text" id="txtSelectMaquina2" placeholder="Máquina" />
                                         <input type="text" id="txtMaquina2" hidden />
                                     </div>
                                 </div>
+
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <input type="text" id="txtSelectConsProd" placeholder="Productos" />
+                                        <input type="text" id="txtConsProd" hidden />
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
+
+                    @*<div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <input type="text" id="txtSelectConsProd" placeholder="Productos" />
+                                        <input type="text" id="txtConsProd" hidden />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>*@
 
                     @*<div class="row">
 
@@ -143,12 +163,12 @@
                     </div>*@
 
                     <div class="row">
-                        <div class="col-md-8">
+                        <div class="col-md-12">
                             <div class="form-group">
-                                <div class="col-md-4">
+                                <div class="col-md-2">
                                     <label class="form-control no-border">F. Doc</label>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <input type="date" class="form-control" id="txFechaOF" placeholder="Fecha" />
                                 </div>
 
@@ -157,12 +177,12 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-8">
+                        <div class="col-md-12">
                             <div class="form-group">
-                                <div class="col-md-4">
+                                <div class="col-md-2">
                                     <label class="form-control no-border">Cant. Planificada</label>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <input id="txtCantidadCab" name="Cantidad" type="text"
                                            placeholder="Cantidad Planificada" class="int"
                                            style="text-align:right" />
@@ -252,15 +272,15 @@
 
         $(document).ready(function () {     
 
-            $('#txtProductoPadre').select2('enable');
-            $('#txtSelectMaquina').select2('enable');
-            $('#txtMolde').select2('disable');
-            $('#txtSelectMaquina2').select2('disable');
+            //$('#txtProductoPadre').select2('enable');
+            //$('#txtSelectMaquina').select2('enable');
+            //$('#txtMolde').select2('disable');
+            //$('#txtSelectMaquina2').select2('disable');
 
-            //$('#txtProductoPadre').select2('disable');
-            //$('#txtSelectMaquina').select2('disable');
-            //$('#txtMolde').select2('enable');
-            //$('#txtSelectMaquina2').select2('enable');
+            $('#txtProductoPadre').select2('disable');
+            $('#txtSelectMaquina').select2('disable');
+            $('#txtMolde').select2('enable');
+            $('#txtSelectMaquina2').select2('enable');
 
             toastr.options = {
                 "closeButton": false,
@@ -478,6 +498,32 @@
                     return "No Results Found <a href='#' class='btn btn-danger'>Use it anyway</a>";
                 }
             },
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+        $('#txtSelectConsProd').select2({
+            width: '90%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Productos",
+
+            ajax: {
+                url: '/OrdenFabricacion/GetProdRelaMoldes',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        q: term, // search term
+                        CCiMolde: $("#txtMol").val()
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
             escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
         });
 
@@ -720,12 +766,20 @@
         });
 
         $('#btnGeneraOF').click(function () {
-            var txtSelectMaquina = document.getElementById("txtMaquina").value;
+            //var txtSelectMaquina = document.getElementById("txtMaquina").value;
+            var txtSelectMaquina = '';
 
 
-            if (txtSelectMaquina == "") {
-
+            if (document.getElementById("txtMaquina").value != '' && document.getElementById("txtMaquina").value != null) {
+                txtSelectMaquina = document.getElementById("txtMaquina").value;
+            } else {
+                txtSelectMaquina = document.getElementById("txtMaquina2").value;
             }
+
+            if (txtSelectMaquina == '' || txtSelectMaquina == null) {
+                toastr.error('Debe seleccionar Maquina', 'Crear Ordenes de Fabricacion');
+                return;
+            }            
 
             var table = $('#example2').DataTable();
 
@@ -826,11 +880,13 @@
                 $('#txtSelectMaquina').select2('enable');
                 $('#txtMolde').select2('disable');
                 $('#txtSelectMaquina2').select2('disable');
+                $('#txtSelectConsProd').select2('disable');                
             } else {
                 $('#txtProductoPadre').select2('disable');
                 $('#txtSelectMaquina').select2('disable');
                 $('#txtMolde').select2('enable');
                 $('#txtSelectMaquina2').select2('enable');
+                $('#txtSelectConsProd').select2('enable');     
             }
 
             $('#txtProductoPadre').select2('data', null);

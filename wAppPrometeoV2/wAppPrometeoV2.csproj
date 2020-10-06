@@ -1093,6 +1093,7 @@
     <Content Include="Views\Requisicion\Devolucion.cshtml" />
     <Content Include="Views\Partial\OrdenFabricacion\_DetOFsRegistradas.cshtml" />
     <Content Include="Views\Partial\OrdenFabricacion\_DetOFsRegistradasPorMaq.cshtml" />
+    <Content Include="Views\Partial\MaquinaArticulo\_EditaRelaMaqMol.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

@@ -253,6 +253,57 @@ namespace wAppPrometeoV2.Controllers
             //return Json( new { data = ofs.Select(r => new { cdsarticulo = r.CDsArticulo, label = r.NNuIdOF + " - " + r.CDsArticulo, nnuidof = r.NNuIdOF, maquina = r.CCiMaquina, cciarticulo = r.CCiArticulo, ccedetproduccion = r.CCeDetProduccion, nnucantplanificada = r.NNuCantPlanificada }), cantprod = 4 } , JsonRequestBehavior.AllowGet);
         }
 
+        [HttpGet]
+        public JsonResult GetOF2(string q, bool cerr)
+        {
+            Prometeo.PrometeoEntities db = new Prometeo.PrometeoEntities();
+            string sValue = q;
+
+            var Maquina = new List<object>().Select(t => new {
+                id = default(string),
+                text = default(string),
+                cdsarticulo = default(string),
+                nnuidof = default(int),
+                maquina = default(string),
+                cciarticulo = default(string),
+                ccedetproduccion = default(string),
+                nnucantplanificada = default(long?),
+                docnum = default(long?)
+            }).ToList();
+
+            if (string.IsNullOrEmpty(q))
+            {
+                sValue = string.Empty;
+            }
+
+            if (!cerr)
+            {
+                Maquina = (from maq in db.TblProDetOrdenFabricacion
+                           where (maq.ItemName.Contains(q) || maq.DocNum.ToString().Contains(q)) && (maq.CCeDetProduccion == "P" || maq.CCeDetProduccion == "R") && maq.DocNum > 0
+                           //&& maq.CtrEstado.Equals("A")
+                           select new { id = maq.NNuIdOF.ToString() , text = maq.DocNum.ToString() + " - " + maq.ItemName, cdsarticulo = maq.ItemName, nnuidof = maq.NNuIdOF, maquina = maq.CCiMaquina, cciarticulo = maq.ItemCode, ccedetproduccion = maq.CCeDetProduccion, nnucantplanificada = maq.NNuCantPlanificada, docnum = maq.DocNum }
+                          ).ToList();
+            }
+            else
+            {
+                Maquina = (from maq in db.TblProDetOrdenFabricacion
+                           where (maq.ItemName.Contains(q) || maq.DocNum.ToString().Contains(q)) && (maq.CCeDetProduccion == "P" || maq.CCeDetProduccion == "R" || maq.CCeDetProduccion == "L") && maq.DocNum > 0
+                           //&& maq.CtrEstado.Equals("A")
+                           select new { id = maq.NNuIdOF.ToString(), text = maq.DocNum.ToString() + " - " + maq.ItemName, cdsarticulo = maq.ItemName, nnuidof = maq.NNuIdOF, maquina = maq.CCiMaquina, cciarticulo = maq.ItemCode, ccedetproduccion = maq.CCeDetProduccion, nnucantplanificada = maq.NNuCantPlanificada, docnum = maq.DocNum }
+                          ).ToList();
+            }
+
+            
+            Maquina.RemoveAll(item => item == null);
+
+            //if (oper != "")
+            //{
+            //    Maquina = Maquina.Where(x => x.id != int.Parse(oper)).ToList();
+            //}
+
+            return Json(new { items = Maquina }, JsonRequestBehavior.AllowGet);
+        }
+
         private string RecuperaMotivosCab(string CTpMotivo, string CCiDetMotivos)
         {
             string CCiMotivo = string.Empty;

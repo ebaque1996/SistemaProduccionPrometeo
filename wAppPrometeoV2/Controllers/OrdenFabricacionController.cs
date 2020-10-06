@@ -2,6 +2,7 @@
 using Prometeo;
 using SAPbobsCOM;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
@@ -137,20 +138,29 @@ namespace wAppPrometeoV2.Controllers
                 Maquina = (from maq in db.TblGeMaquina
                            join rela in db.TblProRelaMaquinaMolde on maq.CCiMaquina equals rela.CCiMaquina
                            where maq.CDsMaquina.Contains(sValue) && rela.ItemCode == CCiProdPadre
-                           && maq.CCeMaquina.Equals("A")
+                           && maq.CCeMaquina.Equals("A") && rela.CCeRelaMaquinaMolde.Equals("A")
                            orderby rela.NNuPrioridad
                            select new { id = maq.CCiMaquina, text = maq.CDsMaquina }
                            )/*.Distinct()*/.ToList();
             }
             else if (!String.IsNullOrEmpty(CCiMolde))
             {
+                //Maquina = (from maq in db.TblGeMaquina
+                //           join rela in db.TblProRelaMoldeMaquina on maq.CCiMaquina equals rela.CCiMaquina
+                //           where maq.CDsMaquina.Contains(sValue) && rela.CCiMolde == CCiMolde
+                //           && maq.CCeMaquina.Equals("A") && rela.CCeRelaMoldeMaquina.Equals("A")
+                //           orderby rela.NNuPrioridad
+                //           select new { id = maq.CCiMaquina, text = maq.CDsMaquina }
+                //           ).ToList();
+
                 Maquina = (from maq in db.TblGeMaquina
-                           join rela in db.TblProRelaMoldeMaquina on maq.CCiMaquina equals rela.CCiMaquina
+                           join rela in db.TblProRelaMaquinaMolde on maq.CCiMaquina equals rela.CCiMaquina
                            where maq.CDsMaquina.Contains(sValue) && rela.CCiMolde == CCiMolde
-                           && maq.CCeMaquina.Equals("A")
+                           && maq.CCeMaquina.Equals("A") //&& rela.CCeRelaMoldeMaquina.Equals("A")
+                           && rela.CCeRelaMaquinaMolde.Equals("A")
                            orderby rela.NNuPrioridad
                            select new { id = maq.CCiMaquina, text = maq.CDsMaquina }
-                           )/*.Distinct()*/.ToList();
+                          ).ToList();
             }
             else
             {
@@ -629,7 +639,7 @@ namespace wAppPrometeoV2.Controllers
                                    NNuCantPlanificada = Convert.ToDecimal(c.NNuCantPlanificada),
                                    CCiArticulo = c.ItemCode,
                                    CDsArticulo = c.ItemName
-                               }).ToList();                
+                               }).ToList();
 
             }
             catch (Exception ex)
@@ -679,6 +689,21 @@ namespace wAppPrometeoV2.Controllers
                                    CCiArticulo = c.ItemCode,
                                    CDsArticulo = c.ItemName
                                }).ToList();
+
+                //Obtengo Dias Prod Falta de la maquina
+                if (GlobalSQL.objSQL == null) { ConnectSQL(); }
+                DataSet dtProduccion = new DataSet();
+
+                string sQuery = "select T0.CCiMaquina,ISNULL(SUM(T1.NNuDiasProduccionFalta),0) NNuDiasProduccionFalta";
+                sQuery = string.Concat(sQuery, " from TblGeMaquina T0");
+                sQuery = string.Concat(sQuery, " left join zpla_prod_resum_parametros T1 on T0.CCiMaquina = T1.CCiMaquina");
+                sQuery = string.Concat(sQuery, " where T0.CCiMaquina = '" + CCiMaquina + "'");
+                sQuery = string.Concat(sQuery, " GROUP BY T0.CCiMaquina");
+
+                DataTable dtDPF = GlobalSQL.objSQL.TraerDataSetSql(sQuery).Tables[0];
+                DataRow row = dtDPF.Rows[0];
+                string NNuDiasProduccionFalta = row["NNuDiasProduccionFalta"].ToString();
+                ViewBag.NNuDiasProduccionFalta = NNuDiasProduccionFalta;
 
             }
             catch (Exception ex)
@@ -779,6 +804,8 @@ namespace wAppPrometeoV2.Controllers
                 detOrdenFabricacion.CCeDetProduccion = dataRow["CCeDetProduccion"].ToString();
                 detOrdenFabricacion.NNuDiasProduccionFalta  = decimal.Parse(dataRow["NNuDiasProduccionFalta"].ToString());
                 detOrdenFabricacion.NNuHorasProdFalta = decimal.Parse(dataRow["NNuHorasProdFalta"].ToString());
+
+                detOrdenFabricacion.NVtKgFalta = decimal.Parse(dataRow["NVtKgFalta"].ToString());
                 lstOF.Add(detOrdenFabricacion);
 
             }
@@ -1010,6 +1037,57 @@ namespace wAppPrometeoV2.Controllers
             return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
         }
 
+        [HttpGet]
+        public JsonResult GetProdRelaMoldes(string q, string CCiMolde)
+        {
+            Prometeo.PrometeoEntities db = new Prometeo.PrometeoEntities();
+            string sValue = q;
+
+            var FatherItem = new List<object>().Select(t => new {
+                id = default(string),
+                text = default(string)
+            }).ToList();
+
+            if (string.IsNullOrEmpty(q))
+            {
+                sValue = string.Empty;
+            }
+
+            if (!String.IsNullOrEmpty(CCiMolde))
+            {
+                //DataTable dtConsulta = Globals.GetRelaProducotArticulo(null, null, CCiMolde);
+
+                //var Maquina = (from maq in db.TblGeMaquina
+                //               join rela in db.TblProRelaMaquinaMolde on maq.CCiMaquina equals rela.CCiMaquina
+                //               where maq.CDsMaquina.Contains(sValue) && maq.CCeMaquina.Equals("A")
+                //               select new { id = maq.CCiMaquina, text = maq.CDsMaquina }
+                //              ).Distinct().ToList();
+
+                //FatherItem = (from row2 in dtConsulta.AsEnumerable()
+                //               where row2.Field<string>("ItemName").Contains(sValue)
+                //               select new
+                //               {
+                //                   id = row2.Field<string>("ItemCode"),
+                //                   text = row2.Field<string>("ItemName")
+                //               }
+                //              ).Distinct().ToList();
+
+                FatherItem = (from row2 in db.TblProRelaMaquinaMolde.AsNoTracking()
+                              where row2.CCiMolde == CCiMolde
+                              select new
+                              {
+                                  id = row2.ItemCode,
+                                  text = row2.ItemName
+                              }
+                              ).Distinct().ToList();
+
+                FatherItem.RemoveAll(item => item == null);
+            }
+
+                    
+            return Json(new { items = FatherItem }, JsonRequestBehavior.AllowGet);
+        }
+
         [HttpPost]
         public JsonResult GetRelaProdArticulo(string CCiMaquina, string CCiProductoPadre, string CCiMolde)
         {
@@ -1020,9 +1098,9 @@ namespace wAppPrometeoV2.Controllers
                 DataTable dtConsulta = Globals.GetRelaProducotArticulo(CCiProductoPadre, null, CCiMolde);
 
                 var RelaMaquinaMolde = (from rela in db.TblProRelaMaquinaMolde
-                                       where rela.CCiMaquina == CCiMaquina
-                                       && rela.CCeRelaMaquinaMolde.Equals("A")
-                                       select rela).ToList();
+                                        where rela.CCiMaquina == CCiMaquina
+                                        && rela.CCeRelaMaquinaMolde.Equals("A")
+                                        select rela).ToList();
 
                 int NNuSecuencia = 1;
 
@@ -1134,8 +1212,8 @@ namespace wAppPrometeoV2.Controllers
         public JsonResult GetMoldeCrearOF(string keyword, string CCiMaquina)
         {
 
-            TblProRelaMoldeMaquina v = new TblProRelaMoldeMaquina();
-            v = db.TblProRelaMoldeMaquina.AsNoTracking().FirstOrDefault();
+            //TblProRelaMoldeMaquina v = new TblProRelaMoldeMaquina();
+            //v = db.TblProRelaMoldeMaquina.AsNoTracking().FirstOrDefault();
 
             var FatherItem = new List<object>().Select(t => new {
                 id = default(string),
@@ -1144,10 +1222,12 @@ namespace wAppPrometeoV2.Controllers
 
             if (!String.IsNullOrEmpty(CCiMaquina))
             {
-                FatherItem = (from rela in db.TblProRelaMoldeMaquina
+                FatherItem = //(from rela in db.TblProRelaMoldeMaquina
+                             (from rela in db.TblProRelaMaquinaMolde                              
                               where rela.CDsMolde.Contains(keyword)
                               && rela.CCiMaquina.Equals(CCiMaquina)
-                              && rela.CCeRelaMoldeMaquina == "A"
+                              //&& rela.CCeRelaMoldeMaquina == "A"
+                              && rela.CCeRelaMaquinaMolde == "A"
                               select new
                               {
                                   id = rela.CCiMolde,
@@ -1156,9 +1236,11 @@ namespace wAppPrometeoV2.Controllers
             }
             else
             {
-                FatherItem = (from rela in db.TblProRelaMoldeMaquina
+                FatherItem = //(from rela in db.TblProRelaMoldeMaquina
+                             (from rela in db.TblProRelaMaquinaMolde
                               where rela.CDsMolde.Contains(keyword)
-                              && rela.CCeRelaMoldeMaquina == "A"
+                              //&& rela.CCeRelaMoldeMaquina == "A"
+                              && rela.CCeRelaMaquinaMolde == "A"
                               select new
                               {
                                   id = rela.CCiMolde,
@@ -1369,21 +1451,9 @@ namespace wAppPrometeoV2.Controllers
                 CCeDetProduccion = default(string),
                 NNuCantPlanificada = default(long?),
                 CCiProducto = default(string),
-                NNuPrioridad = default(int)
+                NNuPrioridad = default(int)                
             }).ToList();
-
-            //NNuSecuencia = Rank.ToString(),
-            //                        of.NNuIdOF,
-            //                        of.DocEntry,
-            //                        of.DocNum,
-            //                        of.CCiMaquina,
-            //                        of.ItemCode,
-            //                        of.ItemName,
-            //                        of.CCeDetProduccion,
-            //                        of.NNuCantPlanificada,
-
-
-            //List<TblProDetOrdenFabricacion> list2 = new List<TblProDetOrdenFabricacion>();
+           
             Prometeo.PrometeoEntities db = new Prometeo.PrometeoEntities();
 
             var ip = Globals.GetIpAddressClient();
@@ -1391,15 +1461,12 @@ namespace wAppPrometeoV2.Controllers
 
             try
             {
-                //list = db.TblProDetOrdenFabricacion.Where(x => x.CCeDetProduccion == "P"
-                //           ).ToList();
 
                 list = (from of in db.TblProDetOrdenFabricacion.AsNoTracking()
                         join rela in db.ZPLA_RELA_PRODUCTO_ARTICULOS.AsNoTracking() on of.ItemCode equals rela.ItemCode
-                        where of.CCeDetProduccion == "P"
+                        where of.CCeDetProduccion == "P"                  
                         select new
-                        {
-                            //NNuSecuencia = default(string),
+                        {                    
                             of.NNuIdOF,
                             of.DocEntry,
                             of.DocNum,
@@ -1441,13 +1508,27 @@ namespace wAppPrometeoV2.Controllers
                     }
                 }
 
-                //var response = list2;
-                //var response = list2.OrderBy(x => x.NNuPrioridad);
+                if (GlobalSQL.objSQL == null) { ConnectSQL(); }
+                DataSet dtProduccion = new DataSet();
+
+                string sQuery = "select T0.CCiMaquina,ISNULL(SUM(T1.NNuDiasProduccionFalta),0) NNuDiasProduccionFalta";
+                sQuery = string.Concat(sQuery, " from TblGeMaquina T0");
+                sQuery = string.Concat(sQuery, " left join zpla_prod_resum_parametros T1 on T0.CCiMaquina = T1.CCiMaquina");
+                sQuery = string.Concat(sQuery, " GROUP BY T0.CCiMaquina");
+
+                DataTable dtDPF = GlobalSQL.objSQL.TraerDataSetSql(sQuery).Tables[0];
+              
+                var listDPF = (from row2 in dtDPF.AsEnumerable()                              
+                               select new
+                               {
+                                   CCiMaquina = row2.Field<string>("CCiMaquina"),
+                                   NNuDiasProduccionFalta = row2.Field<decimal>("NNuDiasProduccionFalta")
+                               }).ToList();             
 
                 int i = 1;
 
                 var response = (from of in list2
-                                orderby of.ItemName //of.NNuPrioridad
+                                orderby of.ItemName
                                 let Rank = i++
                                 select new
                                 {
@@ -1459,45 +1540,159 @@ namespace wAppPrometeoV2.Controllers
                                     of.ItemCode,
                                     of.ItemName,
                                     of.CCeDetProduccion,
-                                    of.NNuCantPlanificada,
-                                    //ListMaquinas = db.TblProRelaMaquinaMolde.AsNoTracking().Where(x => x.ItemCode == of.CCiProducto && x.CCeRelaMaquinaMolde == "A").OrderBy(x => x.NNuPrioridad).Select(x => x.CCiMaquina).ToList()
-                                    ListMaquinas = (from rela in db.TblProRelaMaquinaMolde.AsNoTracking()
-                                                    join maq in db.TblGeMaquina.AsNoTracking() on rela.CCiMaquina equals maq.CCiMaquina
-                                                    where rela.ItemCode == of.CCiProducto && rela.CCeRelaMaquinaMolde == "A" && maq.CCeMaquina == "A"
-                                                    //&& rela.CCiMaquina not in       !ofValidas.Contains(x.NNuIdOF)
-                                                    && !of.CCiMaquina.Contains(rela.CCiMaquina)
-                                                    orderby rela.NNuPrioridad
-                                                    select new {
-                                                        maq.CCiMaquina
-                                                       ,maq.CDsMaquina
-                                                    }
-                                                    ).ToList(),
-                                    CCiMaquinaDes = (from rela in db.TblProRelaMaquinaMolde.AsNoTracking()
-                                                      join maq in db.TblGeMaquina.AsNoTracking() on rela.CCiMaquina equals maq.CCiMaquina
-                                                      where rela.ItemCode == of.CCiProducto && rela.CCeRelaMaquinaMolde == "A" && maq.CCeMaquina == "A"
-                                                      //&& rela.CCiMaquina not in       !ofValidas.Contains(x.NNuIdOF)
-                                                      && !of.CCiMaquina.Contains(rela.CCiMaquina)
-                                                      orderby rela.NNuPrioridad
-                                                      select new
-                                                      {
-                                                          maq.CCiMaquina                                                         
-                                                      }
-                                                    ).ToList().Select(x=> x.CCiMaquina).FirstOrDefault()
+                                    of.NNuCantPlanificada,                                
+                                    ListMaquinas = GetMaquinasDestino(of.CCiProducto, of.CCiMaquina),
+                                    CCiMaquinaDes = GetMaquinaDestinoMasEfi(of.CCiProducto, of.CCiMaquina),
                                 }).ToList();
 
-                //Session["lstProduccion2"] = list2;
-                
-                //Session["lstProduccion2"] = list2.OrderBy(x => x.NNuPrioridad);
+                //var response2 = (from response3 in response
+                //                 join listDPF3 in listDPF on response3.CCiMaquinaDes equals listDPF3.CCiMaquina
+                //                 let Rank = i++
+                //                 group listDPF3 by new
+                //                 {
+                //                     NNuSecuencia = Rank.ToString(),
+                //                     response3.NNuIdOF,
+                //                     response3.DocEntry,
+                //                     response3.DocNum,
+                //                     response3.CCiMaquina,
+                //                     response3.ItemCode,
+                //                     response3.ItemName,
+                //                     response3.CCeDetProduccion,
+                //                     response3.NNuCantPlanificada,
+                //                     response3.ListMaquinas,
+                //                     response3.CCiMaquinaDes
+                //                 }
+                //                 into grp
+                //                 select new
+                //                 {
+                //                     grp.Key.NNuSecuencia,
+                //                     grp.Key.NNuIdOF,
+                //                     grp.Key.DocEntry,
+                //                     grp.Key.DocNum,
+                //                     grp.Key.CCiMaquina,
+                //                     grp.Key.ItemCode,
+                //                     grp.Key.ItemName,
+                //                     grp.Key.CCeDetProduccion,
+                //                     grp.Key.NNuCantPlanificada,
+                //                     grp.Key.ListMaquinas,
+                //                     grp.Key.CCiMaquinaDes,
+                //                     NNuDiasProduccionFalta = grp.Sum(x => x.NNuDiasProduccionFalta)
+                //                 }
+                //                 ).ToList();
 
                 return Json(new { data = response }, JsonRequestBehavior.AllowGet);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 //var response = list2;
                 var response = list2.OrderBy(x => x.NNuPrioridad);
                 return Json(new { data = response }, JsonRequestBehavior.AllowGet);
             }
 
+        }
+
+        public dynamic GetMaquinasDestino(string CCiProducto, string CCiMaquinaAct)
+        {
+            var ListMaquinas = (from rela in db.TblProRelaMaquinaMolde.AsNoTracking()
+                                join maq in db.TblGeMaquina.AsNoTracking() on rela.CCiMaquina equals maq.CCiMaquina
+                                where rela.ItemCode == CCiProducto && rela.CCeRelaMaquinaMolde == "A" && maq.CCeMaquina == "A"
+                                //&& rela.CCiMaquina not in       !ofValidas.Contains(x.NNuIdOF)
+                                //&& !of.CCiMaquina.Contains(rela.CCiMaquina)
+                                && rela.CCiMaquina != CCiMaquinaAct
+                                orderby rela.NNuPrioridad
+                                select new
+                                {
+                                    maq.CCiMaquina
+                                    ,
+                                    maq.CDsMaquina
+                                }
+                                ).ToList();
+
+            return ListMaquinas;
+        }
+
+        public string GetMaquinaDestinoMasEfi(string CCiProducto, string CCiMaquinaAct)
+        {
+            string maquina = "";
+            var ListMaquinas = (from rela in db.TblProRelaMaquinaMolde.AsNoTracking()
+                                join maq in db.TblGeMaquina.AsNoTracking() on rela.CCiMaquina equals maq.CCiMaquina
+                                //join param in db.ZPLA_PROD_RESUM_PARAMETROS.AsNoTracking() on maq.CCiMaquina equals param.CCiMaquina
+                                where rela.ItemCode == CCiProducto && rela.CCeRelaMaquinaMolde == "A" && maq.CCeMaquina == "A"
+                                && rela.CCiMaquina != CCiMaquinaAct
+                                orderby rela.NNuPrioridad
+                                select new
+                                {
+                                    CCiMaquina = maq.CCiMaquina,
+                                }
+                                ).ToList().Select(x => x.CCiMaquina).FirstOrDefault();
+
+            if (!String.IsNullOrEmpty(ListMaquinas))
+            {
+                maquina = ListMaquinas;
+            }
+
+            return maquina;
+        }
+
+        [HttpGet]
+        public JsonResult GetDiasProdFalta(string CCiMaquina)
+        {
+            if (GlobalSQL.objSQL == null) { ConnectSQL(); }
+            DataSet dtProduccion = new DataSet();
+
+            string sQuery = "select T0.CCiMaquina,ISNULL(SUM(T1.NNuDiasProduccionFalta),0) NNuDiasProduccionFalta";
+            sQuery = string.Concat(sQuery, " from TblGeMaquina T0");
+            sQuery = string.Concat(sQuery, " left join zpla_prod_resum_parametros T1 on T0.CCiMaquina = T1.CCiMaquina");
+            sQuery = string.Concat(sQuery, " where T0.CCiMaquina = '" + CCiMaquina + "'");
+            sQuery = string.Concat(sQuery, " GROUP BY T0.CCiMaquina");
+
+            DataTable dtDPF = GlobalSQL.objSQL.TraerDataSetSql(sQuery).Tables[0];
+            DataRow row = dtDPF.Rows[0];
+            string NNuDiasProduccionFalta = row["NNuDiasProduccionFalta"].ToString();
+            //return NNuDiasProduccionFalta;
+
+            return Json(new { NNuDiasProduccionFalta }, JsonRequestBehavior.AllowGet);
+        }
+
+        public decimal GetMaqMasEfi(string CCiProducto, string CCiMaquinaAct)
+        {
+            var a = (from rela in db.TblProRelaMaquinaMolde.AsNoTracking()
+                     join maq in db.TblGeMaquina.AsNoTracking() on rela.CCiMaquina equals maq.CCiMaquina
+                     where rela.ItemCode == CCiProducto && rela.CCeRelaMaquinaMolde == "A" && maq.CCeMaquina == "A"
+                        && rela.CCiMaquina != CCiMaquinaAct
+                     orderby rela.NNuPrioridad
+                     select new
+                     {
+                         CCiMaquina = maq.CCiMaquina
+                     }).ToList().FirstOrDefault();
+
+            if (a !=null)
+            {
+                if (GlobalSQL.objSQL == null) { ConnectSQL(); }
+
+                DataSet dtsConsulta = new DataSet();
+                string sQuery = "exec sprProDetalleProduccion ";
+                sQuery = string.Concat(sQuery, "   @CCiMaquina = '", a.CCiMaquina, "'");
+
+                dtsConsulta = GlobalSQL.objSQL.TraerDataSetSql(sQuery);
+                DataTable dtDPF = dtsConsulta.Tables[0];
+
+                var lstDPF = (from row2 in dtDPF.AsEnumerable()
+                              select new
+                              {
+                                  CCiMaquina = row2.Field<string>("CCiMaquina"),
+                                  NNuDiasProduccionFalta = row2.Field<decimal>("NNuDiasProduccionFalta")
+                              }
+                              ).ToList();
+
+                decimal jj = lstDPF.Sum(x => x.NNuDiasProduccionFalta);
+                return lstDPF.Sum(x => x.NNuDiasProduccionFalta);
+
+            }
+            else
+            {
+                return 0;
+            }
         }
 
         [HttpPost]
@@ -1578,15 +1773,35 @@ namespace wAppPrometeoV2.Controllers
                                        ItemCode = row2.Field<string>("ItemCode")
                                    };
 
+                //var detofsdtlist = (from row2 in detofsdt.AsEnumerable()
+                //                   select new
+                //                   {
+                //                       NNuIdOF = row2.Field<int>("NNuIdOF"),
+                //                       CCiMaquina = row2.Field<string>("CCiMaquina"),
+                //                       Code = row2.Field<string>("Code"),
+                //                       ItemCode = row2.Field<string>("ItemCode")
+                //                   }).ToList();
+
                 //Hago una consulta general a la tabla de relacion maquina molde y la convierto en una lista tipo linq ya que para hacer el inner join
                 //necesito que las dos listas sean del mismo tipo
-                var maquinamoldelist = from row3 in db.TblProRelaMaquinaMolde.AsNoTracking().ToList()
-                                   select new
-                                   {
-                                       CCiMaquina = row3.CCiMaquina,
-                                       ItemCode = row3.ItemCode,
-                                       CCeRelaMaquinaMolde = row3.CCeRelaMaquinaMolde
-                                   };
+
+                var maquinamoldelist = (from row3 in db.TblProRelaMaquinaMolde.AsNoTracking().ToList()
+                                        select new
+                                        {
+                                            CCiMaquina = row3.CCiMaquina,
+                                            ItemCode = row3.ItemCode,
+                                            CCeRelaMaquinaMolde = row3.CCeRelaMaquinaMolde
+                                        });
+
+                //var maquinamoldelist = (from row3 in db.TblProRelaMaquinaMolde.AsNoTracking()
+                //                        select new
+                //                        {
+                //                            CCiMaquina = row3.CCiMaquina,
+                //                            ItemCode = row3.ItemCode,
+                //                            CCeRelaMaquinaMolde = row3.CCeRelaMaquinaMolde
+                //                        }).ToList();
+
+                //var a = maquinamoldelist.ToList().Where(x => x.CCiMaquina == "H2500C" && x.ItemCode == "529TAPA");
 
                 //Hago inner join entre maquina molde y las of enviadas con el fin de que solo me devuelva el numero de las ofs con una relacion maquina - molde correcta
                 var ofValidas = (from maqMol in maquinamoldelist

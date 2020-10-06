@@ -53,7 +53,7 @@
                 <div class="box-body">
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="row">
+                            @*<div class="row">
                                 <div class="form-group">
                                     <div class="col-md-4">
                                         <label class="form-control no-border">Id OF SAP:</label>
@@ -73,6 +73,20 @@
                                         <input type="text" id="txtArticulo" class="form-control" placeholder="Artículo" />
                                     </div>
                                 </div>
+                            </div>*@
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">Id OF SAP | Artículo:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="form-group">
+                                            <input type="text" id="txtSelectOFArt" />
+                                            <input type="text" id="txtOFArt" hidden />
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="row">
@@ -85,6 +99,13 @@
                                     </div>
                                 </div>
                             </div>
+
+                            @*<div class="row">
+                                <div class="form-group">
+                                    <input type="text" id="txtSelectOFArt" />
+                                    <input type="text" id="txtOFArt" hidden />
+                                </div>
+                            </div>*@
 
                             <div class="row">
                                 <div class="form-group">
@@ -904,6 +925,163 @@
         });
     }
 
+    function autocompletar2(/*campo, */result) {
+        if (result.ccedetproduccion == "L" || result.ccedetproduccion == "C") {
+            $("#cmbTP").hide();
+            $("#lblcboxTP").hide();
+            $("#cboxAR").hide();
+            $("#lblcboxAR").hide();
+            $("#lblcboxAR2").hide();
+
+        } else {
+            //if ($("#lblUser").text() != "OPER") {
+            //    $("#cmbTP").show();
+            //    $("#lblcboxTP").show();
+            //}
+
+            $("#cmbTP").show();
+            $("#lblcboxTP").show();
+
+            $("#cboxAR").show();
+            $("#lblcboxAR").show();
+            $("#lblcboxAR2").show();
+        }
+
+        $("#lblEstadoOF").show();
+        $("#lblCantPlan").show();
+        $("#lblCantPlan").text(result.nnucantplanificada);
+        $("#lblCantPlan").val(result.nnucantplanificada);
+
+        $.ajax({
+            type: "GET",
+            url: "/Recibo/GetProdFI",
+            data: { idof: result.nnuidof, cciarticulo: result.cciarticulo },
+            dataType: "json",
+            success: function (data) {
+                $("#lblCantProd").show();
+                $("#lblCantProd").text(data.cantprod);
+                $("#lblCantProd").val(data.cantprod);
+
+                $("#lblCantMalas").show();
+                $("#lblCantMalas").text(data.cantmalas);
+                $("#lblCantMalas").val(data.cantmalas);
+
+                $("#lblCicloSt").show();
+                $("#lblCicloSt").text(data.cicloSt);
+                $("#lblCicloSt").val(data.cicloSt);
+
+                $("#lblPesoBr").show();
+                $("#lblPesoBr").text(data.pesoBruto);
+                $("#lblPesoBr").val(data.pesoBruto);
+
+                $("#lblPesoNt").show();
+                $("#lblPesoNt").text(data.pesoNeto);
+                $("#lblPesoNt").val(data.pesoNeto);
+
+                $("#lblFecIniPrCons").show();
+
+                if (data.fechaini != "") {
+                    var fechaprod = moment(data.fechaini).format('YYYY-MM-DD HH:mm');
+                    $("#lblFecIniPrCons").text(fechaprod);
+                    $("#lblFecIniPrCons").val(fechaprod);
+
+                } else {
+                    $("#lblFecIniPrCons").text('');
+                    $("#lblFecIniPrCons").val('');
+                }
+
+                $("#lblCantRes").show();
+                $("#lblCantRes").text(result.nnucantplanificada - data.cantprod);
+                $("#lblCantRes").val(result.nnucantplanificada - data.cantprod);
+
+
+            }
+        });
+
+        if (result.ccedetproduccion == "P") {
+            $("#lblEstadoOF").text("Planificado");
+        } else if (result.ccedetproduccion == "R") {
+            $("#lblEstadoOF").text("Liberado");
+        } else if (result.ccedetproduccion == "L") {
+            $("#lblEstadoOF").text("Cerrado");
+        } else if (result.ccedetproduccion == "C") {
+            $("#lblEstadoOF").text("Cancelado");
+        }
+
+        $("#txtMaquina").val(result.maquina);
+        $("#txtItemCodeOF").val(result.cciarticulo);
+        $("#txtIdOF2").val(result.nnuidof);
+        $("#txtIdOFProm").val(result.nnuidof);
+        $("#txtCodArt").val(result.cciarticulo);
+
+        //if (campo == 1) {
+        //    $("#txtArticulo").val(result.item.cdsarticulo);
+        //    $("#txtArticuloOF").val(result.item.cdsarticulo);
+        //    $("#txtIdOF").val(result.item.value);
+        //} else {
+        //    $("#txtIdOFCons").val(result.item.docnum);
+        //    $("#txtArticuloOF").val(result.item.value);
+        //    $("#txtIdOF").val(result.item.docnum);
+        //}
+
+        $("#txtArticuloOF").val(result.cdsarticulo);
+        $("#txtIdOF").val(result.docnum);
+
+        var table = $('#example4').DataTable();
+
+        //Borro todos los datos de la tabla
+        table.clear().draw();
+
+        $.ajax({
+            url: "/Recibo/GetRecibos"
+            , type: "GET"
+            , dataType: "json",
+            data: { idof: result.nnuidof },
+            success: function (data) {
+                //Si no tiene recibos, la fecha ini se activa y la de fin se desactiva, si tiene recibos las dos se desactivan
+                if (data.data.length == 0) {
+                    var date = new Date();
+                    //date.setDate(date.getDate() - 1);
+                    date.setDate(date.getDate());
+                    var fechacontab = moment(date).format('YYYY-MM-DD');
+                    document.getElementById('txtFechaIni').value = fechacontab;
+                    document.getElementById('txtFechaFin').value = null;
+                    document.getElementById('txtHoraFinPr').value = null;
+
+                    $("#txtFechaIni").prop("disabled", false);
+                    $("#txtHoraIniPr").prop("disabled", false);
+                    $("#txtFechaFin").prop("disabled", true);
+                    $("#txtHoraFinPr").prop("disabled", true);
+
+                } else {
+                    $("#txtFechaIni").prop("disabled", true);
+                    $("#txtHoraIniPr").prop("disabled", true);
+                    $("#txtFechaFin").prop("disabled", true);
+                    $("#txtHoraFinPr").prop("disabled", true);
+                    document.getElementById('txtFechaIni').value = null;
+                    document.getElementById('txtHoraIniPr').value = null;
+                    document.getElementById('txtFechaFin').value = null;
+                    document.getElementById('txtHoraFinPr').value = null;
+
+                }
+
+                //Si todo estuvo correcto, retorno la lista con los parametros del recibo y los agrego en la tabla de parametros
+                $.each(data.data, function (index, value) {
+                    var fechacontab = moment(value.DFxFechaProduccion).format('YYYY-MM-DD');
+                    table.row.add([
+                        value.NNuIdRecibo,
+                        fechacontab,
+                        value.CCiModTurno,
+                        value.CCiTurno,
+                        value.NNuCantProducida,
+                        value.NNuCantidadesMalas,
+                        '<button type="button" class="btn btn-info btn-sm"><i class="fa fas fa-edit" aria - hidden="true" ></i ></button>'
+                    ]).draw(false);
+                });
+            }
+        });
+    }
+
 </script>
 
 <script>
@@ -1462,6 +1640,44 @@
             escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
         });
 
+        $('#txtSelectOFArt').select2({
+            width: '100%',
+            allowClear: true,
+            minimumInputLength: 3,
+            placeholder: "Id OF Sap | Artículo",
+
+            ajax: {
+                url: '/Recibo/GetOF2',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        q: term, cerr: document.getElementById("cboxCons").checked // search term
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+            //select: function (event, result) {
+            //    autocompletar2(result);
+            //},
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+        $('#txtSelectOFArt').on("change", function (e) {
+
+            if (e.val != "") {
+                autocompletar2(e.added);
+            } else {
+                $("#txtSelectOFArt").select2("val", "");
+                document.getElementById('txtOFArt').value = null;
+            }
+        });
+
 
         $('#btnBusqueda').on('click', function () {
 
@@ -1685,6 +1901,15 @@
         });
     }
 
+    //$('#txtSelectOFArt').on("change", function (e) {
+    //    if ($(txtSelectOFArt).select2('data') != null) {
+    //        autocompletar2(/*campo, */result)
+    //    } else {
+    //        document.getElementById('txtOFArt').value = null;
+    //    }
+
+    //});
+
     $('#txtSelectAyudante').on("change", function (e) {
         if ($(txtSelectAyudante).select2('data') == null) {
             document.getElementById('txtAyudante').value = null;
@@ -1888,11 +2113,13 @@
         //Reset select2
         $('#txtSelectOperador').select2('data', null);
         $('#txtSelectFamSob').select2('data', null);
-        $('#txtSelectAyudante').select2('data', null);
+        $('#txtSelectAyudante').select2('data', null);        
         $('#txtSelectAyudante').select2('disable');
+        $('#txtSelectOFArt').select2('data', null);
         document.getElementById('txtOperador').value = null;
         document.getElementById('txtAyudante').value = null;
         document.getElementById('txtFamSob').value = null;
+        document.getElementById('txtOFArt').value = null;
 
         lastTextCausa = '';
 
@@ -2090,7 +2317,6 @@
                 type = "warning"
             }
         }
-
 
         swal({
             title: "Recibo de producción ",

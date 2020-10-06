@@ -404,7 +404,8 @@
                                     <label class="form-control no-border">Kg a Requerir:</label>
                                 </div>
                                 <div class="col-md-8">
-                                    <input min="0" step="1" class="form-control" id="txtKgReq" type="number" name="txtKgReq" placeholder="Kg a Requerir" />
+                                    @*<input min="0" step="1" class="form-control" id="txtKgReq" type="number" name="txtKgReq" placeholder="Kg a Requerir" />*@
+                                    <input type="text" id="txtKgReq" name="txtKgReq" class="form-control decimal" placeholder="Kg a Requerir" />
                                 </div>
                             </div>
                         </div>
@@ -455,7 +456,8 @@
                                         <label class="form-control no-border">Parada 1:</label>
                                     </div>
                                     <div class="col-md-8">
-                                        <input min="0" step="1" class="form-control" id="txtPar1" type="number" name="txtPar1" placeholder="Parada 1" />
+                                        @*<input min="0" step="1" class="form-control" id="txtPar1" type="number" name="txtPar1" placeholder="Parada 1" />*@
+                                        <input type="text" id="txtPar1" name="txtPar1" class="form-control decimal" placeholder="Parada 1" />
                                     </div>
                                 </div>
                             </div>
@@ -468,7 +470,8 @@
                                         <label class="form-control no-border">Kg:</label>
                                     </div>
                                     <div class="col-md-8">
-                                        <input min="0" step="1" class="form-control" id="txtKgPar1" type="number" name="txtKgPar1" placeholder="Kg Parada 1" />
+                                        @*<input min="0" step="1" class="form-control" id="txtKgPar1" type="number" name="txtKgPar1" placeholder="Kg Parada 1" />*@
+                                        <input type="text" id="txtKgPar1" name="txtKgPar1" class="form-control decimal" placeholder="Kg Parada 1" />
                                     </div>
                                 </div>
                             </div>
@@ -496,7 +499,8 @@
                                         <label class="form-control no-border">Parada 2:</label>
                                     </div>
                                     <div class="col-md-8">
-                                        <input min="0" step="1" class="form-control" id="txtPar2" type="number" name="txtPar2" placeholder="Parada 2" />
+                                        @*<input min="0" step="1" class="form-control" id="txtPar2" type="number" name="txtPar2" placeholder="Parada 2" />*@
+                                        <input type="text" id="txtPar2" name="txtPar2" class="form-control decimal" placeholder="Parada 2" />
                                     </div>
                                 </div>
                             </div>
@@ -509,7 +513,8 @@
                                         <label class="form-control no-border">Kg 2:</label>
                                     </div>
                                     <div class="col-md-8">
-                                        <input min="0" step="1" class="form-control" id="txtKgPar2" type="number" name="txtKgPar2" placeholder="Kg Parada 2" />
+                                        @*<input min="0" step="1" class="form-control" id="txtKgPar2" type="number" name="txtKgPar2" placeholder="Kg Parada 2" />*@
+                                        <input type="text" id="txtKgPar2" name="txtKgPar2" class="form-control decimal" placeholder="Kg Parada 2" />
                                     </div>
                                 </div>
                             </div>
@@ -699,6 +704,10 @@
 <script>
 
     $(document).ready(function () {
+
+        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+        $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
         bloquear();
 
         toastr.options = {
@@ -768,7 +777,7 @@
     $('#txtSelectOFArt').select2({
         width: '100%',
         allowClear: true,
-        minimumInputLength: 3,
+        //minimumInputLength: 3,
         placeholder: "OF Sap | Artículo",
 
         ajax: {
@@ -873,6 +882,7 @@
 
         var esvalido = true;
         var msg = "";
+        //var txtCantidad = (document.getElementById("txtCantidad").value).split(',').join('');
 
         if ($('#cmbParada').val() == "Parada") {
             msg = 'Debe ingresar una parada';
@@ -889,12 +899,18 @@
         if (esvalido) {
             var parada = 0;
             if ($('#cmbParada').val() == "1") {
-                if ($('#txtPar1').val() != "") {
-                    parada = $('#txtPar1').val();
+                //if ($('#txtPar1').val() != "") {
+                //    parada = $('#txtPar1').val();
+                //}
+                if (($('#txtPar1').val()).split(',').join('') != "") {
+                    parada = ($('#txtPar1').val()).split(',').join('');
                 }
             } else {
-                if ($('#txtPar2').val() != "") {
-                    parada = $('#txtPar2').val();
+                //if ($('#txtPar2').val() != "") {
+                //    parada = $('#txtPar2').val();
+                //}
+                if (($('#txtPar2').val()).split(',').join('') != "") {
+                    parada = ($('#txtPar2').val()).split(',').join('');
                 }
             }
 
@@ -1020,8 +1036,12 @@
     function recalcularPar1() {
         var Par1 = 0;
         var KgPar1 = 0;
-        if ($("#txtPar1").val() != "") { Par1 = $("#txtPar1").val() }
-        if ($("#txtKgPar1").val() != "") { KgPar1 = $("#txtKgPar1").val() }
+        //if ($("#txtPar1").val() != "") { Par1 = $("#txtPar1").val() }
+        if (($("#txtPar1").val()).split(',').join('') != "") { Par1 = ($("#txtPar1").val()).split(',').join('') }
+
+        //if ($("#txtKgPar1").val() != "") { KgPar1 = $("#txtKgPar1").val() }
+        if (($("#txtKgPar1").val()).split(',').join('') != "") { KgPar1 = ($("#txtKgPar1").val()).split(',').join('') }
+
         $("#lblKgXPar1").text(+(Par1 * KgPar1).toFixed(6));
         $("#lblTotalKgXPar").text(+(parseFloat($("#lblKgXPar1").text()) + parseFloat($("#lblKgXPar2").text())).toFixed(6));
     }
@@ -1029,8 +1049,12 @@
     function recalcularPar2() {
         var Par2 = 0;
         var KgPar2 = 0;
-        if ($("#txtPar2").val() != "") { Par2 = $("#txtPar2").val() }
-        if ($("#txtKgPar2").val() != "") { KgPar2 = $("#txtKgPar2").val() }
+        //if ($("#txtPar2").val() != "") { Par2 = $("#txtPar2").val() }
+        //if ($("#txtKgPar2").val() != "") { KgPar2 = $("#txtKgPar2").val() }
+
+        if (($("#txtPar2").val()).split(',').join('') != "") { Par2 = ($("#txtPar2").val()).split(',').join('') }
+        if (($("#txtKgPar2").val()).split(',').join('') != "") { KgPar2 = ($("#txtKgPar2").val()).split(',').join('') }
+
         $("#lblKgXPar2").text(+(Par2 * KgPar2).toFixed(6));
         $("#lblTotalKgXPar").text(+(parseFloat($("#lblKgXPar1").text()) + parseFloat($("#lblKgXPar2").text())).toFixed(6));
     }
@@ -1038,9 +1062,16 @@
     function calcularDiasHorasProd() {
         var DiasProd = 0;
         var HorasProd = 0;
+        var txtKgReq = ($("#txtKgReq").val()).split(',').join('');
+        //(document.getElementById("txtCantidad").value).split(',').join('')
 
-        if ($("#txtKgReq").val() != "" && $("#txtKgReq").val() != 0 && $("#txtKgDia").val() != "" && $("#txtKgDia").val() != 0) {
-            DiasProd = +(parseFloat($("#txtKgReq").val()) / parseFloat($("#txtKgDia").val())).toFixed(2);
+        //if ($("#txtKgReq").val() != "" && $("#txtKgReq").val() != 0 && $("#txtKgDia").val() != "" && $("#txtKgDia").val() != 0) {
+        //    DiasProd = +(parseFloat($("#txtKgReq").val()) / parseFloat($("#txtKgDia").val())).toFixed(2);
+        //    HorasProd = +(DiasProd * 24).toFixed(2);
+        //}
+
+        if (txtKgReq != "" && txtKgReq != 0 && $("#txtKgDia").val() != "" && $("#txtKgDia").val() != 0) {
+            DiasProd = +(parseFloat(txtKgReq) / parseFloat($("#txtKgDia").val())).toFixed(2);
             HorasProd = +(DiasProd * 24).toFixed(2);
         }
 
@@ -1052,17 +1083,30 @@
         var rowData = $('#example2').DataTable().row(index).data();
         var parada = 0;
         if (value["NuPar"] == "1") {
-            if ($('#txtPar1').val() != "") {
-                parada = $('#txtPar1').val();
+            
+            //if ($('#txtPar1').val() != "") {
+            //    parada = $('#txtPar1').val();
+            //}
+            if (($('#txtPar1').val()).split(',').join('') != "") {
+                parada = ($('#txtPar1').val()).split(',').join('');
             }
         } else {
-            if ($('#txtPar2').val() != "") {
-                parada = $('#txtPar2').val();
+            //if ($('#txtPar2').val() != "") {
+            //    parada = $('#txtPar2').val();
+            //}
+            if (($('#txtPar2').val()).split(',').join('') != "") {
+                parada = ($('#txtPar2').val()).split(',').join('');
             }
         }
 
-        rowData.Sacos = +((value["CantBase"] * parada) / 25).toFixed(6);
-        rowData.CantReq = +(((value["CantBase"] * parada) / 25) * 25).toFixed(6);
+        //rowData.Sacos = +((value["CantBase"] * parada) / 25).toFixed(6);
+        //rowData.CantReq = +(((value["CantBase"] * parada) / 25) * 25).toFixed(6);
+
+        //rowData.Sacos = +(((value["CantBase"]).split(',').join('') * parada) / 25).toFixed(6);
+        //rowData.CantReq = +((((value["CantBase"]).split(',').join('') * parada) / 25) * 25).toFixed(6);
+
+        rowData.Sacos = +(((value["CantBase"]).toString().split(',').join('') * parada) / 25).toFixed(6);
+        rowData.CantReq = +((((value["CantBase"]).toString().split(',').join('') * parada) / 25) * 25).toFixed(6);
 
         //rowData.Sacos = +((jQuery(value["CantBase"]).val() * parada) / 25).toFixed(6);
         //rowData.CantReq = +(((jQuery(value["CantBase"]).val() * parada) / 25) * 25).toFixed(6);
@@ -1199,7 +1243,7 @@
 
                             "data": data.detsOF,
                             "columns": [
-                                { "data": "LineNum", "className": 'LineNum', "title": "Line Num" },
+                                { "data": "LineNum", "className": 'LineNum', "title": "Line Num"},
                                 { "data": "NuPar", "className": 'NuPar', "title": "Id Par" },
                                 { "data": "ItemCode", "className": 'ItemCode', "title": "ItemCode" },
                                 { "data": "Articulo", "className": 'Articulo', "title": "Articulo" },
@@ -1208,12 +1252,15 @@
                                 {
                                     "data": "CantBase", "className": 'CantBase', "title": "Cant Base"
                                     , "render": function (data, type, row) {
+                                        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+                                        $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
                                         //if (row.Disp <= 0.00) {
                                         //    return '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + row.CantBase + '" disabled style="max-width: 50;" />';
                                         //} else {
                                         //    return '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + row.CantBase + '" style="max-width: 50;" />';
                                         //}
-                                        return '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + row.CantBase + '" style="max-width: 50;" />';
+                                        //return '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + row.CantBase + '" style="max-width: 50;" />';
+                                        return '<input type="text" id="CantBase" class="form-control trackInput decimal" name="CantBase" value = "' + row.CantBase + '" style="max-width: 50;" />';
                                     }
                                 },
                                 { "data": "Sacos", "className": 'Sacos', "title": "Sacos" },
@@ -1235,27 +1282,41 @@
                                     var rowData = $('#example2').DataTable().row($row).data();
 
                                     var parada = 0;
-                                    if (rowData["NuPar"] == "1") {
-                                        if ($('#txtPar1').val() != "") {
-                                            parada = $('#txtPar1').val();
+
+                                    if (rowData != undefined) {
+                                        if (rowData["NuPar"] == "1") {
+                                            //if ($('#txtPar1').val() != "") {
+                                            //    parada = $('#txtPar1').val();
+                                            //}
+                                            if (($('#txtPar1').val()).split(',').join('') != "") {
+                                                parada = ($('#txtPar1').val()).split(',').join('');
+                                            }
+                                        } else {
+                                            //if ($('#txtPar2').val() != "") {
+                                            //    parada = $('#txtPar2').val();
+                                            //}
+                                            if (($('#txtPar2').val()).split(',').join('') != "") {
+                                                parada = ($('#txtPar2').val()).split(',').join('');
+                                            }
                                         }
-                                    } else {
-                                        if ($('#txtPar2').val() != "") {
-                                            parada = $('#txtPar2').val();
-                                        }
+
+                                        rowData.CantBase = $(this).val();
+
+                                        //rowData.CantBase = rowData.Disp > 0.000000 ?
+                                        //    '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + $(this).val() + '" style="max-width: 50;" />'
+                                        //    : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + $(this).val() + '" disabled style="max-width: 50;" />'
+
+                                        //rowData.Sacos = +(($(this).val() * parada) / 25).toFixed(6);
+                                        //rowData.CantReq = +((($(this).val() * parada) / 25) * 25).toFixed(6);
+
+                                        rowData.Sacos = +((($(this).val()).split(',').join('') * parada) / 25).toFixed(6);
+                                        rowData.CantReq = +(((($(this).val()).split(',').join('') * parada) / 25) * 25).toFixed(6);
+
+                                        var index = $('#example2').DataTable().row($row).index();
+                                        $('#example2').DataTable().row(index).data(rowData).draw();
                                     }
 
-                                    rowData.CantBase = $(this).val();
-
-                                    //rowData.CantBase = rowData.Disp > 0.000000 ?
-                                    //    '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + $(this).val() + '" style="max-width: 50;" />'
-                                    //    : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + $(this).val() + '" disabled style="max-width: 50;" />'
-
-                                    rowData.Sacos = +(($(this).val() * parada) / 25).toFixed(6);
-                                    rowData.CantReq = +((($(this).val() * parada) / 25) * 25).toFixed(6);
-
-                                    var index = $('#example2').DataTable().row($row).index();
-                                    $('#example2').DataTable().row(index).data(rowData).draw();
+                                    
 
                                 });
 
@@ -1294,7 +1355,7 @@
                             ,
                             "rowReorder": {
                                 dataSrc: 'LineNum'
-                                //, selector: 'td:not(:first-child):not(:nth-child(2))'
+                                , selector: 'td:not(:first-child):not(:nth-child(6)):not(:nth-child(9))'
                                 , "orderable": false,
                             },
                             "columnDefs": [
@@ -1395,7 +1456,7 @@
                     dataType: "json",
                     data: { DocEntry: temp[1] },
                     success: function (data) {
-                        if (data.estadoTrans == "Autorizado") {
+                        if (data.estadoTrans == "Autorizado" || data.estadoTrans == "Generado") {
                             bloquear();
                         } else {
                             habilitar();
@@ -1530,12 +1591,22 @@
         objCabReq.CTpRequisicion = $('#txtTipoReq').val();
         objCabReq.WhsCodeOrigen = $('#txtWHOrCab').val();
         objCabReq.WhsCodeDestino = $('#txtWHDesCab').val();
-        objCabReq.NNuCantRequerida = $('#txtKgReq').val();
-        objCabReq.NNuParada1 = $('#txtPar1').val();
-        objCabReq.NNuKgParada1 = $('#txtKgPar1').val();
+        //objCabReq.NNuCantRequerida = $('#txtKgReq').val();
+        objCabReq.NNuCantRequerida = ($('#txtKgReq').val()).split(',').join('');
+        //objCabReq.NNuParada1 = $('#txtPar1').val();
+        objCabReq.NNuParada1 = ($('#txtPar1').val()).split(',').join('');
+
+        //objCabReq.NNuKgParada1 = $('#txtKgPar1').val();
+        objCabReq.NNuKgParada1 = ($('#txtKgPar1').val()).split(',').join('');
+
         objCabReq.NVtKgParada1 = $('#lblKgXPar1').text();
-        objCabReq.NNuParada2 = $('#txtPar2').val();
-        objCabReq.NNuKgParada2 = $('#txtKgPar2').val();
+
+        //objCabReq.NNuParada2 = $('#txtPar2').val();
+        objCabReq.NNuParada2 = ($('#txtPar2').val()).split(',').join('');
+
+        //objCabReq.NNuKgParada2 = $('#txtKgPar2').val();
+        objCabReq.NNuKgParada2 = ($('#txtKgPar2').val()).split(',').join('');
+
         objCabReq.NVtKgParada2 = $('#lblKgXPar2').text();
         objCabReq.NVtKgParada = $('#lblTotalKgXPar').text();
         objCabReq.CTxComentarios = $('#txtComentarios').val();

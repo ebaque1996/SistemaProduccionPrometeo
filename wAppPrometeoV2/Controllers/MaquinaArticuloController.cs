@@ -4,7 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
+using System.Data.Entity;
 using System.Linq;
+using System.Net.NetworkInformation;
 using System.Web;
 using System.Web.Mvc;
 using wAppPrometeoV2.Clases;
@@ -14,6 +16,8 @@ namespace wAppPrometeoV2.Controllers
     public class MaquinaArticuloController : Controller
     {
         private PrometeoEntities db = new PrometeoEntities();
+        private static string[] ip2 = Globals.GetAllLocalIPv4(NetworkInterfaceType.Ethernet);
+        private static string IpAddress = ip2[0].ToString();
         public string c = "\"";
         private string dbNameSAP = ConfigurationManager.AppSettings["CompanyDB"];
         //FuncionesSAP clsFuncionesSap = new FuncionesSAP();
@@ -30,14 +34,14 @@ namespace wAppPrometeoV2.Controllers
 
             Globals.InitializeCompany();
 
-            if(dbName != "")
-            {
-                Globals.SAPB1Conect(dbNameSAP);
-            }
-            else
-            {
-                Globals.SAPB1Conect();
-            }
+            //if(dbName != "")
+            //{
+            //    Globals.SAPB1Conect(dbNameSAP);
+            //}
+            //else
+            //{
+            //    Globals.SAPB1Conect();
+            //}
             
 
         }
@@ -69,22 +73,34 @@ namespace wAppPrometeoV2.Controllers
 
 
         public JsonResult InsertCustomer(string CCiMaquina, string CCiProducto
-            , string CDsProducto, int NNuPrioridad, int NVtTiempoCambioMolde
+            , string CDsProducto/*, int NNuPrioridad*/, int NVtTiempoCambioMolde
             , int NNuTiempoSubida, int NNuTiempoBajada)
         {
             bool bResult = false;
             string strResult = string.Empty;
 
-            List<TblProRelaMaquinaMolde> response;
+            var response = new List<object>().Select(t => new { NNuPrioridad = default(int?)
+                                                               ,ItemCode = default(string)
+                                                               ,ItemName = default(string)
+                                                               ,CCiMaquina = default(string)
+                                                               ,CDsMaquina = default(string)
+                                                               ,NNuTiempoSubida = default(decimal?)
+                                                               ,NNuTiempoBajada = default(decimal?)
+                                                               ,CCeRelaMaquinaMolde = default(string)
+
+
+            }).ToList();
+
+            //List<TblProRelaMaquinaMolde> response;
 
             try
             {
 
-                if (esValido(CCiMaquina, CCiProducto, NNuPrioridad, NNuTiempoSubida, NNuTiempoBajada))
+                if (esValido(CCiMaquina, CCiProducto, /*NNuPrioridad,*/ NNuTiempoSubida, NNuTiempoBajada))
                 {
-                    List<TblProRelaMaquinaMolde> tblProRelaMaquinaMoldes = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
+                    //List<TblProRelaMaquinaMolde> tblProRelaMaquinaMoldes = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
                     TblProRelaMaquinaMolde tblProRelaMaquinaMoldes1 = (from rela in db.TblProRelaMaquinaMolde
-                                                                       where rela.CCiMaquina == CCiMaquina
+                                                                       //where rela.CCiMaquina == CCiMaquina
                                                                        orderby rela.NNuSecuencia
                                                                        select rela).ToList().LastOrDefault();
                     ;
@@ -106,27 +122,80 @@ namespace wAppPrometeoV2.Controllers
                         }
                     }
 
+                    //Consulto ultima prioridad
+
+                    var a = (from rela in db.TblProRelaMaquinaMolde.AsNoTracking()
+                            where rela.ItemCode == CCiProducto
+                            select new {
+                                rela.NNuPrioridad
+                            }).ToList();
+
+                    int prior = 1;
+
+                    if (a.Count()>0)
+                    {
+                        prior = Convert.ToInt32(a.Max(x => x.NNuPrioridad)) + 1;
+                    }
+
                     tblProRelaMaquinaMolde.NNuSecuencia = NNuSecuencia;
                     tblProRelaMaquinaMolde.CCiMaquina = CCiMaquina;
                     tblProRelaMaquinaMolde.ItemCode = CCiProducto;
                     tblProRelaMaquinaMolde.ItemName = CDsProducto;
                     tblProRelaMaquinaMolde.CCeRelaMaquinaMolde = "A";
-                    tblProRelaMaquinaMolde.NNuPrioridad = NNuPrioridad;
+                    //tblProRelaMaquinaMolde.NNuPrioridad = NNuPrioridad;
+                    tblProRelaMaquinaMolde.NNuPrioridad = prior;
                     tblProRelaMaquinaMolde.NNuTiempoCambioMolde = NVtTiempoCambioMolde;
                     tblProRelaMaquinaMolde.NNuTiempoSubida = NNuTiempoSubida;
                     tblProRelaMaquinaMolde.NNuTiempoBajada = NNuTiempoBajada;
 
+                    var n = db.ZPLA_RELA_PRODUCTO_ARTICULOS.AsNoTracking().ToList();
+
+                    //Consulto codigo y descripcion de molde
+                    var consMolde = (from rela in db.ZPLA_RELA_PRODUCTO_ARTICULOS.AsNoTracking()
+                                     where rela.CCiProducto == CCiProducto && rela.CCiMolde != null && rela.CCiMolde != ""
+                                     select new
+                                     {
+                                         rela.CCiMolde,
+                                         rela.CDsMolde
+                                     }).ToList();
+
+                    tblProRelaMaquinaMolde.CCiMolde = (consMolde != null && consMolde.Count() > 0) ? consMolde.FirstOrDefault().CCiMolde : "";
+                    tblProRelaMaquinaMolde.CDsMolde = (consMolde != null && consMolde.Count() > 0) ? consMolde.FirstOrDefault().CDsMolde : "";
+
                     db.TblProRelaMaquinaMolde.Add(tblProRelaMaquinaMolde);
                     db.SaveChanges();
 
-                    response = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
+                    //response = db.TblProRelaMaquinaMolde.Where(x => x.ItemCode == CCiProducto).OrderBy(y => y.NNuPrioridad).ToList();
+
+                    response = (from rela in db.TblProRelaMaquinaMolde
+                                                  join maq in db.TblGeMaquina.AsNoTracking() on rela.CCiMaquina equals maq.CCiMaquina
+                                                  //where rela.CCiMaquina.Equals(CCiMaquina)
+                                                  where rela.ItemCode.Equals(CCiProducto)
+                                                  orderby rela.NNuPrioridad
+                                                   //select rela;
+                                                   select new
+                                                  {
+                                                      rela.NNuPrioridad,
+                                                      rela.ItemCode,
+                                                      rela.ItemName,
+                                                      rela.CCiMaquina,
+                                                      maq.CDsMaquina,
+                                                      rela.NNuTiempoSubida,
+                                                      rela.NNuTiempoBajada,
+                                                      rela.CCeRelaMaquinaMolde,
+                                                  }).ToList();
+
+                    //var result = tblProRelaMaquinaMolde.ToList().OrderBy(x => x.NNuSecuencia);
+                    //var response = tblProRelaMaquinaMolde2.ToList().OrderBy(x => x.NNuPrioridad);
+
                     bResult = true;
                     strResult = "Datos Grabados Correctamente";
                     return Json(new { items = response, bResultado = bResult, Message = strResult }, JsonRequestBehavior.AllowGet);
                 }
                 else
                 {
-                    response = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
+                    //response = db.TblProRelaMaquinaMolde.Where(x => x.ItemCode == CCiProducto).OrderBy(y => y.NNuPrioridad).ToList();
+
                     bResult = false;
                     strResult = error;
                     return Json(new { items = response, bResultado = bResult, Message = strResult }, JsonRequestBehavior.AllowGet);
@@ -135,7 +204,7 @@ namespace wAppPrometeoV2.Controllers
             }
             catch (Exception ex)
             {
-                response = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
+                //response = db.TblProRelaMaquinaMolde.Where(x => x.ItemCode == CCiProducto).OrderBy(y => y.NNuPrioridad).ToList();
                 bResult = false;
                 strResult = ex.Message;
                 return Json(new { items = response, bResultado = bResult, Message = strResult }, JsonRequestBehavior.AllowGet);
@@ -146,7 +215,7 @@ namespace wAppPrometeoV2.Controllers
         }
 
         public bool esValido(string CCiMaquina, string CCiProducto
-            , int NNuPrioridad
+            //, int NNuPrioridad
             , int NNuTiempoSubida, int NNuTiempoBajad)
         {
             if (String.IsNullOrEmpty(CCiMaquina))
@@ -161,11 +230,11 @@ namespace wAppPrometeoV2.Controllers
                 return false;
             }
 
-            if (NNuPrioridad == 0)
-            {
-                error = "Debe ingresar prioridad";
-                return false;
-            }
+            //if (NNuPrioridad == 0)
+            //{
+            //    error = "Debe ingresar prioridad";
+            //    return false;
+            //}
 
             if (NNuTiempoSubida == 0)
             {
@@ -191,14 +260,14 @@ namespace wAppPrometeoV2.Controllers
         }
 
 
-        public JsonResult DeleteRelacionMaqMolde(string CCiMaquina, string CCiProducto, int NNuSecuencia)
+        public JsonResult DeleteRelacionMaqMolde(string CCiMaquina, string CCiProducto/*, int NNuSecuencia*/)
         {
             List<TblProRelaMaquinaMolde> tblProRelaMaquinaMoldes = db.TblProRelaMaquinaMolde
                                                                         .AsNoTracking()
                                                                         .Where(x => x.CCiMaquina == CCiMaquina && 
-                                                                               x.NNuSecuencia == NNuSecuencia &&
+                                                                               //x.NNuSecuencia == NNuSecuencia &&
                                                                                x.ItemCode == CCiProducto).ToList();
-            List<TblProRelaMaquinaMolde> response;
+            //List<TblProRelaMaquinaMolde> response;
             bool bResult = false; string strResult = string.Empty   ;
             try
             {
@@ -208,13 +277,16 @@ namespace wAppPrometeoV2.Controllers
                 }
                 db.SaveChanges();
 
+                if (GlobalSQL.objSQL == null) { ConnectSQL(); }
+                //string squery = "EXEC sppActualizaPrioridadRelaMaqArt '" + CCiProducto + "'";
+                GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadRelaMaqArt '" + CCiProducto + "'");
+
                 bResult = true;
-                strResult = string.Concat("Datos Eliminados Correctamente;  ");
+                strResult = string.Concat("Datos Eliminados Correctamente.  ");
                 strResult = string.Concat(strResult,"Máquina: ", tblProRelaMaquinaMoldes[0].CCiMaquina);
-                strResult = string.Concat(strResult,"Molde: ", tblProRelaMaquinaMoldes[0].ItemCode);
+                //strResult = string.Concat(strResult,"Molde: ", tblProRelaMaquinaMoldes[0].ItemCode);
+                strResult = string.Concat(strResult, ". Producto: ", tblProRelaMaquinaMoldes[0].ItemCode);
                 strResult = string.Concat(strResult , " - " ,tblProRelaMaquinaMoldes[0].ItemName);
-
-
 
             }
             catch (Exception ex)
@@ -222,8 +294,27 @@ namespace wAppPrometeoV2.Controllers
                 bResult = false;
                 strResult = string.Concat("Error: ", ex.Message);
             }
-            
-            response = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
+
+            var response = (from rela in db.TblProRelaMaquinaMolde
+                                          join maq in db.TblGeMaquina.AsNoTracking() on rela.CCiMaquina equals maq.CCiMaquina
+                                          //where rela.CCiMaquina.Equals(CCiMaquina)
+                                          where rela.ItemCode.Equals(CCiProducto)
+                                          orderby rela.NNuPrioridad
+                                          //select rela;
+                                          select new
+                                          {
+                                              rela.NNuPrioridad,
+                                              rela.ItemCode,
+                                              rela.ItemName,
+                                              rela.CCiMaquina,
+                                              maq.CDsMaquina,
+                                              rela.NNuTiempoSubida,
+                                              rela.NNuTiempoBajada,
+                                              rela.CCeRelaMaquinaMolde,
+                                          }).ToList();
+
+            //response = db.TblProRelaMaquinaMolde.Where(x => x.CCiMaquina == CCiMaquina).ToList();
+            //response = db.TblProRelaMaquinaMolde.Where(x => x.ItemCode == CCiProducto).OrderBy(y => y.NNuPrioridad).ToList();
 
             return Json(
                 new {
@@ -349,36 +440,42 @@ namespace wAppPrometeoV2.Controllers
             sQuery = string.Concat(sQuery, "Select ");
             sQuery = string.Concat(sQuery, "    ", '\u0022', "Code", '\u0022');
             sQuery = string.Concat(sQuery, "  , ", '\u0022', "Name", '\u0022');
+            sQuery = string.Concat(sQuery, "  , ", '\u0022', "Code", '\u0022', " || ' - ' || ", '\u0022', "Name", '\u0022', " ", '\u0022', "ProdPadre", '\u0022');
             sQuery = string.Concat(sQuery, " From ", '\u0022', Globals.CompanyDB, '\u0022', ".");
             sQuery = string.Concat(sQuery, '\u0022', "@EXXCODPROD", '\u0022');
             sQuery = string.Concat(sQuery, " where 1=1");
 
             if (!string.IsNullOrEmpty(CCiProducto))
             {
-                sQuery = string.Concat(sQuery, "  and ", '\u0022', "Name", '\u0022', " like '%", CCiProducto, "%'");
+                sQuery = string.Concat(sQuery, "  and (", '\u0022', "Code", '\u0022', " like '%", CCiProducto, "%'");
+                sQuery = string.Concat(sQuery, "  or ", '\u0022', "Name", '\u0022', " like '%", CCiProducto, "%')");
             }
             DataSet dtsConsulta = new DataSet();
             HanaCommand cmd = new HanaCommand(sQuery, conn);
-            HanaDataReader reader = cmd.ExecuteReader();
 
-            List<SelectListItem> lstProductoSAP = new List<SelectListItem>();
+            HanaDataAdapter da = new HanaDataAdapter(cmd);
+            da.Fill(dtsConsulta);
+            DataTable dt = dtsConsulta.Tables[0];
 
-            while (reader.Read())
-            {
-                lstProductoSAP.Add(new SelectListItem
-                {
-                    Text = reader["Name"].ToString(),
-                    Value = reader["Code"].ToString()
-                });
-            }
+            //HanaDataReader reader = cmd.ExecuteReader();
+
+            //List<SelectListItem> lstProductoSAP = new List<SelectListItem>();
+
+            //while (reader.Read())
+            //{
+            //    lstProductoSAP.Add(new SelectListItem
+            //    {
+            //        //Text = reader["Name"].ToString(),
+            //        Text = reader["ProdPadre"].ToString(),
+            //        Value = reader["Code"].ToString(),
+            //        Name = reader["Name"].ToString()
+            //    });
+            //}
             conn.Close();
 
-            var LstMoldes = (from maq in lstProductoSAP
-                              select new { id = maq.Value, text = maq.Text }
+            var LstMoldes = (from maq in dt.AsEnumerable()
+                              select new { id = maq.Field<string>("Code"), text = maq.Field<string>("ProdPadre"), descArt = maq.Field<string>("Name") }
                          ).ToList().ToList();
-
-
-
 
             //var Maquina = (from maq in db.TblGeMaquina
             //               where maq.CDsMaquina.Contains(sValue)
@@ -556,22 +653,161 @@ namespace wAppPrometeoV2.Controllers
         }
 
 
+        //[HttpPost]
+        //public JsonResult ConsultaRelaMaqArticulo(string CCiMaquina)
+        //{
+
+
+        //    var tblProRelaMaquinaMolde = from rela in db.TblProRelaMaquinaMolde
+        //                                 where rela.CCiMaquina.Equals(CCiMaquina)
+        //                                 select rela;
+
+        //    var result = tblProRelaMaquinaMolde.ToList().OrderBy(x => x.NNuSecuencia);
+
+        //    var iCOnt1 = int.Parse(result.Count().ToString()) + 1;
+
+        //    return Json(new { items = result.ToList(), iCont = iCOnt1 }, JsonRequestBehavior.AllowGet);
+
+        //}
+
         [HttpPost]
-        public JsonResult ConsultaRelaMaqArticulo(string CCiMaquina)
+        public JsonResult ConsultaRelaMaqArticulo(string CCiProducto)
         {
 
 
-            var tblProRelaMaquinaMolde = from rela in db.TblProRelaMaquinaMolde
-                                         where rela.CCiMaquina.Equals(CCiMaquina)
-                                         select rela;
+            var tblProRelaMaquinaMolde = (from rela in db.TblProRelaMaquinaMolde
+                                          join maq in db.TblGeMaquina.AsNoTracking() on rela.CCiMaquina equals maq.CCiMaquina
+                                          //where rela.CCiMaquina.Equals(CCiMaquina)
+                                          where rela.ItemCode.Equals(CCiProducto)
+                                          //select rela;
+                                          select new
+                                          {
+                                              rela.NNuPrioridad,
+                                              rela.ItemCode,
+                                              rela.ItemName,
+                                              rela.CCiMaquina,
+                                              maq.CDsMaquina,
+                                              rela.NNuTiempoSubida,
+                                              rela.NNuTiempoBajada,
+                                              rela.CCeRelaMaquinaMolde,
+                                          }).ToList();
 
-            var result = tblProRelaMaquinaMolde.ToList().OrderBy(x => x.NNuSecuencia);
+            //var result = tblProRelaMaquinaMolde.ToList().OrderBy(x => x.NNuSecuencia);
+            var result = tblProRelaMaquinaMolde.ToList().OrderBy(x => x.NNuPrioridad);
 
             var iCOnt1 = int.Parse(result.Count().ToString()) + 1;
 
             return Json(new { items = result.ToList(), iCont = iCOnt1 }, JsonRequestBehavior.AllowGet);
 
         }
+
+        public JsonResult EditaPosicion(List<TblProRelaMaquinaMolde> detOrdens)
+        {
+            bool bResult = false;
+            string strResult = string.Empty;
+            string userName = Request.Cookies["UserCode"].Value;
+            //PrometeoEntities dbGrabaReb = new PrometeoEntities();
+
+            try
+            {
+                var ip = Globals.GetIpAddressClient();
+                var ComputerName = ip.ComputerName;
+                string[] ip2 = Globals.GetAllLocalIPv4(NetworkInterfaceType.Ethernet);
+                string ip3 = Globals.GetLocalIPv4(NetworkInterfaceType.Ethernet);
+                string ip4 = Globals.GetLocalIPAddress2();
+
+                foreach (var objDeta in detOrdens)
+                {
+                    TblProRelaMaquinaMolde objRelaMaqMol = (from deta in db.TblProRelaMaquinaMolde
+                                                                               //where (deta.CCiMaquina.Equals(objDeta.CCiMaquina)) && (deta.ItemCode.Equals(objDeta.ItemCode))
+                                                                               //&& (deta.NNuIdOF.Equals(objDeta.NNuIdOF))
+                                                                           where deta.CCiMaquina.Equals(objDeta.CCiMaquina) && deta.ItemCode.Equals(objDeta.ItemCode)
+                                                                           select deta).First();
+
+                    objRelaMaqMol.NNuPrioridad = Convert.ToInt32(objDeta.NNuPrioridad);
+                    db.SaveChanges();
+                    //dbGrabaReb.Entry(objRelaMaqMol).State = EntityState.Modified;
+                    //tblProDetOrdenFabricacion.CCiUsuarioModifica = userName;
+                    //tblProDetOrdenFabricacion.DFxModificacion = DateTime.Now;
+                    //tblProDetOrdenFabricacion.CTxEstacionModifica = string.Concat(IpAddress, "/", Globals.GetIpAddressClient().ComputerName);
+                    
+                }
+
+                //dbGrabaReb.SaveChanges();
+
+                bResult = true;
+                strResult = "Datos Actualizados correctamente";
+            }
+            catch (Exception ex)
+            {
+                strResult = ex.Message;
+                bResult = false;
+            }
+
+
+            var data = new { bResultado = bResult, strResultado = strResult };
+            return Json(data, JsonRequestBehavior.AllowGet);
+        }
+
+        [HttpGet]
+        public PartialViewResult EditaRelaMaqMol(string CCiMaquina, string ItemCode, string CDsMaquina, string ItemName)
+        {
+
+            TblProRelaMaquinaMolde objRelaMaqMol = db.TblProRelaMaquinaMolde.AsNoTracking().Where(x => x.ItemCode == ItemCode && x.CCiMaquina == CCiMaquina).FirstOrDefault();
+            ViewBag.CDsMaquina = CDsMaquina;
+            ViewBag.ItemName = ItemName;
+
+            string PartialUrl = "~/Views/Partial/MaquinaArticulo/_EditaRelaMaqMol.cshtml";
+
+            try
+            {
+
+                if (objRelaMaqMol == null)
+                {
+                    objRelaMaqMol = new TblProRelaMaquinaMolde();
+                }                
+
+            }
+            catch (Exception ex)
+            {
+                objRelaMaqMol = new TblProRelaMaquinaMolde();
+            }
+                       
+            return PartialView(PartialUrl, objRelaMaqMol);
+
+        }
+
+        public JsonResult EditaRelaMaqMol(string ItemCode, string CCiMaquina
+          , decimal TiempoSubida, decimal TiempoBajada, bool bEstado
+            )
+        {
+            bool bResult = false;
+            string strResult = string.Empty;
+            PrometeoEntities dbGrabarRel = new PrometeoEntities();
+
+            TblProRelaMaquinaMolde consRel = db.TblProRelaMaquinaMolde.AsNoTracking().Where(x => x.ItemCode == ItemCode && x.CCiMaquina == CCiMaquina).FirstOrDefault();
+
+            if (consRel != null)
+            {
+                consRel.NNuTiempoSubida = TiempoSubida;
+                consRel.NNuTiempoBajada = TiempoBajada;
+                consRel.CCeRelaMaquinaMolde = bEstado == true ? "A" : "I";
+                dbGrabarRel.Entry(consRel).State = System.Data.Entity.EntityState.Modified;
+                dbGrabarRel.SaveChanges();
+                bResult = true;
+                strResult = "Datos Grabados Correctamente";
+            }
+            else
+            {
+                bResult = false;
+                strResult = "La relación Máquina - Artículo no existe";
+            }
+
+            var data = new { bResultado = bResult, strResultado = strResult };
+            return Json(data, JsonRequestBehavior.AllowGet);
+
+        }
+
 
     }
 }

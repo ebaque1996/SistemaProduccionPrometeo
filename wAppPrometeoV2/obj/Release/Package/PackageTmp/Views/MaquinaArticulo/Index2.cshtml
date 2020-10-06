@@ -19,10 +19,33 @@
                     <h3 class="box-title"> Parametros de Consulta </h3>
                 </div>
                 <div class="box-body">
-                    <div class="form-group">
-                        <input type="text" id="txtSelectMaquina" />
-                        <input type="text" id="txtMaquina" hidden />
+
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Producto Padre</label>
+                                </div>
+
+                                <div class="col-md-8">
+                                    @*<input type="text" id="txtSelectMaquina" />
+                                    <input type="text" id="txtMaquina" hidden />*@
+                                    <input type="text" id="txtSelectcCiProducto" placeholder="Producto SAP" />
+                                    <input type="text" id="txtCCiProducto" hidden />
+                                    <input type="text" id="txtCDsProducto" hidden />
+                                </div>
+                            </div>
+                        </div>
                     </div>
+
+                    @*<div class="form-group">
+                        <input type="text" id="txtSelectcCiProducto" placeholder="Producto SAP" />
+                        <input type="text" id="txtCCiProducto" hidden />
+                        <input type="text" id="txtCDsProducto" hidden />
+                    </div>*@
+
+
                 </div>
                 <div class="box-footer">
                     <input type="button"
@@ -33,7 +56,9 @@
             </div>
         </div>
 
-
+        @*<div id="collapseMessagesSetup" class="panel-collapse collapse in">
+            <span> <label id="lblMsg1"> No hay mensaje  </label> </span>
+        </div>*@
 
         <div class="row">
             <div class="box box-default">
@@ -46,7 +71,7 @@
 
                     <div class="box-body">
 
-                        <div class="row">
+                        @*<div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <div class="col-md-4">
@@ -69,24 +94,27 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div>*@
 
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <div class="col-md-4">
-                                        <label class="form-control no-border">Producto</label>
+                                        @*<label class="form-control no-border">Producto</label>*@
+                                        <label class="form-control no-border">Maquina</label>
                                     </div>
                                     @*<div class="col-md-8">
                                         <select class="js-example-basic-single js-states form-control"
                                             id="txtSelectcCiProducto"></select>
 
                                     </div>*@
-                                    
+
                                     <div class="col-md-8">
-                                        <input type="text" id="txtSelectcCiProducto" placeholder="Producto SAP" />
+                                        @*<input type="text" id="txtSelectcCiProducto" placeholder="Producto SAP" />
                                         <input type="text" id="txtCCiProducto" hidden />
-                                        <input type="text" id="txtCDsProducto" hidden />
+                                        <input type="text" id="txtCDsProducto" hidden />*@
+                                        <input type="text" id="txtSelectMaquina" />
+                                        <input type="text" id="txtMaquina" hidden />
                                     </div>
                                 </div>
                             </div>
@@ -99,7 +127,7 @@
                                         <label class="form-control no-border">Tiempo Subida (min):</label>
                                     </div>
                                     <div class="col-md-8">
-                                        <input type="number" id="txtNNuTiempoSubida" class="form-control" placeholder="Tiempo Subida" />
+                                        <input type="text" id="txtNNuTiempoSubida" class="form-control int" placeholder="Tiempo Subida" />
                                     </div>
                                 </div>
                             </div>
@@ -110,7 +138,7 @@
                                         <label class="form-control no-border">Tiempo Bajada (min):</label>
                                     </div>
                                     <div class="col-md-8">
-                                        <input type="number" id="txtNNuTiempoBajada" class="form-control" placeholder="Tiempo Bajada" />
+                                        <input type="text" id="txtNNuTiempoBajada" class="form-control int" placeholder="Tiempo Bajada" />
                                     </div>
                                 </div>
                             </div>
@@ -119,27 +147,43 @@
 
 
 
-                        
+
                     </div>
 
                     <div class="table-responsive">
                         <table id="tblRelaMaqMolde" class="display" style="width:100%">
                             <thead>
                                 <tr>
-                                    <th>Cod. Máquina</th>
+                                    <th>Prioridad</th>
                                     <th>Cod. Producto</th>
                                     <th>Desc. Producto</th>
-                                    <th>Estado</th>
-                                    <th>Prioridad</th>
+                                    <th>Cod. Máquina</th>
+                                    <th>Desc. Máquina</th>
                                     <th>Tiempo Subida</th>
                                     <th>Tiempo Bajada</th>
+                                    <th>Estado</th>
+                                    <th> </th>
                                     <th> </th>
                                 </tr>
                             </thead>
                         </table>
                     </div>
-                    
+
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="lista_productosModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title"> Editar Relación Máquina - Artículo </h4>
+                </div>
+                <div class="modal-body table-placeholder2"></div>
             </div>
         </div>
     </div>
@@ -153,6 +197,7 @@ else
 <script type="text/javascript">
     var txtCDsProducto = '';
     var txtCCiProducto = '';
+    var iRow;
 
     table = $('#tblRelaMaqMolde').DataTable({
         paging: false
@@ -161,23 +206,24 @@ else
         , searching: true
     });
 
-
     $(document).ready(function () {
+
+        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+        $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
         $("#txtSelectMaquina").on("select2-selecting", function (e) {
             document.getElementById('txtMaquina').value = e.val;
-            document.getElementById('txtMaquinaDet').value = e.val;
+            //document.getElementById('txtMaquinaDet').value = e.val;
         });
         $("#txtSelectcCiProducto").on("select2-selecting", function (e) {
             document.getElementById('txtCCiProducto').value = e.val;
         });
     })
 
-
-
-
     $('#txtSelectcCiProducto').on("change", function (e) {
         if ($(txtSelectcCiProducto).select2('data') != null) {
-            txtCDsProducto = $(txtSelectcCiProducto).select2('data').text;
+            //txtCDsProducto = $(txtSelectcCiProducto).select2('data').text;
+            txtCDsProducto = e.added.descArt
             txtCCiProducto = document.getElementById('txtCCiProducto').value;
 
         } else {
@@ -188,19 +234,31 @@ else
 
     });
 
+    $('#txtSelectMaquina').on("change", function (e) {
+        if ($(txtSelectMaquina).select2('data') == null) {
+            document.getElementById('txtMaquina').value = null;
+        }
+
+    });
+
     $('#btnAddMaq').on('click', function () {
         var table = $('#tblRelaMaqMolde').DataTable().data();
-        var txtMaquinaDet = document.getElementById('txtMaquinaDet').value;
+        //var txtMaquinaDet = document.getElementById('txtMaquinaDet').value;
+        var txtMaquinaDet = document.getElementById('txtMaquina').value;
         txtCCiProducto = document.getElementById('txtCCiProducto').value;
-        var txtNNUPrioridad = document.getElementById('txtNNuPrioridad').value;
+        //var txtNNUPrioridad = document.getElementById('txtNNuPrioridad').value;
         // var txtNVtTiempoCambioMolde = document.getElementById('txtNVtTiempoCambioMolde').value;
         var txtNVtTiempoCambioMolde = 0;
-        var txtNNuTiempoSubida = document.getElementById('txtNNuTiempoSubida').value;
-        var txtNNuTiempoBajada = document.getElementById('txtNNuTiempoBajada').value;
+        //var txtNNuTiempoSubida = document.getElementById('txtNNuTiempoSubida').value;
+        //var txtNNuTiempoBajada = document.getElementById('txtNNuTiempoBajada').value;
+        var txtNNuTiempoSubida = document.getElementById('txtNNuTiempoSubida').value.split(',').join('');
+        var txtNNuTiempoBajada = document.getElementById('txtNNuTiempoBajada').value.split(',').join('');
+
+        //var txtCantidad = (document.getElementById("txtCantidad").value).split(',').join('');
 
         // txtCDsProducto;
 
-        if (txtNNUPrioridad == null || txtNNUPrioridad == "") { txtNNUPrioridad = 0; }
+        //if (txtNNUPrioridad == null || txtNNUPrioridad == "") { txtNNUPrioridad = 0; }
         if (txtNVtTiempoCambioMolde == null || txtNVtTiempoCambioMolde == "") { txtNVtTiempoCambioMolde = 0; }
         if (txtNNuTiempoSubida == null || txtNNuTiempoSubida == "") { txtNNuTiempoSubida = 0; }
         if (txtNNuTiempoBajada == null || txtNNuTiempoBajada == "") { txtNNuTiempoBajada = 0; }
@@ -208,7 +266,7 @@ else
         var jsonCad = "{'CCiMaquina':'" + txtMaquinaDet + "'";
         jsonCad = jsonCad + ", 'CCiProducto': '" + txtCCiProducto + "'"
         jsonCad = jsonCad + ", 'CDsProducto': '" + txtCDsProducto + "'"
-        jsonCad = jsonCad + ", 'NNuPrioridad': " + txtNNUPrioridad
+        //jsonCad = jsonCad + ", 'NNuPrioridad': " + txtNNUPrioridad
         jsonCad = jsonCad + ", 'NVtTiempoCambioMolde': " + txtNVtTiempoCambioMolde
         jsonCad = jsonCad + ", 'NNuTiempoSubida': " + txtNNuTiempoSubida
         jsonCad = jsonCad + ", 'NNuTiempoBajada': " + txtNNuTiempoBajada
@@ -254,11 +312,15 @@ else
 
                             GeneraConsulta(data.items);
 
-                            $("#txtSelectcCiProducto").select2("val", "");
-                            document.getElementById('txtNNuPrioridad').value = null;
-                            document.getElementById('NVtTiempoCambioMolde').value = null;
-                            document.getElementById('txtNNuTiempoSubida').value = null;
-                            document.getElementById('txtNNuTiempoBajada').value = null;
+                            //$("#txtSelectcCiProducto").select2("val", "");
+                            $("#txtSelectMaquina").select2("val", "");
+                            document.getElementById('txtMaquina').value = null;
+                            //document.getElementById('txtNNuPrioridad').value = null;
+                            //document.getElementById('NVtTiempoCambioMolde').value = null;
+                            //document.getElementById('txtNNuTiempoSubida').value = null;
+                            //document.getElementById('txtNNuTiempoBajada').value = null;
+                            document.getElementById('txtNNuTiempoSubida').value = "";
+                            document.getElementById('txtNNuTiempoBajada').value = "";
                         } else {
                             swal("Cancelled", data.Message, "error");
                         }
@@ -276,16 +338,33 @@ else
     });
 
     $('#btnBusqueda').click(function () {
-        var txtMaquina = document.getElementById("txtMaquinaDet").value;
-        if (txtMaquina == null) { txtMaquina = "" }
-        var jsonCad = "{'CCiMaquina':'" + txtMaquina + "'";
+        //var txtMaquina = document.getElementById("txtMaquinaDet").value;
+
+        //if (txtMaquina == null) { txtMaquina = "" }
+        //var jsonCad = "{'CCiMaquina':'" + txtMaquina + "'";
+        //jsonCad = jsonCad + "}";
+
+
+        //if (txtMaquina == "") {
+        //    swal({
+        //        title: "Relación Máquina-Molde",
+        //        text: "campo Máquina, se encuentra en blanco",
+        //        type: "error"
+        //    });
+        //    return false;
+        //}
+
+        var txtCCiProducto = document.getElementById("txtCCiProducto").value;
+
+        if (txtCCiProducto == null) { txtCCiProducto = "" }
+        var jsonCad = "{'CCiProducto':'" + txtCCiProducto + "'";
         jsonCad = jsonCad + "}";
 
 
-        if (txtMaquina == "") {
+        if (txtCCiProducto == "") {
             swal({
                 title: "Relación Máquina-Molde",
-                text: "campo Máquina, se encuentra en blanco",
+                text: "Campo Producto Padre se encuentra en blanco",
                 type: "error"
             });
             return false;
@@ -319,16 +398,16 @@ else
         var txtMaquinaDet = data.CCiMaquina;
         var txtCCiProducto = data.ItemCode;
         var txtCDsProducto = data.ItemName;
-        var txtNNuSecuencia = data.NNuSecuencia;
+        //var txtNNuSecuencia = data.NNuSecuencia;
 
         var jsonCad = "{'CCiMaquina':'" + txtMaquinaDet + "'";
         jsonCad = jsonCad + ", 'CCiProducto': '" + data.ItemCode + "'"
-        jsonCad = jsonCad + ", 'NNuSecuencia': " + data.NNuSecuencia + ""
+        //jsonCad = jsonCad + ", 'NNuSecuencia': " + data.NNuSecuencia + ""
         jsonCad = jsonCad + "}";
 
 
-        var sText = 'Esta seguro que desea eliminar ' + txtCCiProducto + ' - ' + txtCDsProducto
-        sText = sText + ' de la máquina ' + txtMaquinaDet + '?';
+        var sText = '¿Esta seguro que desea eliminar la máquina ' + txtMaquinaDet + ' del producto ' + txtCCiProducto + ' - ' + txtCDsProducto + '?'
+        //sText = sText + ' de la máquina ' + txtMaquinaDet + '?';
 
 
         swal({
@@ -356,11 +435,15 @@ else
                             swal("Saved", data.strMessage, "success");
                             GeneraConsulta(data.items);
 
-                            $("#txtSelectcCiProducto").select2("val", "");
-                            document.getElementById('txtNNuPrioridad').value = null;
-                            document.getElementById('txtNVtTiempoCambioMolde').value = null;
-                            document.getElementById('txtNVtTiempoCambioMolde').value = null;
-                            document.getElementById('txtNVtTiempoCambioMolde').value = null;
+                            //$("#txtSelectcCiProducto").select2("val", "");
+                            $("#txtSelectMaquina").select2("val", "");
+                            document.getElementById('txtMaquina').value = null;
+                            //document.getElementById('txtNNuPrioridad').value = null;
+                            //document.getElementById('txtNVtTiempoCambioMolde').value = null;
+                            //document.getElementById('txtNVtTiempoCambioMolde').value = null;
+                            //document.getElementById('txtNVtTiempoCambioMolde').value = null;
+                            document.getElementById('txtNNuTiempoSubida').value = "";
+                            document.getElementById('txtNNuTiempoBajada').value = "";
                         }
                         else {
                             swal("Relación Máquina-Molde", data.strMessage, "error");
@@ -371,6 +454,52 @@ else
 
             }
 
+        });
+
+    });
+
+    $("#lista_productosModal").on("hidden.bs.modal", function () {
+        //var txtMaquina = document.getElementById("txtMaquina").value;
+        ////var txtMolde = document.getElementById("txtMolde").value;
+        //var txtMolde = "";
+
+        //if (txtMaquina == null) { txtMaquina = "" }
+        //if (txtMolde == null) { txtMolde = "" }
+
+        //var jsonCad = {
+        //    CCiMaquina: txtMaquina
+        //    , CCiMolde: txtMolde
+        //}
+
+        //GeneraConsulta(txtMaquina, txtMolde);
+
+        var txtCCiProducto = document.getElementById("txtCCiProducto").value;
+
+        if (txtCCiProducto == null) { txtCCiProducto = "" }
+        var jsonCad = "{'CCiProducto':'" + txtCCiProducto + "'";
+        jsonCad = jsonCad + "}";
+
+
+        //if (txtCCiProducto == "") {
+        //    swal({
+        //        title: "Relación Máquina-Molde",
+        //        text: "Campo Producto Padre se encuentra en blanco",
+        //        type: "error"
+        //    });
+        //    return false;
+        //}
+
+        $.ajax({
+            type: "POST",
+            url: "../MaquinaArticulo/ConsultaRelaMaqArticulo",
+            data: jsonCad,
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (data) {
+
+                GeneraConsulta(data.items);
+
+            }
         });
 
     });
@@ -392,8 +521,9 @@ else
             scrollX: true,
             scrollCollapse: false,
             fixedColumns: true,
-            paging: true,
-            select: { style: 'single' },
+            paging: false,
+
+            //select: { style: 'single' },
             "data": data,
             "language": {
                 "decimal": ".",
@@ -401,24 +531,55 @@ else
             },
             responsive: true,
             "columns": [
-                  { "data": "CCiMaquina", "className": 'CCiMaquina', "title": "Cod. Máquina", orderable: false }
-                , { "data": "ItemCode", "className": 'ItemCode', "title": "Cod. Articulo", orderable: false }
-                , { "data": "ItemName", "className": 'ItemName', "title": "Dsc. Articulo", orderable: false }
-                , { "data": "CCeRelaMaquinaMolde", "className": 'CCeRelaMaquinaMolde', "title": "Estado", orderable: false }
-                , { "data": "NNuPrioridad", "className": 'NNuPrioridad', "title": "Prioridad", orderable: false }
+                { "data": "NNuPrioridad", "className": 'NNuPrioridad', "title": "Prioridad", orderable: false, visible: false }
+                , { "data": "ItemCode", "className": 'ItemCode', "title": "Cod. Articulo", orderable: false, visible: false }
+                , { "data": "ItemName", "className": 'ItemName', "title": "Dsc. Articulo", orderable: false, visible: false }
+                , { "data": "CCiMaquina", "className": 'CCiMaquina', "title": "Cod. Máquina", orderable: false, visible: false }
+                , { "data": "CDsMaquina", "className": 'CDsMaquina', "title": "Desc. Máquina", orderable: false }
                 , { "data": "NNuTiempoSubida", "className": 'NNuTiempoSubida', "title": "Tiempo Subida", orderable: false }
                 , { "data": "NNuTiempoBajada", "className": 'NNuTiempoBajada', "title": "Tiempo Bajada", orderable: false }
-                , {
+                , { "data": "CCeRelaMaquinaMolde", "className": 'CCeRelaMaquinaMolde', "title": "Estado", orderable: false }
+                ,
+                {
+                    "render": function (data, type, row) {
+                        var sCad = '<button type="button" class="btn btn-info btn-sm btnEditRow"> ';
+                        sCad = sCad + '<i class="fa fas fa-edit" aria - hidden="true" ></i >';
+                        sCad = sCad + '</button>';
+
+                        return sCad;
+                    }
+                    , orderable: false, "width": "5%"
+
+                }
+                ,
+                {
                     "render": function (data, type, row) {
                         var sCad = '<button type="button" class="btn btn-danger btn-sm btnDeleteRow"> ';
                         sCad = sCad + '<i class="fa fas fa-trash" aria - hidden="true" ></i >';
                         sCad = sCad + '</button>';
                         return sCad;
-                    },  orderable: false, "width": "5%"
+                    }, orderable: false, "width": "5%"
 
                 }
-                
+
+            ],
+            "rowReorder": {
+                dataSrc: 'NNuPrioridad'
+                //, selector: 'td:not(:first-child):not(:nth-child(5)):not(:nth-child(6))'
+                , selector: 'td:not(:nth-child(5)):not(:nth-child(6))'
+                , "orderable": false,
+            },
+            "columnDefs": [
+                {
+                    "targets": "NNuPrioridad",
+                    "orderable": false,
+                },
+
             ]
+
+            , fixedColumns: true
+            , destroy: false
+            , iDisplayLength: 100
         });
 
 
@@ -433,7 +594,7 @@ else
         //    fixedColumns: true,
         //    paging: false,
         //    "data": data,
-            
+
         //    "language": {
         //        "decimal": ".",
         //        "thousands": ","
@@ -456,7 +617,7 @@ else
         //            }
         //            , orderable: false
         //        }
-                
+
         //    ]
         //    , fixedColumns: true
         //    , destroy: false
@@ -464,18 +625,141 @@ else
         //        { width: 20, targets: 0 },
         //        { width: 10, targets: 6 }
         //    ]
-            
+
 
         //});
 
         table.ajax.reload;
     }
 
+    table.on('click', '.btnEditRow', function () {
+        var table = $('#tblRelaMaqMolde').DataTable();
+        var data = table.row($(this).parents('tr')).data();
+ 
+        //var jsonCad = "{'NNuIdOF':'" + data.NNuIdOF + "'}"
+        var rowIndexSelected;
+
+        $.ajax({
+            type: 'GET',
+            url: "/MaquinaArticulo/EditaRelaMaqMol",
+            data: { CCiMaquina: data.CCiMaquina, ItemCode: data.ItemCode, CDsMaquina: data.CDsMaquina, ItemName: data.ItemName },
+            dataType: 'html',
+
+        }).done(function (response) {
+            $('.table-placeholder2').html(response);
+            $('#lista_productosModal').modal('show');
+
+            if (iRow == 0) { iRow = (this).closest('tr').index(); }
+
+            table
+                .row($(this).parents('tr'))
+                .remove()
+                .draw();
+
+            table.ajax.reload;
+        }
+        ).fail(function () {
+            alert("error");
+        });
+
+        table
+            .row($(this).parents('tr'))
+            .draw();
+
+        rowIndexSelected = $(this).closest('tr').index();
+        if (iRow == 0) { iRow = rowIndexSelected; }
+        table.ajax.reload;
+    });
+
+    table.on('row-reordered', function (e, diff, edit) {
+        // var result = 'Reorder started on row: ' + edit.triggerRow.data()[1] + '<br>';
+        var table1 = $('#tblRelaMaqMolde').DataTable().data();
+        var iLine = 0;
+        var iPrioridadOld = 0;
+        var iPrioridadNew = 0;
+
+
+        if (diff.length > 0) {
+
+            var iSecuencia = 1;
+            var newData = new Array();
+            var strResultado = "";
+            //var rowData = diff;
+
+            var postData = [];
+
+            iSecuencia = diff[0].newPosition + 1;
+
+            for (var i = 0, ien = diff.length; i < ien; i++) {
+                var rowData = table1.row(diff[i].node).data();
+
+                newData.push(rowData);
+                newData[i].NNuPrioridad = iSecuencia;
+                //newData[i].NNuPrioridad = diff[i].newData + 1;
+                iSecuencia++;
+            }
+
+
+            var myJsonData = { detOrdens: newData };
+            //console.log(myJsonData);
+
+            $.ajax({
+                type: "POST",
+                cache: false,
+                url: "/MaquinaArticulo/EditaPosicion",
+                contentType: "application/json; charset=utf-8",
+                data: JSON.stringify(myJsonData)
+            }).done(function (data) {
+
+                if (data.bResultado) {
+                    var selectedEffect = 'Se ha acutalizado la prioridad';
+                    var options = {};
+
+                    //$(".panel-collapse").collapse("show");
+
+                    //document.getElementById("lblMsg1").innerHTML = "Se ha acutalizado la prioridad";
+
+                    toastr.options.progressBar = true;
+                    toastr.success(selectedEffect, 'Prometeo - Relacíón Máquina - Artículo');
+
+                } else {
+                    toastr.error(data.strResult, 'Prometeo - Relacíón Máquina - Artículo');
+                }
+
+            }).fail(function (xhr, result, status) {
+                alert('GetPermissions ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
+            });
+        }
+    }).order([1, 'asc']).draw();
+
+    //table.on('click', 'td', function () {
+
+    //    //var table1 = $('#example2').DataTable();
+    //    indexCol = table.cell(this).index().column;
+    //    console.log(indexCol);
+
+    //});
+
+    //table.on('click', 'tr', function () {
+
+    //    if (indexCol > 7) {
+    //        //var table1 = $('#example2').DataTable();
+    //        $(this).toggleClass('selected');
+    //        //var row = table.row(this.closest('tr')).data();
+
+    //        //if (row.CCiMaquinaDes != null && row.CCiMaquinaDes != "") {
+    //        //    $(this).toggleClass('selected');
+    //        //}
+    //    }
+
+
+    //});
+
 </script>
 
 <script>
     $('#txtSelectMaquina').select2({
-        width: '50%',
+        width: '100%',
         allowClear: true,
         // minimumInputLength: 3,
         placeholder: "Máquina",
@@ -518,7 +802,7 @@ else
         ajax: {
             url: '../MaquinaArticulo/GetProductoSAP',
             dataType: 'json',
-            
+
 
             data: function (term, page) {
                 return {
@@ -526,7 +810,7 @@ else
                 };
             },
 
-           
+
 
             results: function (data, page) { // parse the results into the format expected by Select2.
                 // since we are using custom formatting functions we do not need to alter the remote JSON data
