@@ -1,0 +1,251 @@
+﻿
+<style>
+    td.details-control {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
+
+    tr.shown td.details-control {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_close.png') no-repeat center center;
+    }
+</style>
+
+<div class="row">
+    @*<div class="col-md-12">
+        <div class="form-group">
+            <div class="col-md-3">
+                <label class="form-control no-border">OF Sap: </label>
+            </div>
+            <div class="col-md-9"> 
+                <label class="form-control no-border" id="lblOFSap"> </label> 
+            </div>
+        </div>
+    </div>*@
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="form-group">
+            <div class="col-md-3">
+                <label class="form-control no-border">Cod Art: </label>
+            </div>
+            <div class="col-md-9">  
+                <label class="form-control no-border" id="lblItemCode"> </label> 
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="form-group">
+            <div class="col-md-3">
+                <label class="form-control no-border">Nom Art: </label>
+            </div>
+            <div class="col-md-9">
+                <label class="form-control no-border" id="lblItemName"> </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table id="example8" class="display" style="width:100%">
+        <thead>
+            <tr>
+                <th></th>
+                <th>NNuIdRequisicion</th>
+                <th>DocNum</th>
+                <th>Fecha Doc</th>
+                <th>NVtKgParada</th>
+                <th>TotKgPed</th>
+                <th></th>
+            </tr>
+        </thead>
+    </table>
+</div>
+
+
+<script>
+    /* Formatting function for row details - modify as you need */
+    function format(d) {
+        // `d` is the original data object for the row
+
+        var jsonCad = '';
+
+        jsonCad = '<table cellpadding="5" cellspacing="0" border="0" style="padding-left:50px;">';
+
+        jsonCad = jsonCad + '<thead>';
+        jsonCad = jsonCad + '<tr>';
+        jsonCad = jsonCad + '<th>Par</th>';
+        jsonCad = jsonCad + '<th>ItemCode</th>';
+        jsonCad = jsonCad + '<th>ItemName</th>';
+        jsonCad = jsonCad + '<th>Cant Base</th>';
+        jsonCad = jsonCad + '<th>Sacos</th>';
+        jsonCad = jsonCad + '<th>Cant Req</th>';
+        jsonCad = jsonCad + '</tr>';
+        jsonCad = jsonCad + '</thead>';
+
+        jsonCad = jsonCad + '<tbody>';
+
+        $.each(d.ListDetReq, function (index, value) {
+            jsonCad = jsonCad + '<tr>';
+            jsonCad = jsonCad + '<td>' + value.NNuParada + '</td>';
+            jsonCad = jsonCad + '<td>' + value.CodArt + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NomArt + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuCantBase + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuSacos + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuCantRequerida + '</td>';
+            jsonCad = jsonCad + '</tr>';
+        });
+
+        jsonCad = jsonCad + '</tbody>';
+        jsonCad = jsonCad + '</table>';
+        return jsonCad;
+
+    }
+
+    $(document).ready(function () {
+
+        $('#example8').DataTable().destroy();
+        var a = @ViewBag.NNuIdOf;
+
+        $.ajax({
+            type: "GET",
+            url: "/Requisicion/GetRequisicionesModal/",
+            data: { NNuIdOF: a },
+            dataType: "json",
+            success: function (data11) {
+
+                //$("#lblOFSap").text(data11.DocNum);
+                $("#lblItemCode").text(data11.ItemCode);
+                $("#lblItemName").text(data11.ItemName);
+                
+                $('#example8').DataTable({
+                //table({
+                    orderable: false,
+                    paging: false,
+                    "data": data11.list,
+                    "columns": [
+                        {
+                            "className": 'details-control',
+                            "orderable": false,
+                            "data": null,
+                            "defaultContent": ''
+                        },
+                        { "data": "NNuIdRequisicion", "className": 'NNuIdRequisicion', "title": "Id Req", "orderable": false },
+                        { "data": "DocNum", "className": 'DocNum', "title": "OF Sap", "orderable": false },
+                        //{ "data": "DFxDcoumento", "className": 'DFxDcoumento', "title": "Fecha Doc", "orderable": false },
+
+                        {
+                            "render": function (data, type, row) {
+                                return moment(row.DFxDcoumento).format('YYYY-MM-DD');
+                            }
+                            , orderable: false, "width": "10%"
+
+                        },
+
+                        { "data": "NVtKgParada", "className": 'NVtKgParada', "title": "Tot Kg Par", "orderable": false },
+                        { "data": "TotKgPed", "className": 'TotKgPed', "title": "Tot Kg Ped", "orderable": false },
+                        {
+                            "render": function (data, type, row) {
+                                var sCad = '<button type="button" class="btn btn-info btn-sm btnEditRow"> ';
+                                sCad = sCad + '<i class="fa fas fa-share" aria - hidden="true" ></i >';
+                                sCad = sCad + '</button>';
+
+                                return sCad;
+                            }
+                            , orderable: false, "width": "5%"
+
+                        }
+                    ],
+                });
+            }
+        });
+
+
+        // Add event listener for opening and closing details
+        $('#example8 tbody').on('click', 'td.details-control', function () {
+            var tr = $(this).closest('tr');
+
+            var row = $('#example8').DataTable().row(tr);
+
+            if (row.child.isShown()) {
+                // This row is already open - close it
+                row.child.hide();
+                tr.removeClass('shown');
+            }
+            else {
+                // Open this row
+                row.child(format(row.data())).show();
+                tr.addClass('shown');
+            }
+        });
+
+
+        $('#example8').on('click', '.btnEditRow', function () {
+            var table = $('#example8').DataTable();
+            var data = table.row($(this).parents('tr')).data();
+
+            $.ajax({
+                type: 'GET',
+                url: "/Requisicion/ImportDet",
+                data: { NNuIdRequisicion: data.NNuIdRequisicion },
+                dataType: 'json',
+
+            }).done(function (data) {
+                //if (response.bResultado) {
+                //    var selectedEffect = 'Se ha acutalizado la relación';
+                //    toastr.success(selectedEffect, 'Prometeo - Relacíón Máquina - Artículo');
+                //    $('#lista_productosModal').modal('hide');
+                //    console.log('a');
+                //} else {
+                //    var selectedEffect = 'Ocurrió un error al actualizar la relación: ';
+                //    toastr.error(data.strResult, 'Prometeo - Relacíón Máquina - Artículo');
+                //}
+
+                var table = $('#example2').DataTable();
+                table.clear().draw();
+
+                var par1 = ($('#txtPar1').val()).split(',').join('');
+                var par2 = ($('#txtPar2').val()).split(',').join('');
+
+                //"Sacos": (1 * parada) / 25,
+                //    "CantReq": ((1 * parada) / 25) * 25,
+
+                $.each(data.detsOF, function (index, value) {
+                    table.row.add({
+                        "LineNum": value.LineNum,
+                        "NuPar": value.NuPar,
+                        "ItemCode": value.ItemCode,
+                        "Articulo": value.Articulo,
+                        "StCompDisCom": value.StCompDisCom,
+                        "Disp": value.Disp,
+                        "CantBase": value.CantBase,                        
+                        //"Sacos": value.Sacos,
+                        //"CantReq": value.CantReq,
+                        "Sacos": value.NuPar == "1" ? (value.CantBase * par1) / 25 : (value.CantBase * par2) / 25,
+                        "CantReq": value.NuPar == "1" ? ((value.CantBase * par1) / 25) * 25 : ((value.CantBase * par2) / 25) * 25,
+                        "AlmOr": data.AlmOr,
+                        "AlmDes": data.AlmDes,
+                        "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',
+                        "Disp": value.Disp,
+                    }).draw(false);
+
+                });
+
+                $.each(data.detsOFNV, function (index, value) {
+                    toastr.error('No se pudo importar el código ' + value.ItemCode + ' porque no tiene stock', 'Requisición de Materia Prima');
+                });
+
+                $('#lista_productosModal').modal('hide');
+            }
+            ).fail(function () {
+                alert("error");
+            });
+
+        });
+
+    });    
+
+</script>

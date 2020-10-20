@@ -58,8 +58,12 @@
                                 <thead>
                                     <tr>
                                         <th>Id RMP</th>
-                                        <th>Num Trans</th>
-                                        <th>Num OF Prom</th>
+                                        <th>Id TS Borr</th>
+                                        <th>DocNum TS Prod</th>
+                                        @*<th>#Par1</th>
+                                            <th>#Par2</th>*@
+                                        <th>Tot Par</th>
+                                        <th>Kg Ped</th>
                                         <th>Estado</th>
                                         <th></th>
                                     </tr>
@@ -360,6 +364,30 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <div class="col-md-4">
+                                    <label class="form-control no-border">Kg Corte:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtKgCorte" placeholder="Kg Corte" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        @*<div class="col-md-6">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">WH Destino:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="text" class="form-control" id="txtWHDesCab" placeholder="WH Destino" disabled />
+                                    </div>
+                                </div>
+                            </div>*@
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
                                     <label class="form-control no-border">Comentarios:</label>
                                 </div>
                                 <div class="col-md-8">
@@ -471,7 +499,7 @@
                                     </div>
                                     <div class="col-md-8">
                                         @*<input min="0" step="1" class="form-control" id="txtKgPar1" type="number" name="txtKgPar1" placeholder="Kg Parada 1" />*@
-                                        <input type="text" id="txtKgPar1" name="txtKgPar1" class="form-control decimal" placeholder="Kg Parada 1" />
+                                        <input type="text" id="txtKgPar1" name="txtKgPar1" class="form-control decimalKgPar" placeholder="Kg Parada 1"  />
                                     </div>
                                 </div>
                             </div>
@@ -514,7 +542,7 @@
                                     </div>
                                     <div class="col-md-8">
                                         @*<input min="0" step="1" class="form-control" id="txtKgPar2" type="number" name="txtKgPar2" placeholder="Kg Parada 2" />*@
-                                        <input type="text" id="txtKgPar2" name="txtKgPar2" class="form-control decimal" placeholder="Kg Parada 2" />
+                                        <input type="text" id="txtKgPar2" name="txtKgPar2" class="form-control decimalKgPar" placeholder="Kg Parada 2" />
                                     </div>
                                 </div>
                             </div>
@@ -653,8 +681,9 @@
                     <br />
 
                     <div class="row">
-                        <div class="col-md-12">
-                            <input type="button" class="btn btn-primary" id="btnAddRow" value="Agregar" />
+                        <div class="col-md-12" style="display: flex; justify-content: space-between">
+                            <div><input type="button" class="btn btn-primary" id="btnAddRow" value="Agregar" /></div>
+                            <div><input type="button" class="btn btn-primary" id="btnImportDet" value="Importar Detalle" /></div>
                         </div>
                     </div>
 
@@ -699,6 +728,32 @@
             </div>
         </div>
     </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnNuevo2" value="Nuevo" />
+                    <input type="button" class="btn btn-primary" id="btnGenerar2" value="Grabar" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="lista_productosModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title"> Historial Requisiciones </h4>
+                </div>
+                <div class="modal-body table-placeholder2"></div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script>
@@ -706,7 +761,8 @@
     $(document).ready(function () {
 
         $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
-        $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+        $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true, 'min': 0 });
+        $('.decimalKgPar').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true/*, 'min': 0, 'max': 175*/ });       
 
         bloquear();
 
@@ -719,13 +775,20 @@
             "onclick": null,
             "showDuration": "300",
             "hideDuration": "1000",
-            "timeOut": "5000",
+            "timeOut": "10000",
             "extendedTimeOut": "1000",
             "showEasing": "swing",
             "hideEasing": "linear",
             "showMethod": "fadeIn",
             "hideMethod": "fadeOut"
         };
+
+        //$('#example3').DataTable({
+        //    //"scrollY": "140px",
+        //    //"iDisplayLength": 100,
+        //    //"scrollCollapse": true,
+        //    "order": [[0, "desc"]]
+        //});
     });
 
     function bloquear() {
@@ -759,7 +822,6 @@
     function habilitar() {
         $('#boxPar, #boxCalcProd').find('input').attr('disabled', false);
         $('#boxDet').find('input, button, select').attr('disabled', false);
-        //$('#txtKgReq, #txtComentarios, #txtRemarks').attr('disabled', false);
         $('#txtComentarios, #txtRemarks').attr('disabled', false);
         $('#txtSelectOFArt, #txtSelectTipoReq').select2('disable');
         $('#txtSelectFam, #txtSelectArticulo').select2('enable');
@@ -767,7 +829,8 @@
         $('#btnCollapseCab, #btnCollapseCalcProd, #btnCollapsePar, #btnCollapseDet').show();
     }
 
-    $('#btnNuevo').on('click', function () { nuevo(); });
+    //$('#btnNuevo').on('click', function () { nuevo(); });
+    $('#btnNuevo, #btnNuevo2').on('click', function () { nuevo(); });
 
     $("#txtSelectOFArt").on("select2-selecting", function (e) { document.getElementById('txtOFArt').value = e.val; });
     $("#txtSelectFam").on("select2-selecting", function (e) { document.getElementById('txtFam').value = e.val; });
@@ -777,7 +840,7 @@
     $('#txtSelectOFArt').select2({
         width: '100%',
         allowClear: true,
-        //minimumInputLength: 3,
+        minimumInputLength: 3,
         placeholder: "OF Sap | Artículo",
 
         ajax: {
@@ -882,7 +945,6 @@
 
         var esvalido = true;
         var msg = "";
-        //var txtCantidad = (document.getElementById("txtCantidad").value).split(',').join('');
 
         if ($('#cmbParada').val() == "Parada") {
             msg = 'Debe ingresar una parada';
@@ -899,16 +961,10 @@
         if (esvalido) {
             var parada = 0;
             if ($('#cmbParada').val() == "1") {
-                //if ($('#txtPar1').val() != "") {
-                //    parada = $('#txtPar1').val();
-                //}
                 if (($('#txtPar1').val()).split(',').join('') != "") {
                     parada = ($('#txtPar1').val()).split(',').join('');
                 }
             } else {
-                //if ($('#txtPar2').val() != "") {
-                //    parada = $('#txtPar2').val();
-                //}
                 if (($('#txtPar2').val()).split(',').join('') != "") {
                     parada = ($('#txtPar2').val()).split(',').join('');
                 }
@@ -924,7 +980,6 @@
                 "Articulo": document.getElementById('txtDescArtS').value,
                 "StCompDisCom": $('#txtStock').val() + ' | ' + $('#txtComprometido').val() + ' | ' + $('#txtDisp').val() + ' | ' + $('#txtCompras').val(),
                 "Disp": $('#txtDisp').val(),
-                //$('#cmbParada').val()
                 "CantBase": 1,
                 "Sacos": (1 * parada) / 25,
                 "CantReq": ((1 * parada) / 25) * 25,
@@ -994,15 +1049,19 @@
             });
         } else {
             document.getElementById('txtArticuloS').value = null;
-            //$("#txtDescArtS").val("");
             $("#txtDescArtS, #txtStock, #txtComprometido, #txtDisp, #txtCompras").val("");
         }
     });
 
-    $('input[type=number]').blur(function () {
-        var num = parseFloat($(this).val());
-        var cleanNum = num;
-        $(this).val(cleanNum);
+    $('.decimalKgPar').blur(function () {
+        var num = parseFloat(($(this).val()).split(',').join(''));
+        //document.getElementById("#txtKgPar1").focus;
+        if (num<0 || num>175) {
+            //$(this).focus();
+            //event.preventDefault();
+            toastr.error('El valor de los kg de parada debe estar entre 0 y 175.', 'Requisición de Materia Prima');
+        }
+
     });
 
     $('#txtKgReq').on("change", function (e) { calcularDiasHorasProd(); });
@@ -1036,10 +1095,8 @@
     function recalcularPar1() {
         var Par1 = 0;
         var KgPar1 = 0;
-        //if ($("#txtPar1").val() != "") { Par1 = $("#txtPar1").val() }
-        if (($("#txtPar1").val()).split(',').join('') != "") { Par1 = ($("#txtPar1").val()).split(',').join('') }
 
-        //if ($("#txtKgPar1").val() != "") { KgPar1 = $("#txtKgPar1").val() }
+        if (($("#txtPar1").val()).split(',').join('') != "") { Par1 = ($("#txtPar1").val()).split(',').join('') }
         if (($("#txtKgPar1").val()).split(',').join('') != "") { KgPar1 = ($("#txtKgPar1").val()).split(',').join('') }
 
         $("#lblKgXPar1").text(+(Par1 * KgPar1).toFixed(6));
@@ -1049,8 +1106,6 @@
     function recalcularPar2() {
         var Par2 = 0;
         var KgPar2 = 0;
-        //if ($("#txtPar2").val() != "") { Par2 = $("#txtPar2").val() }
-        //if ($("#txtKgPar2").val() != "") { KgPar2 = $("#txtKgPar2").val() }
 
         if (($("#txtPar2").val()).split(',').join('') != "") { Par2 = ($("#txtPar2").val()).split(',').join('') }
         if (($("#txtKgPar2").val()).split(',').join('') != "") { KgPar2 = ($("#txtKgPar2").val()).split(',').join('') }
@@ -1063,12 +1118,6 @@
         var DiasProd = 0;
         var HorasProd = 0;
         var txtKgReq = ($("#txtKgReq").val()).split(',').join('');
-        //(document.getElementById("txtCantidad").value).split(',').join('')
-
-        //if ($("#txtKgReq").val() != "" && $("#txtKgReq").val() != 0 && $("#txtKgDia").val() != "" && $("#txtKgDia").val() != 0) {
-        //    DiasProd = +(parseFloat($("#txtKgReq").val()) / parseFloat($("#txtKgDia").val())).toFixed(2);
-        //    HorasProd = +(DiasProd * 24).toFixed(2);
-        //}
 
         if (txtKgReq != "" && txtKgReq != 0 && $("#txtKgDia").val() != "" && $("#txtKgDia").val() != 0) {
             DiasProd = +(parseFloat(txtKgReq) / parseFloat($("#txtKgDia").val())).toFixed(2);
@@ -1084,103 +1133,41 @@
         var parada = 0;
         if (value["NuPar"] == "1") {
             
-            //if ($('#txtPar1').val() != "") {
-            //    parada = $('#txtPar1').val();
-            //}
             if (($('#txtPar1').val()).split(',').join('') != "") {
                 parada = ($('#txtPar1').val()).split(',').join('');
             }
         } else {
-            //if ($('#txtPar2').val() != "") {
-            //    parada = $('#txtPar2').val();
-            //}
             if (($('#txtPar2').val()).split(',').join('') != "") {
                 parada = ($('#txtPar2').val()).split(',').join('');
             }
         }
 
-        //rowData.Sacos = +((value["CantBase"] * parada) / 25).toFixed(6);
-        //rowData.CantReq = +(((value["CantBase"] * parada) / 25) * 25).toFixed(6);
-
-        //rowData.Sacos = +(((value["CantBase"]).split(',').join('') * parada) / 25).toFixed(6);
-        //rowData.CantReq = +((((value["CantBase"]).split(',').join('') * parada) / 25) * 25).toFixed(6);
-
         rowData.Sacos = +(((value["CantBase"]).toString().split(',').join('') * parada) / 25).toFixed(6);
         rowData.CantReq = +((((value["CantBase"]).toString().split(',').join('') * parada) / 25) * 25).toFixed(6);
 
-        //rowData.Sacos = +((jQuery(value["CantBase"]).val() * parada) / 25).toFixed(6);
-        //rowData.CantReq = +(((jQuery(value["CantBase"]).val() * parada) / 25) * 25).toFixed(6);
         $('#example2').DataTable().row(index).data(rowData).draw();
     }
 
     function resetDetalleRMRMP() {
         $('#cmbParada').val("Parada");
-        //$('#txtArticuloS, #txtDescArtS, #txtFam').val("");
         $('#txtArticuloS, #txtDescArtS, #txtStock, #txtComprometido, #txtDisp, #txtCompras, #txtFam').val("");
         $('#txtSelectArticulo, #txtSelectFam').select2('data', null);
     }
 
 
     $('#example2').DataTable().on('row-reordered', function (e, diff, edit) {
-        // var result = 'Reorder started on row: ' + edit.triggerRow.data()[1] + '<br>';
         var table1 = $('#example2').DataTable().data();
-        var table2 = table1.sort((a, b) => (a.LineNum - b.LineNum));
-        var iLine = 0;
-        var iPrioridadOld = 0;
-        var iPrioridadNew = 0;
-
 
         if (diff.length > 0) {
-
-            var iSecuencia = 1;
-            var newData = new Array();
-            var strResultado = "";
-            //var rowData = diff;
-
-            var postData = [];
-
+          
             iSecuencia = diff[0].newPosition + 1;
-            //for (var i = 0, ien = diff.length; i < ien; i++) {
-            for (var i = 0; i < table1.length; i++) {
-                //var rowData = table1.row(diff[i].node).data();
-                var rowData = table1[i];
 
-                //newData.push(rowData);
-                //newData[i].NNuPrioridad = iSecuencia;
+            for (var i = 0; i < table1.length; i++) {
+                var rowData = table1[i];
                 $('#example2').DataTable().row(i).data(rowData).draw();
                 iSecuencia++;
             }
 
-
-            //var myJsonData = { detOrdens: newData };
-            ////console.log(myJsonData);
-
-            //$.ajax({
-            //    type: "POST",
-            //    cache: false,
-            //    url: "/OrdenFabricacion/EditaPosicion",
-            //    contentType: "application/json; charset=utf-8",
-            //    data: JSON.stringify(myJsonData)
-            //}).done(function (data) {
-
-            //    if (data.bResultado) {
-            //        var selectedEffect = 'Se ha acutalizado la prioridad';
-            //        var options = {};
-
-            //        $(".panel-collapse").collapse("show");
-
-            //        document.getElementById("lblMsg1").innerHTML = "Se ha acutalizado la prioridad";
-
-            //        toastr.options.progressBar = true;
-            //        toastr.success(selectedEffect, 'Plapasa - Prometeo');
-
-            //    } else {
-            //        toastr.error(data.strResult, 'Plapasa - Prometeo');
-            //    }
-
-            //}).fail(function (xhr, result, status) {
-            //    alert('GetPermissions ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
-            //});
         }
     }).order([0, 'asc']).draw();
 
@@ -1210,7 +1197,7 @@
                         $("#txtPar1, #txtKgPar1, #txtPar2, #txtKgPar2").val(0);
                         $("#lblDiasProd, #lblHorasProd, #lblKgXPar1, #lblKgXPar2, #lblTotalKgXPar").text(0);
                         llenarDatosProd(data);
-                        $("#txtKgReq").val((data.catfal * data.pesoBrAct) / 1000);
+                        $("#txtKgReq").val(((data.catfal * data.pesoBrAct) / 1000) - data.KgCorte);
                         calcularDiasHorasProd();
                         var today = moment().format('YYYY-MM-DD');
                         document.getElementById("txtFechaDoc").value = today;
@@ -1219,28 +1206,11 @@
                         $('#example2').DataTable().destroy();
 
                         $('#example2').DataTable({
-                            //"autoWidth": false,
-                            //"info": false,
-                            //"JQueryUI": true,
-                            //"ordering": false,
-                            //"paging": false,
-                            //"scrollCollapse": true,
-                            //"responsive": true,
-                            //"processing": true,
-                            //"rowReorder": true,
 
                             "autoWidth": false,
                             "orderable": false,
                             "rowReorder": true,
-                            //"retrieve": true,
-                            //"searching": true,
-                            //"scrollY": true,
-                            //"scrollX": true,
-                            //"scrollCollapse": false,
-                            //"fixedColumns": true,
                             "paging": false,
-                            //select: { style: 'single' },
-
                             "data": data.detsOF,
                             "columns": [
                                 { "data": "LineNum", "className": 'LineNum', "title": "Line Num"},
@@ -1254,12 +1224,7 @@
                                     , "render": function (data, type, row) {
                                         $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
                                         $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
-                                        //if (row.Disp <= 0.00) {
-                                        //    return '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + row.CantBase + '" disabled style="max-width: 50;" />';
-                                        //} else {
-                                        //    return '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + row.CantBase + '" style="max-width: 50;" />';
-                                        //}
-                                        //return '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + row.CantBase + '" style="max-width: 50;" />';
+                                       
                                         return '<input type="text" id="CantBase" class="form-control trackInput decimal" name="CantBase" value = "' + row.CantBase + '" style="max-width: 50;" />';
                                     }
                                 },
@@ -1302,13 +1267,6 @@
 
                                         rowData.CantBase = $(this).val();
 
-                                        //rowData.CantBase = rowData.Disp > 0.000000 ?
-                                        //    '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + $(this).val() + '" style="max-width: 50;" />'
-                                        //    : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + $(this).val() + '" disabled style="max-width: 50;" />'
-
-                                        //rowData.Sacos = +(($(this).val() * parada) / 25).toFixed(6);
-                                        //rowData.CantReq = +((($(this).val() * parada) / 25) * 25).toFixed(6);
-
                                         rowData.Sacos = +((($(this).val()).split(',').join('') * parada) / 25).toFixed(6);
                                         rowData.CantReq = +(((($(this).val()).split(',').join('') * parada) / 25) * 25).toFixed(6);
 
@@ -1340,9 +1298,14 @@
                                 }, 0);
 
                                 // Update footer
-                                $(api.column(8).footer()).html(total);
+                                //$(api.column(8).footer()).html(total);
 
-                                $('#txtTotCantReq').val(total);
+                                //$('#txtTotCantReq').val(total);
+
+                                //toFixed(6);
+                                $(api.column(8).footer()).html((total).toFixed(2));
+
+                                $('#txtTotCantReq').val((total).toFixed(2));
 
                                 // Total over all pages
                                 total2 = api.column(6).data().reduce(function (a, b) {
@@ -1350,7 +1313,9 @@
                                 }, 0);
 
                                 // Update footer
-                                $(api.column(6).footer()).html(total2);
+                                //$(api.column(6).footer()).html(total2);
+
+                                $(api.column(6).footer()).html((total2).toFixed(2));
                             }
                             ,
                             "rowReorder": {
@@ -1367,56 +1332,31 @@
                             ]
                         });
 
-                        //Agrego filas
-                        //$.each(data.detsOF, function (index, value) {
-                        //    //$('#example2').DataTable().row.add({
-                        //    //    "LineNum": value.LineNum,
-                        //    //    "NuPar": value.NuPar,
-                        //    //    "ItemCode": value.ItemCode,
-                        //    //    "Articulo": value.Articulo,
-                        //    //    "StCompDisCom": value.StCompDisCom,
-                        //    //    "Disp": value.Disp,
-                        //    //    "CantBase": value.Disp > 0.000000 ?
-                        //    //            '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" style="max-width: 50;" />'
-                        //    //        : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" disabled style="max-width: 50;" />'
-                        //    //    ,
-                        //    //    "Sacos": value.Sacos,
-                        //    //    "CantReq": value.CantReq,
-                        //    //    "AlmOr": data.AlmOr,
-                        //    //    "AlmDes": data.AlmDes,
-                        //    //    "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',
-                        //    //}).draw(false);
-
-                        //    $('#example2').DataTable().row.add([
-                        //        value.LineNum,
-                        //        value.NuPar,
-                        //        value.ItemCode,
-                        //        value.Articulo,
-                        //        value.StCompDisCom,
-                        //        value.Disp,
-                        //        value.Disp > 0.000000 ?
-                        //            '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" style="max-width: 50;" />'
-                        //            : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" disabled style="max-width: 50;" />'
-                        //        ,
-                        //        value.Sacos,
-                        //        value.CantReq,
-                        //        data.AlmOr,
-                        //        data.AlmDes,
-                        //        '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',
-                        //    ]).draw(false);
-
-                        //});
-
                     } else {
                         alert(data.Message)
                     }
+
+                    $.each(data.detsOFNV, function (index, value) {
+                        toastr.error('No se pudo importar el código ' + value.ItemCode + ' porque no tiene stock', 'Requisición de Materia Prima');                 
+                    });
+
                 }
             });
 
+
+
+            
+
+
+
+            $('#example3').DataTable().destroy();
             //Obtengo requisiciones
-            var table = $('#example3').DataTable();
+            //var table = $('#example3').DataTable();
+            var table = $('#example3').DataTable({
+                "order": [[0, "desc"]]
+            });
             //Borro todos los datos de la tabla
-            table.clear().draw();
+            //table.clear().draw();
 
             $.ajax({
                 url: "/Requisicion/GetRequisiciones"
@@ -1428,7 +1368,9 @@
                         table.row.add([
                             value.NNuIdRequisicion,
                             value.DocEntryBorrador,
-                            $('#txtOFArt').val(),
+                            value.DocNumProd,                            
+                            value.TotKgPar,
+                            value.KgTot,
                             value.Estado,
                             '<button type="button" class="btn btn-info btn-sm"><i class="fa fas fa-edit" aria - hidden="true" ></i ></button>'
                         ]).draw(false);
@@ -1498,54 +1440,6 @@
                     }).draw(false);
 
                 });
-
-                //$.each(data.detsOF, function (index, value) {
-                //    $('#example2').DataTable().row.add({
-                //        "LineNum": value.LineNum,
-                //        "NuPar": value.NuPar,
-                //        "ItemCode": value.ItemCode,
-                //        "Articulo": value.Articulo,
-                //        "StCompDisCom": value.StCompDisCom,
-                //        "Disp": value.Disp,
-                //        "CantBase": value.Disp > 0.000000 ?
-                //            '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" style="max-width: 50;" />'
-                //            : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" disabled style="max-width: 50;" />'
-                //        ,
-                //        "Sacos": value.Sacos,
-                //        "CantReq": value.CantReq,
-                //        "AlmOr": data.AlmOr,
-                //        "AlmDes": data.AlmDes,
-                //        "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',
-                //    }).draw(false);
-
-                //});
-
-                //$.each(data.detsOF, function (index, value) {
-                //    $('#example2').DataTable().row.add([
-                //        value.LineNum,
-                //        value.NuPar,
-                //        value.ItemCode,
-                //        value.Articulo,
-                //        value.StCompDisCom,
-                //        value.Disp,
-                //        value.Disp > 0.000000 ?
-                //            '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" style="max-width: 50;" />'
-                //            : '<input type="number" step="any" id="CantBase" class="form-control trackInput" name="CantBase" value = "' + value.CantBase + '" disabled style="max-width: 50;" />'
-                //        ,
-                //        value.Sacos,
-                //        value.CantReq,
-                //        data.AlmOr,
-                //        data.AlmDes,
-                //        '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',
-                //    ]).draw(false);
-                //});
-                //var data = table.rows().data();
-                //data.each(function (value, index) {
-                //    var rowData = $('#example2').DataTable().row(index).data();
-                //    rowData.LineNum = +(parseInt(index) + 1);
-                //    $('#example2').DataTable().row(index).data(rowData).draw();
-                //});
-
             }
         });
     });
@@ -1579,11 +1473,12 @@
         $("#txtNNuHorasProduccion").val(data.nnuhorasproduccion);
         $("#txtNVtDiasProduccion").val(data.nvtdiasdeproduccion);
         $("#txtNVtHorasProduccion").val(data.nvthorasproduccion);
+        $("#txtKgCorte").val(data.KgCorte);
         $('#txtComentarios').val(data.itemname);
         $('#txtRemarks').val("Se generó durante Transferencia de componente para Órdenes fabricación " + data.ofsap + "-" + data.itemname);
     }
 
-    $('#btnGenerar').on('click', function () {
+    $('#btnGenerar, #btnGenerar2').on('click', function () {
 
         var objCabReq = {};
         objCabReq.NNuIdRequisicion = $('#txtIdRMP2').val();
@@ -1693,4 +1588,24 @@
             }
         });
     });
+
+    $('#btnImportDet').on('click', function () {
+
+        $.ajax({
+            type: 'GET',
+            url: "/Requisicion/GetReqModal",
+            //data: { NNuIdOF: document.getElementById("txtOFArt").value },
+            data: { NNuIdOF: document.getElementById("txtOFArt").value },
+            dataType: 'html',
+
+        }).done(function (response) {
+            $('.table-placeholder2').html(response);
+            $('#lista_productosModal').modal('show');
+        }
+        ).fail(function () {
+            alert("error");
+        });
+
+    });
+
 </script>

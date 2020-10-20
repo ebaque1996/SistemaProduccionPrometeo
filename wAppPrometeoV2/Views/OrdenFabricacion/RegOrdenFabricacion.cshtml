@@ -544,7 +544,7 @@
 
 
         $('#btnBusqueda').click(function () {
-
+            
             //if (document.getElementById("txtProductoPadre").value != "") {
             //    if ($(txtSelectMaquina).select2('data') != null) {
 
@@ -855,23 +855,36 @@
 
         });
 
-
-
-
         function RefreshTable() {
-
 
             var table = $('#example2').DataTable();
             table
                 .clear()
                 .draw();
 
-
             $("#txtSelectMaquina").select2("val", "");
             document.getElementById('txtMaquina').value = null;
 
             $("#txtProductoPadre").select2("val", "");
             document.getElementById('txtProdPadre').value = null;
+
+            $("#txtMolde").select2("val", "");
+            document.getElementById('txtMol').value = null;
+
+            $("#txtSelectMaquina2").select2("val", "");
+            document.getElementById('txtMaquina2').value = null;
+
+            $("#txtSelectConsProd").select2("val", "");
+            document.getElementById('txtConsProd').value = null;
+
+            var date = new Date();
+            date.setDate(date.getDate());
+            var fechacontab = moment(date).format('YYYY-MM-DD');
+
+            document.getElementById('txFechaOF').value = fechacontab;
+
+            document.getElementById('txtCantidadCab').value = '';
+            
         }
 
         function doalert(checkboxElem) {

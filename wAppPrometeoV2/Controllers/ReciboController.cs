@@ -12,6 +12,8 @@ using wAppPrometeoV2.Models;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Net.NetworkInformation;
+using System.Data.SqlClient;
+using System.Configuration;
 
 namespace wAppPrometeoV2.Controllers
 {
@@ -506,31 +508,77 @@ namespace wAppPrometeoV2.Controllers
                     //Guardo cabecera en base
                     dbReciboContext.SaveChanges();
 
-                    //Detalles
-                    //Detalle parametros
+                    string strConnSQL = string.Empty;
+                    strConnSQL = ConfigurationManager.ConnectionStrings["Prometeo"].ConnectionString;
 
-                    //Borro todas los parametros del recibo
-                    string query = "Delete from TblProDetParamReciboProd where NNuIdRecibo = " + recibo.NNuIdRecibo;
-                    GlobalSQL.objSQL.TraerValorEscalarSql(query);
-
-                    //Agrego todos los registros de la tabla
-                    if (detParam != null)
+                    using (var con = new SqlConnection(strConnSQL))
                     {
-                        PrometeoEntities dbContextParam2 = new PrometeoEntities();
+                        con.Open();
 
-                        int secParam = 1;
-                        foreach (var item in detParam)
+                        using (SqlCommand cmd = new SqlCommand("exec sppDelInsParamRecibProd @list", con))
                         {
-                            item.NNuIdRecibo = recibo.NNuIdRecibo;
-                            item.NNuSecuencia = secParam;
-                            item.NNuIdOF = recibo.NNuIdOF;
-                            dbContextParam2.Entry(item).State = EntityState.Added;
-                            dbContextParam2.TblProDetParamReciboProd.Add(item);
-                            secParam++;
+                            using (var table = new DataTable())
+                            {
+                                table.Columns.Add("NNuIdRecibo", typeof(long));
+                                table.Columns.Add("NNuIdOF", typeof(long));
+                                table.Columns.Add("NNuSecuencia", typeof(int));
+                                table.Columns.Add("NNuPesoNeto", typeof(decimal));
+                                table.Columns.Add("NNuPesoBruto", typeof(decimal));
+                                table.Columns.Add("NNuCiclo", typeof(decimal));
+
+                                int secParam = 1;
+                                foreach (var item in detParam)
+                                {
+                                    table.Rows.Add(recibo.NNuIdRecibo, recibo.NNuIdOF, secParam, item.NNuPesoNeto, item.NNuPesoBruto, item.NNuCiclo);
+                                    secParam++;
+                                }
+     
+                                var pList = new SqlParameter("@list", SqlDbType.Structured);
+                                pList.TypeName = "dbo.ParamRecibProdList";
+                                pList.Value = table;
+
+                                cmd.Parameters.Add(pList);
+                               
+                                var dr = cmd.ExecuteReader();
+                            }
                         }
 
-                        dbContextParam2.SaveChanges();
+                        con.Close();
                     }
+
+
+                    ////Detalles
+                    ////Detalle parametros
+
+                    ////Borro todas los parametros del recibo
+                    //string query = "Delete from TblProDetParamReciboProd where NNuIdRecibo = " + recibo.NNuIdRecibo;
+                    //GlobalSQL.objSQL.TraerValorEscalarSql(query);
+
+                    ////Agrego todos los registros de la tabla
+                    //if (detParam != null)
+                    //{
+                    //    PrometeoEntities dbContextParam2 = new PrometeoEntities();
+
+                    //    int secParam = 1;
+                    //    foreach (var item in detParam)
+                    //    {
+                    //        item.NNuIdRecibo = recibo.NNuIdRecibo;
+                    //        item.NNuSecuencia = secParam;
+                    //        item.NNuIdOF = recibo.NNuIdOF;
+                    //        dbContextParam2.Entry(item).State = EntityState.Added;
+                    //        dbContextParam2.TblProDetParamReciboProd.Add(item);
+                    //        secParam++;
+                    //    }
+
+                    //    dbContextParam2.SaveChanges();
+                    //}
+
+
+
+
+
+
+
 
                     //La funcionalidad sera la siguiente: Borro todos las uni malas existentes del recibo y vuelvo a agregar los que estan en pantalla
                     //con el fin de regenerar las secuencias para cada registro

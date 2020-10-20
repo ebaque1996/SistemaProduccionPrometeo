@@ -422,17 +422,36 @@ namespace wAppPrometeoV2.Clases
             conn.Open();
             GetVariables();
 
+            //string sQuery = string.Empty;
+            //sQuery = string.Concat(sQuery, "Select ");
+            //sQuery = string.Concat(sQuery, '\u0022', "DocEntry", '\u0022', ',', "case");
+            //sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='Y' then 'Autorizado'");
+            //sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='W' then 'Pendiente'");
+            //sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='-' then 'Generado'");
+            //sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='N' then 'Rechazado'", " end as Status");
+            //sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, '\u0022', "ODRF", '\u0022');
+            //sQuery = string.Concat(sQuery, " where ", '\u0022', "DocEntry", '\u0022');
+            //sQuery = string.Concat(sQuery, " in (", docsEntryBorr, ")");
+
             string sQuery = string.Empty;
-            sQuery = string.Concat(sQuery, "Select ");
+            sQuery = string.Concat(sQuery, "Select T0.");
             sQuery = string.Concat(sQuery, '\u0022', "DocEntry", '\u0022', ',', "case");
-            sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='Y' then 'Autorizado'");
-            sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='W' then 'Pendiente'");
-            sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='-' then 'Generado'");
-            sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='N' then 'Rechazado'", " end as Status");
+            sQuery = string.Concat(sQuery, " when T0.", '\u0022', "WddStatus", '\u0022', "='Y' then 'Autorizado'");
+            sQuery = string.Concat(sQuery, " when T0.", '\u0022', "WddStatus", '\u0022', "='W' then 'Pendiente'");
+            sQuery = string.Concat(sQuery, " when T0.", '\u0022', "WddStatus", '\u0022', "='-' then 'Generado'");
+            sQuery = string.Concat(sQuery, " when T0.", '\u0022', "WddStatus", '\u0022', "='N' then 'Rechazado'", " end as Status");
+
+            sQuery = string.Concat(sQuery, ',', " IFNULL(T1.", '\u0022', "DocNum", '\u0022', ",0) as DocNumProd");
+
             sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
-            sQuery = string.Concat(sQuery, '\u0022', "ODRF", '\u0022');
-            sQuery = string.Concat(sQuery, " where ", '\u0022', "DocEntry", '\u0022');
-            sQuery = string.Concat(sQuery, " in (", docsEntryBorr, ")");         
+            sQuery = string.Concat(sQuery, '\u0022', "ODRF", '\u0022', " T0");
+
+            sQuery = string.Concat(sQuery, " left join ", '\u0022', CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "OWTR", '\u0022', " T1 on T0.", '\u0022', "DocEntry", '\u0022', " = T1.", '\u0022', "draftKey", '\u0022');
+
+            sQuery = string.Concat(sQuery, " where T0.", '\u0022', "DocEntry", '\u0022');
+            sQuery = string.Concat(sQuery, " in (", docsEntryBorr, ")");
 
             HanaCommand cmd = new HanaCommand(sQuery, conn);
             HanaDataAdapter da = new HanaDataAdapter(cmd);
@@ -442,7 +461,7 @@ namespace wAppPrometeoV2.Clases
             return dtsConsulta;
         }
 
-        public static DataSet GetItemDataForItemCode(string itemcode)
+        public static DataSet GetItemDataForItemCode(string itemcode, string WhsCode)
         {
             DataSet dtsConsulta = new DataSet();
             string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
@@ -460,20 +479,57 @@ namespace wAppPrometeoV2.Clases
             sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpCod", '\u0022', ',');
             sQuery = string.Concat(sQuery, "b.");
             sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpNam", '\u0022', ',');
-            sQuery = string.Concat(sQuery, "a.",'\u0022', "OnHand", '\u0022', ',');
-            sQuery = string.Concat(sQuery, "a.", '\u0022', "IsCommited", '\u0022', ',', '(');
-            sQuery = string.Concat(sQuery, "a.", '\u0022', "OnHand", '\u0022', '+');
-            sQuery = string.Concat(sQuery, "a.", '\u0022', "OnOrder", '\u0022', ')', '-');
-            sQuery = string.Concat(sQuery, "a.", '\u0022', "IsCommited", '\u0022');
-            sQuery = string.Concat(sQuery, " as Disp", ',', "a.",'\u0022', "OnOrder", '\u0022');
+            sQuery = string.Concat(sQuery, "c.", '\u0022', "OnHand", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "c.", '\u0022', "IsCommited", '\u0022', ',', '(');
+            sQuery = string.Concat(sQuery, "c.", '\u0022', "OnHand", '\u0022', '+');
+            sQuery = string.Concat(sQuery, "c.", '\u0022', "OnOrder", '\u0022', ')', '-');
+            sQuery = string.Concat(sQuery, "c.", '\u0022', "IsCommited", '\u0022');
+            sQuery = string.Concat(sQuery, " as Disp", ',', "c.", '\u0022', "OnOrder", '\u0022');
             sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
             sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022', " a inner join ");
             sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
             sQuery = string.Concat(sQuery, '\u0022', "OITB", '\u0022', " b on a.");
             sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpCod", '\u0022', " = b.");
-            sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpCod", '\u0022');
+            sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpCod", '\u0022', " inner join ");
+
+            sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "OITW", '\u0022', " c on a.");
+            sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', " = c.");
+            sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022');
+
             sQuery = string.Concat(sQuery, " where a.", '\u0022', "ItemCode", '\u0022');
             sQuery = string.Concat(sQuery, " ='", itemcode, "'");
+
+            if (WhsCode != "")
+            {
+                sQuery = string.Concat(sQuery, " and c.", '\u0022', "WhsCode", '\u0022', " = '", WhsCode, "'");
+            }
+
+
+            //string sQuery = string.Empty;
+            //sQuery = string.Concat(sQuery, "Select ");
+            //sQuery = string.Concat(sQuery, "a.");
+            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "a.");
+            //sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "a.");
+            //sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpCod", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpNam", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "a.",'\u0022', "OnHand", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "a.", '\u0022', "IsCommited", '\u0022', ',', '(');
+            //sQuery = string.Concat(sQuery, "a.", '\u0022', "OnHand", '\u0022', '+');
+            //sQuery = string.Concat(sQuery, "a.", '\u0022', "OnOrder", '\u0022', ')', '-');
+            //sQuery = string.Concat(sQuery, "a.", '\u0022', "IsCommited", '\u0022');
+            //sQuery = string.Concat(sQuery, " as Disp", ',', "a.",'\u0022', "OnOrder", '\u0022');
+            //sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022', " a inner join ");
+            //sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, '\u0022', "OITB", '\u0022', " b on a.");
+            //sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpCod", '\u0022', " = b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpCod", '\u0022');
+            //sQuery = string.Concat(sQuery, " where a.", '\u0022', "ItemCode", '\u0022');
+            //sQuery = string.Concat(sQuery, " ='", itemcode, "'");
 
             HanaCommand cmd = new HanaCommand(sQuery, conn);
             HanaDataAdapter da = new HanaDataAdapter(cmd);
@@ -599,7 +655,7 @@ namespace wAppPrometeoV2.Clases
             return dtsConsulta;
         }
 
-        public static DataSet GetArticulosPorFam(string familias, string text)
+        public static DataSet GetArticulosPorFam(string familias, string text, string WhsCode)
         {
             DataSet dtsConsulta = new DataSet();
             string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
@@ -608,25 +664,59 @@ namespace wAppPrometeoV2.Clases
             GetVariables();
 
             string sQuery = string.Empty;
-            sQuery = string.Concat(sQuery, "Select ");
-            sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', ',');
-            sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ',');
-            sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', ',');
-            sQuery = string.Concat(sQuery, '\u0022', "IsCommited", '\u0022', ',','(');
-            sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', '+');
-            sQuery = string.Concat(sQuery, '\u0022', "OnOrder", '\u0022', ')', '-');
+            sQuery = string.Concat(sQuery, "Select a.");
+            sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', ", a.");
+            sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ", b.");
+            sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', ", b.");
+            sQuery = string.Concat(sQuery, '\u0022', "IsCommited", '\u0022', ',', "(b.");
+            sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', "+ b.");
+            sQuery = string.Concat(sQuery, '\u0022', "OnOrder", '\u0022', ')', "- b.");
             sQuery = string.Concat(sQuery, '\u0022', "IsCommited", '\u0022');
-            sQuery = string.Concat(sQuery, " as Disp", ',', '\u0022', "OnOrder", '\u0022', " From ", '\u0022', CompanyDB, '\u0022', ".");
-            sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022');
-            sQuery = string.Concat(sQuery, " where ", '\u0022', "U_CODFMLA", '\u0022');
+            sQuery = string.Concat(sQuery, " as Disp", ", b.", '\u0022', "OnOrder", '\u0022', " From ", '\u0022', CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022', " a inner join ");
+
+
+            sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "OITW", '\u0022', " b on a.");
+            sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', " = b.");
+            sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022');
+
+
+            sQuery = string.Concat(sQuery, " where a.", '\u0022', "U_CODFMLA", '\u0022');
             sQuery = string.Concat(sQuery, " in(", familias, ")");
             if (text != "")
             {
-                sQuery = string.Concat(sQuery, " and (", '\u0022', "ItemCode", '\u0022', " like ");
-                sQuery = string.Concat(sQuery, "'%", text , "%'");
-                sQuery = string.Concat(sQuery, " or ", '\u0022', "ItemName", '\u0022', " like ");
+                sQuery = string.Concat(sQuery, " and (a.", '\u0022', "ItemCode", '\u0022', " like ");
+                sQuery = string.Concat(sQuery, "'%", text, "%'");
+                sQuery = string.Concat(sQuery, " or a.", '\u0022', "ItemName", '\u0022', " like ");
                 sQuery = string.Concat(sQuery, "'%", text, "%')");
             }
+
+            if (WhsCode != "")
+            {
+                sQuery = string.Concat(sQuery, " and b.", '\u0022', "WhsCode", '\u0022', " = '", WhsCode, "'");
+            }
+
+            //string sQuery = string.Empty;
+            //sQuery = string.Concat(sQuery, "Select ");
+            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, '\u0022', "IsCommited", '\u0022', ',','(');
+            //sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', '+');
+            //sQuery = string.Concat(sQuery, '\u0022', "OnOrder", '\u0022', ')', '-');
+            //sQuery = string.Concat(sQuery, '\u0022', "IsCommited", '\u0022');
+            //sQuery = string.Concat(sQuery, " as Disp", ',', '\u0022', "OnOrder", '\u0022', " From ", '\u0022', CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022');
+            //sQuery = string.Concat(sQuery, " where ", '\u0022', "U_CODFMLA", '\u0022');
+            //sQuery = string.Concat(sQuery, " in(", familias, ")");
+            //if (text != "")
+            //{
+            //    sQuery = string.Concat(sQuery, " and (", '\u0022', "ItemCode", '\u0022', " like ");
+            //    sQuery = string.Concat(sQuery, "'%", text , "%'");
+            //    sQuery = string.Concat(sQuery, " or ", '\u0022', "ItemName", '\u0022', " like ");
+            //    sQuery = string.Concat(sQuery, "'%", text, "%')");
+            //}
 
             HanaCommand cmd = new HanaCommand(sQuery, conn);
             HanaDataAdapter da = new HanaDataAdapter(cmd);
@@ -637,7 +727,7 @@ namespace wAppPrometeoV2.Clases
             return dtsConsulta;
         }
 
-        public static DataSet GetInvPorItemCode(string ItemCodes)
+        public static DataSet GetInvPorItemCode(string ItemCodes, string WhsCode)
         {
             DataSet dtsConsulta = new DataSet();
             string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
@@ -648,28 +738,37 @@ namespace wAppPrometeoV2.Clases
             string sQuery = string.Empty;
             sQuery = string.Concat(sQuery, "Select ");
             sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ',');
             sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', ',');
             sQuery = string.Concat(sQuery, '\u0022', "IsCommited", '\u0022', ',', '(');
             sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', '+');
             sQuery = string.Concat(sQuery, '\u0022', "OnOrder", '\u0022', ')', '-');
             sQuery = string.Concat(sQuery, '\u0022', "IsCommited", '\u0022');
             sQuery = string.Concat(sQuery, " as Disp", ',', '\u0022', "OnOrder", '\u0022', " From ", '\u0022', CompanyDB, '\u0022', ".");
-            sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022');
-            if (ItemCodes != "")
+            sQuery = string.Concat(sQuery, '\u0022', "OITW", '\u0022');
+            //sQuery = string.Concat(sQuery, " where ", '\u0022', "WhsCode", '\u0022');
+            sQuery = string.Concat(sQuery, " where ", '\u0022', "ItemCode", '\u0022');
+            sQuery = string.Concat(sQuery, " in(", ItemCodes, ")");
+            if (WhsCode != "")
             {
-                sQuery = string.Concat(sQuery, " where ", '\u0022', "ItemCode", '\u0022');
-                sQuery = string.Concat(sQuery, " in(", ItemCodes, ")");
+                sQuery = string.Concat(sQuery, " and ", '\u0022', "WhsCode", '\u0022', " = '", WhsCode, "'");
+                //sQuery = string.Concat(sQuery, " in(", ItemCodes, ")");
             }
 
-            //sQuery = string.Concat(sQuery, " where ", '\u0022', "U_CODFMLA", '\u0022');
-            //sQuery = string.Concat(sQuery, " in(", familias, ")");
-            //if (text != "")
+
+            //string sQuery = string.Empty;
+            //sQuery = string.Concat(sQuery, "Select ");
+            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, '\u0022', "IsCommited", '\u0022', ',', '(');
+            //sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', '+');
+            //sQuery = string.Concat(sQuery, '\u0022', "OnOrder", '\u0022', ')', '-');
+            //sQuery = string.Concat(sQuery, '\u0022', "IsCommited", '\u0022');
+            //sQuery = string.Concat(sQuery, " as Disp", ',', '\u0022', "OnOrder", '\u0022', " From ", '\u0022', CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022');
+            //if (ItemCodes != "")
             //{
-            //    sQuery = string.Concat(sQuery, " and (", '\u0022', "ItemCode", '\u0022', " like ");
-            //    sQuery = string.Concat(sQuery, "'%", text, "%'");
-            //    sQuery = string.Concat(sQuery, " or ", '\u0022', "ItemName", '\u0022', " like ");
-            //    sQuery = string.Concat(sQuery, "'%", text, "%')");
+            //    sQuery = string.Concat(sQuery, " where ", '\u0022', "ItemCode", '\u0022');
+            //    sQuery = string.Concat(sQuery, " in(", ItemCodes, ")");
             //}
 
             HanaCommand cmd = new HanaCommand(sQuery, conn);
@@ -716,44 +815,13 @@ namespace wAppPrometeoV2.Clases
             return dtsConsulta;
         }
 
-        public static DataSet GetDetallesLM(string itemCode, string familias)
+        public static DataSet GetDetallesLM(string itemCode, string familias/*, string WhsCode*/)
         {
             DataSet dtsConsulta = new DataSet();
             string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
             HanaConnection conn = new HanaConnection(ConnectionStrinHANA);
             conn.Open();
             GetVariables();
-
-            //string sQuery = string.Empty;
-            //sQuery = string.Concat(sQuery, "Select ");
-            //sQuery = string.Concat(sQuery, "a.");
-            //sQuery = string.Concat(sQuery, '\u0022', "DocEntry", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "a.");
-            //sQuery = string.Concat(sQuery, '\u0022', "DocNum", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "a.");
-            //sQuery = string.Concat(sQuery, '\u0022', "Status", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "LineNum", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "BaseQty", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "wareHouse", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "c.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022');
-            //sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
-            //sQuery = string.Concat(sQuery, '\u0022', "OWOR", '\u0022', " a inner join ");
-            //sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
-            //sQuery = string.Concat(sQuery, '\u0022', "WOR1", '\u0022', " b on a.");
-            //sQuery = string.Concat(sQuery, '\u0022', "DocEntry", '\u0022', " = b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "DocEntry", '\u0022', " left join ");
-            //sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
-            //sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022', " c on b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', " = c.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022');
-            //sQuery = string.Concat(sQuery, " where a.", '\u0022', "DocEntry", '\u0022');
-            //sQuery = string.Concat(sQuery, " in (", docsentrysap, ")");
 
             string sQuery = string.Empty;
             sQuery = string.Concat(sQuery, "Select ");
@@ -774,7 +842,7 @@ namespace wAppPrometeoV2.Clases
             sQuery = string.Concat(sQuery, "c.", '\u0022', "IsCommited", '\u0022', ',', '(');
             sQuery = string.Concat(sQuery, "c.", '\u0022', "OnHand", '\u0022', '+');
             sQuery = string.Concat(sQuery, "c.", '\u0022', "OnOrder", '\u0022', ')', '-');
-            sQuery = string.Concat(sQuery, "c.", '\u0022', "IsCommited", '\u0022');            
+            sQuery = string.Concat(sQuery, "c.", '\u0022', "IsCommited", '\u0022');
             sQuery = string.Concat(sQuery, " as Disp", ',');
             sQuery = string.Concat(sQuery, "c.", '\u0022', "OnOrder", '\u0022');
             sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
@@ -785,10 +853,165 @@ namespace wAppPrometeoV2.Clases
             sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022');
             sQuery = string.Concat(sQuery, " where b.", '\u0022', "Father", '\u0022');
             sQuery = string.Concat(sQuery, " in (", itemCode, ")");
-            if (familias !="")
+
+            if (familias != "")
             {
                 sQuery = string.Concat(sQuery, " and c.", '\u0022', "U_CODFMLA", '\u0022', " in(", familias, ")");
             }
+
+            sQuery = string.Concat(sQuery, " order by ", '\u0022', "LineNum", '\u0022');
+
+            //string sQuery = string.Empty;
+            //sQuery = string.Concat(sQuery, "Select ");
+            //sQuery = string.Concat(sQuery, "b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "Father", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "ChildNum", '\u0022', " ", '\u0022', "LineNum", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "Code", '\u0022', " ", '\u0022', "ItemCode", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "Quantity", '\u0022', " ", '\u0022', "BaseQty", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "Warehouse", '\u0022', " ", '\u0022', "Warehouse", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "c.");
+            //sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "d.");
+            //sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "d.", '\u0022', "IsCommited", '\u0022', ',', '(');
+            //sQuery = string.Concat(sQuery, "d.", '\u0022', "OnHand", '\u0022', '+');
+            //sQuery = string.Concat(sQuery, "d.", '\u0022', "OnOrder", '\u0022', ')', '-');
+            //sQuery = string.Concat(sQuery, "d.", '\u0022', "IsCommited", '\u0022');
+            //sQuery = string.Concat(sQuery, " as Disp", ',');
+            //sQuery = string.Concat(sQuery, "d.", '\u0022', "OnOrder", '\u0022');
+            //sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, '\u0022', "ITT1", '\u0022', " b inner join ");
+            //sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022', " c on b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "Code", '\u0022', " = c.");
+            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', " inner join ");
+
+            //sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, '\u0022', "OITW", '\u0022', " d on b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "Code", '\u0022', " = d.");
+            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022');
+
+            //sQuery = string.Concat(sQuery, " where b.", '\u0022', "Father", '\u0022');
+            //sQuery = string.Concat(sQuery, " in (", itemCode, ")");
+
+            //if (familias != "")
+            //{
+            //    sQuery = string.Concat(sQuery, " and c.", '\u0022', "U_CODFMLA", '\u0022', " in(", familias, ")");
+            //}
+
+            //if (WhsCode != "")
+            //{
+            //    sQuery = string.Concat(sQuery, " and d.", '\u0022', "WhsCode", '\u0022', " = '", WhsCode, "'");
+            //}
+
+            //sQuery = string.Concat(sQuery, " order by ", '\u0022', "LineNum", '\u0022');
+
+            HanaCommand cmd = new HanaCommand(sQuery, conn);
+            HanaDataAdapter da = new HanaDataAdapter(cmd);
+            da.Fill(dtsConsulta);
+
+            conn.Close();
+
+            return dtsConsulta;
+        }
+
+        public static DataSet GetDetallesLMReq(string itemCode, string familias, string WhsCode)
+        {
+            DataSet dtsConsulta = new DataSet();
+            string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
+            HanaConnection conn = new HanaConnection(ConnectionStrinHANA);
+            conn.Open();
+            GetVariables();
+
+            //string sQuery = string.Empty;
+            //sQuery = string.Concat(sQuery, "Select ");
+            //sQuery = string.Concat(sQuery, "b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "Father", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "ChildNum", '\u0022', " ", '\u0022', "LineNum", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "Code", '\u0022', " ", '\u0022', "ItemCode", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "Quantity", '\u0022', " ", '\u0022', "BaseQty", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "Warehouse", '\u0022', " ", '\u0022', "Warehouse", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "c.");
+            //sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "c.");
+            //sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', ',');
+            //sQuery = string.Concat(sQuery, "c.", '\u0022', "IsCommited", '\u0022', ',', '(');
+            //sQuery = string.Concat(sQuery, "c.", '\u0022', "OnHand", '\u0022', '+');
+            //sQuery = string.Concat(sQuery, "c.", '\u0022', "OnOrder", '\u0022', ')', '-');
+            //sQuery = string.Concat(sQuery, "c.", '\u0022', "IsCommited", '\u0022');            
+            //sQuery = string.Concat(sQuery, " as Disp", ',');
+            //sQuery = string.Concat(sQuery, "c.", '\u0022', "OnOrder", '\u0022');
+            //sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, '\u0022', "ITT1", '\u0022', " b inner join ");
+            //sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022', " c on b.");
+            //sQuery = string.Concat(sQuery, '\u0022', "Code", '\u0022', " = c.");
+            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022');
+            //sQuery = string.Concat(sQuery, " where b.", '\u0022', "Father", '\u0022');
+            //sQuery = string.Concat(sQuery, " in (", itemCode, ")");
+
+            //if (familias !="")
+            //{
+            //    sQuery = string.Concat(sQuery, " and c.", '\u0022', "U_CODFMLA", '\u0022', " in(", familias, ")");
+            //}            
+
+            //sQuery = string.Concat(sQuery, " order by ", '\u0022', "LineNum", '\u0022');
+
+            string sQuery = string.Empty;
+            sQuery = string.Concat(sQuery, "Select ");
+            sQuery = string.Concat(sQuery, "b.");
+            sQuery = string.Concat(sQuery, '\u0022', "Father", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "b.");
+            sQuery = string.Concat(sQuery, '\u0022', "ChildNum", '\u0022', " ", '\u0022', "LineNum", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "b.");
+            sQuery = string.Concat(sQuery, '\u0022', "Code", '\u0022', " ", '\u0022', "ItemCode", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "b.");
+            sQuery = string.Concat(sQuery, '\u0022', "Quantity", '\u0022', " ", '\u0022', "BaseQty", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "b.");
+            sQuery = string.Concat(sQuery, '\u0022', "Warehouse", '\u0022', " ", '\u0022', "Warehouse", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "c.");
+            sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "d.");
+            sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "d.", '\u0022', "IsCommited", '\u0022', ',', '(');
+            sQuery = string.Concat(sQuery, "d.", '\u0022', "OnHand", '\u0022', '+');
+            sQuery = string.Concat(sQuery, "d.", '\u0022', "OnOrder", '\u0022', ')', '-');
+            sQuery = string.Concat(sQuery, "d.", '\u0022', "IsCommited", '\u0022');
+            sQuery = string.Concat(sQuery, " as Disp", ',');
+            sQuery = string.Concat(sQuery, "d.", '\u0022', "OnOrder", '\u0022');
+            sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "ITT1", '\u0022', " b inner join ");
+            sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022', " c on b.");
+            sQuery = string.Concat(sQuery, '\u0022', "Code", '\u0022', " = c.");
+            sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', " inner join ");
+
+            sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "OITW", '\u0022', " d on b.");
+            sQuery = string.Concat(sQuery, '\u0022', "Code", '\u0022', " = d.");
+            sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022');
+
+            sQuery = string.Concat(sQuery, " where b.", '\u0022', "Father", '\u0022');
+            sQuery = string.Concat(sQuery, " in (", itemCode, ")");
+
+            if (familias != "")
+            {
+                sQuery = string.Concat(sQuery, " and c.", '\u0022', "U_CODFMLA", '\u0022', " in(", familias, ")");
+            }
+
+            if (WhsCode != "")
+            {
+                sQuery = string.Concat(sQuery, " and d.", '\u0022', "WhsCode", '\u0022', " = '", WhsCode, "'");
+            }
+
             sQuery = string.Concat(sQuery, " order by ", '\u0022', "LineNum", '\u0022');
 
             HanaCommand cmd = new HanaCommand(sQuery, conn);
@@ -799,7 +1022,7 @@ namespace wAppPrometeoV2.Clases
 
             return dtsConsulta;
         }
-    
+
         public static DataSet GetDataMolde(string CCiMolde)
         {
             DataSet dtsConsulta = new DataSet();

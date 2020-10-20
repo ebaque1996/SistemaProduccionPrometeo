@@ -440,6 +440,8 @@
     <Content Include="Content\DataTables\DataTables-1.10.20\dataTables.editor.js" />
     <Content Include="Content\DataTables\DataTables-1.10.20\dataTables.editor.min.js" />
     <Content Include="Content\DataTables\DataTables-1.10.20\editor.jqueryui.js" />
+    <Content Include="Content\DataTables\DataTables-1.10.20\images\details_close.png" />
+    <Content Include="Content\DataTables\DataTables-1.10.20\images\details_open.png" />
     <Content Include="Content\DataTables\DataTables-1.10.20\images\sort_asc.png" />
     <Content Include="Content\DataTables\DataTables-1.10.20\images\sort_asc_disabled.png" />
     <Content Include="Content\DataTables\DataTables-1.10.20\images\sort_both.png" />
@@ -1094,6 +1096,7 @@
     <Content Include="Views\Partial\OrdenFabricacion\_DetOFsRegistradas.cshtml" />
     <Content Include="Views\Partial\OrdenFabricacion\_DetOFsRegistradasPorMaq.cshtml" />
     <Content Include="Views\Partial\MaquinaArticulo\_EditaRelaMaqMol.cshtml" />
+    <Content Include="Views\Partial\Requisicion\_ImportDet.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

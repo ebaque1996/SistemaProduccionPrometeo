@@ -77,7 +77,8 @@ namespace wAppPrometeoV2.Controllers
                           }).ToList();
 
             //Obtengo una lista solo con los docentry de las of de sap planificadas o liberadas
-            var docEntrys = ofsSap.Where(x => x.Status == "P" || x.Status == "L").Select(x => x.DocEntry).ToList();
+            //var docEntrys = ofsSap.Where(x => x.Status == "P" || x.Status == "L").Select(x => x.DocEntry).ToList();
+            var docEntrys = ofsSap.Where(x => x.Status == "P" || x.Status == "R").Select(x => x.DocEntry).ToList();
 
             //Considero en la lista final a mostrar solo las of que esten planificadas o liberadas en sap
             ordenesFab = ordenesFab.Where(x => docEntrys.Contains(Convert.ToInt32(x.DocEntry))).ToList();
@@ -116,7 +117,7 @@ namespace wAppPrometeoV2.Controllers
                 string maquina = ordenes.FirstOrDefault().maquina;
 
                 //Consultar grupo de articulo en sap
-                DataSet dsGrupoArt = Globals.GetItemDataForItemCode(ordenes.FirstOrDefault().itemcode);
+                DataSet dsGrupoArt = Globals.GetItemDataForItemCode(ordenes.FirstOrDefault().itemcode, "");
                 DataTable dtgrupoArt = dsGrupoArt.Tables[0];
                 DataRow rowgrupoArt = dtgrupoArt.Rows[0];
                 string grupoart = rowgrupoArt["ItmsGrpNam"].ToString();
@@ -137,6 +138,17 @@ namespace wAppPrometeoV2.Controllers
                     almOr = "103";
                     almDes = "105";
                 }
+
+                //Obtengo el corte del ultimo recibo de la of
+                var consKgCor = (from rec in db.TblProDetReciboProduccion.AsNoTracking()
+                              where rec.NNuIdOF == idof && rec.CCeReciboProduccion == "A"
+                              orderby rec.NNuSecuencia descending
+                              select new
+                              {
+                                  rec.NVtKgCorte
+                              }).FirstOrDefault();
+
+                decimal KgCorteRec = consKgCor != null ? Convert.ToDecimal(consKgCor.NVtKgCorte) : Convert.ToDecimal(0.00);
 
                 //Consulto si existen requisiciones de esa OF del tipo consultado, si no existe cargo los articulos de la lista de materiales dependiendo del tipo
                 //caso contrario cargo el detalle de la ultima req de la of de ese tipo
@@ -169,6 +181,18 @@ namespace wAppPrometeoV2.Controllers
                     AlmOr = default(string)
                                                                  ,
                     AlmDes = default(string)
+                }).ToList();
+
+                var listDatosInv = new List<object>().Select(t => new {                   
+                    ItemCode = default(string)
+                                                                 ,
+                    OnHand = default(decimal)
+                                                                 ,
+                    IsCommited = default(decimal)
+                                                                 ,
+                    Disp = default(decimal)
+                                                                 ,
+                    OnOrder = default(decimal)                                                                
                 }).ToList();
 
                 List<TblPrCabRequisicion> consReq = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdOF == idof && x.CTpRequisicion == tiporeq.ToString()).ToList();
@@ -220,18 +244,30 @@ namespace wAppPrometeoV2.Controllers
 
                     //Consultar detalles de la OF
                     //DataSet dsDetsOF = Globals.GetDetallesOFReq(ordenes.FirstOrDefault().docentry.ToString());
-                    DataSet dsDetsOF = Globals.GetDetallesLM("'" + ordenes.FirstOrDefault().itemcode.ToString() + "'", fmlas);
+                    DataSet dsDetsOF = Globals.GetDetallesLMReq("'" + ordenes.FirstOrDefault().itemcode.ToString() + "'", fmlas, "101");                    
 
                     //fmlas = fmlas != "" ? fmlas.Substring(0, fmlas.Length - 1) : "";
                     DataTable dtDetsOF = dsDetsOF.Tables[0];
 
+                    //Lleno en esta lista los articulos con inventario igual o menor a cero para presentar como advertencia
+                    listDatosInv = (from row2 in dtDetsOF.AsEnumerable()
+                                    where row2.Field<decimal>("Disp") <= 0
+                                    select new
+                                    {
+                                        ItemCode = row2.Field<string>("ItemCode"),
+                                        OnHand = row2.Field<decimal>("OnHand"),
+                                        IsCommited = row2.Field<decimal>("IsCommited"),
+                                        Disp = row2.Field<decimal>("Disp"),
+                                        OnOrder = row2.Field<decimal>("OnOrder"),
+                                    }).ToList();
+
                     var intu = 1;
                     //var intu2 = 1;
                     detsOF = (from row2 in dtDetsOF.AsEnumerable()
+                              where row2.Field<decimal>("Disp") > 0
                               select new
                               {
                                   LineNum = intu++,
-                                  //Numeral = intu2++,
                                   ItemCode = row2.Field<string>("ItemCode"),
                                   Articulo = row2.Field<string>("ItemName"),
                                   OnHand = row2.Field<decimal>("OnHand"),
@@ -240,8 +276,7 @@ namespace wAppPrometeoV2.Controllers
                                   OnOrder = row2.Field<decimal>("OnOrder"),
                                   StCompDisCom = row2.Field<decimal>("OnHand").ToString() + " | " + row2.Field<decimal>("IsCommited").ToString() + " | " + row2.Field<decimal>("Disp").ToString() + " | " + row2.Field<decimal>("OnOrder").ToString(),
                                   NuPar = "1",
-                                  //CantBase = row2.Field<decimal>("BaseQty"),
-                                  CantBase = row2.Field<decimal>("Disp") > 0 ? row2.Field<decimal>("BaseQty") : Convert.ToDecimal(0.00),
+                                  CantBase = row2.Field<decimal>("BaseQty"),
                                   Sacos = Convert.ToDecimal(0.00),
                                   CantReq = Convert.ToDecimal(0.00),
                                   AlmOr = almOr,
@@ -250,8 +285,15 @@ namespace wAppPrometeoV2.Controllers
                 }
                 else
                 {
-                    int ultimaReq = consReq.Max(y => y.NNuIdRequisicion);
-                    List<TblPrDetRequisicion> detallesReq = db.TblPrDetRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == ultimaReq).OrderBy(y => y.LineNum).ToList();
+                    //int ultimaReq = consReq.Max(y => y.NNuIdRequisicion);
+                    //List<TblPrDetRequisicion> detallesReq = db.TblPrDetRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == ultimaReq).OrderBy(y => y.LineNum).ToList();
+
+                    var detallesReq = (from cab in db.TblPrCabRequisicion.AsNoTracking()
+                                       join det in db.TblPrDetRequisicion on cab.NNuIdRequisicion equals det.NNuIdRequisicion
+                                       where cab.NNuIdOF == idof && cab.CCeRequisicion.Equals("A")
+                                       orderby det.LineNum
+                                       select new { ItemCode = det.ItemCode, ItemName = det.ItemName }
+                                      ).Distinct().ToList();
 
                     string itemCodes = "";
 
@@ -261,9 +303,19 @@ namespace wAppPrometeoV2.Controllers
                     }
 
                     itemCodes = itemCodes != "" ? itemCodes.Substring(0, itemCodes.Length - 1) : "";
-                    DataTable dtDatosInv = Globals.GetInvPorItemCode(itemCodes).Tables[0];
+                    DataTable dtDatosInv = Globals.GetInvPorItemCode(itemCodes, "101").Tables[0];
 
-                    var listDatosInv = (from row2 in dtDatosInv.AsEnumerable()
+                    //var listDatosInv = (from row2 in dtDatosInv.AsEnumerable()
+                    //                    select new
+                    //                    {
+                    //                        ItemCode = row2.Field<string>("ItemCode"),
+                    //                        OnHand = row2.Field<decimal>("OnHand"),
+                    //                        IsCommited = row2.Field<decimal>("IsCommited"),
+                    //                        Disp = row2.Field<decimal>("Disp"),
+                    //                        OnOrder = row2.Field<decimal>("OnOrder"),
+                    //                    }).ToList();
+
+                    listDatosInv = (from row2 in dtDatosInv.AsEnumerable()
                                         select new
                                         {
                                             ItemCode = row2.Field<string>("ItemCode"),
@@ -273,14 +325,13 @@ namespace wAppPrometeoV2.Controllers
                                             OnOrder = row2.Field<decimal>("OnOrder"),
                                         }).ToList();
 
-                    //var intu = 1;
-                    //var intu2 = 1;
+                    var intu = 1;
                     detsOF = (from row2 in detallesReq
+                              join inv in listDatosInv on row2.ItemCode equals inv.ItemCode
+                              where inv.Disp > 0
                               select new
                               {
-                                  //LineNum = intu++,
-                                  row2.LineNum,
-                                  //Numeral = intu2++,
+                                  LineNum = intu++,
                                   row2.ItemCode,
                                   Articulo = row2.ItemName,
                                   OnHand = listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().OnHand : Convert.ToDecimal(0.00),
@@ -292,10 +343,8 @@ namespace wAppPrometeoV2.Controllers
                                                  (listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().Disp.ToString() : "0.00") + " | " +
                                                  (listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().OnOrder.ToString() : "0.00")
                                   ,
-                                  NuPar = row2.NNuParada.ToString(),
-                                  //CantBase = Convert.ToDecimal(1.00),
-                                  CantBase = listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().Disp > 0 ? row2.NNuCantBase : Convert.ToDecimal(0.00) : Convert.ToDecimal(0.00),
-                                  //CantBase = row2.NNuCantBase,
+                                  NuPar = "1",
+                                  CantBase = Convert.ToDecimal(1.00),
                                   Sacos = Convert.ToDecimal(0.00),
                                   CantReq = Convert.ToDecimal(0.00),
                                   AlmOr = almOr,
@@ -318,7 +367,6 @@ namespace wAppPrometeoV2.Controllers
                     ordenes.FirstOrDefault().ofsap
                     ,
                     item = ordenes.FirstOrDefault().itemcode + " - " + ordenes.FirstOrDefault().itemname
-                    //,idrecibo = rowParametros["NNuIdReciboActual"].ToString()
                     ,
                     pesoBrST = rowParametros["NVtPesoBrutoST"].ToString()
                     ,
@@ -356,7 +404,11 @@ namespace wAppPrometeoV2.Controllers
                     ,
                     AlmDes = almDes
                     ,
-                    detsOF
+                    KgCorte = KgCorteRec
+                    ,
+                    detsOF = detsOF
+                    ,
+                    detsOFNV = listDatosInv.Where(x => x.Disp <= 0)
                     ,
                     bResultado = true
                     ,
@@ -366,7 +418,6 @@ namespace wAppPrometeoV2.Controllers
             }
             catch (Exception ex)
             {
-
                 return Json(new { Message = ex.Message, bResultado = false }, JsonRequestBehavior.AllowGet);
             }
 
@@ -443,7 +494,7 @@ namespace wAppPrometeoV2.Controllers
             }
 
             var Maquina = (from maq in db.TblGeDetDefinicion
-                           where maq.CCiDefinicion == "TREQ" && maq.CDsDetDefinicion.Contains(sValue)
+                           where maq.CCeDetDefinicion == "A" && maq.CCiDefinicion == "TREQ" && maq.CDsDetDefinicion.Contains(sValue)
                            select new
                            {
                                id = maq.CCiDetDefinicion
@@ -523,7 +574,7 @@ namespace wAppPrometeoV2.Controllers
         {
 
             List<TblPrCabRequisicion> requisiciones = new List<TblPrCabRequisicion>();
-            requisiciones = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdOF == idof && x.CTpRequisicion == idreq && x.CCeRequisicion == "A").ToList();
+            requisiciones = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdOF == idof && x.CTpRequisicion == idreq && x.CCeRequisicion == "A").OrderByDescending(y => y.NNuIdRequisicion).ToList();
 
             return Json(new
             {
@@ -531,8 +582,13 @@ namespace wAppPrometeoV2.Controllers
                 {
                     r.NNuIdRequisicion,
                     r.DocEntryBorrador,
-                    Estado = Globals.GetEstadoTransBorr(r.DocEntryBorrador.ToString()).Tables[0].Rows[0]["Status"].ToString()
-                })
+                    DocNumProd = Globals.GetEstadoTransBorr(r.DocEntryBorrador.ToString()).Tables[0].Rows[0]["DocNumProd"].ToString(),
+                    Estado = Globals.GetEstadoTransBorr(r.DocEntryBorrador.ToString()).Tables[0].Rows[0]["Status"].ToString(),
+                    TotKgPar = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == r.NNuIdRequisicion).Select(y => y.NVtKgParada),
+                    //Par1 = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == r.NNuIdRequisicion).Select(y => y.NNuParada1),
+                    //Par2 = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == r.NNuIdRequisicion).Select(y => y.NNuParada2),
+                    KgTot = db.TblPrDetRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == r.NNuIdRequisicion).Sum(y => y.NNuCantRequerida),
+                }).ToList()
             }, JsonRequestBehavior.AllowGet);
         }
 
@@ -605,7 +661,7 @@ namespace wAppPrometeoV2.Controllers
             }
 
             itemCodes = itemCodes != "" ? itemCodes.Substring(0, itemCodes.Length - 1) : "";
-            DataTable dtDatosInv = Globals.GetInvPorItemCode(itemCodes).Tables[0];
+            DataTable dtDatosInv = Globals.GetInvPorItemCode(itemCodes, "101").Tables[0];
 
             var listDatosInv = (from row2 in dtDatosInv.AsEnumerable()
                                 select new
@@ -634,12 +690,9 @@ namespace wAppPrometeoV2.Controllers
                                          (listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().Disp.ToString() : "0.00") + " | " +
                                          (listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().OnOrder.ToString() : "0.00")
                                   ,
-                        NuPar = row2.NNuParada.ToString(),
-                        //CantBase = Convert.ToDecimal(1.00),
-                        CantBase = listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().Disp > 0 ? row2.NNuCantBase : Convert.ToDecimal(0.00) : Convert.ToDecimal(0.00),
-                        //CantBase = row2.NNuCantBase,
-                        //Sacos = Convert.ToDecimal(0.00),
-                        //CantReq = Convert.ToDecimal(0.00),
+                        NuPar = row2.NNuParada.ToString(),                        
+                        //CantBase = listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().Disp > 0 ? row2.NNuCantBase : Convert.ToDecimal(0.00) : Convert.ToDecimal(0.00),
+                        CantBase = row2.NNuCantBase,
                         Sacos = row2.NNuSacos,
                         CantReq = row2.NNuCantRequerida,
                         AlmOr = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == row2.NNuIdRequisicion).FirstOrDefault().WhsCodeOrigen,
@@ -759,7 +812,7 @@ namespace wAppPrometeoV2.Controllers
             }
 
             itemCodes = itemCodes != "" ? itemCodes.Substring(0, itemCodes.Length - 1) : "";
-            DataTable dtDatosInv = Globals.GetInvPorItemCode(itemCodes).Tables[0];
+            DataTable dtDatosInv = Globals.GetInvPorItemCode(itemCodes, "101").Tables[0];
 
             var listDatosInv = (from row2 in dtDatosInv.AsEnumerable()
                                 select new
@@ -816,7 +869,7 @@ namespace wAppPrometeoV2.Controllers
             DataTable dtBodegaArt = dsBodegaArt.Tables[0];
             DataRow rowBodegaArt = dtBodegaArt.Rows[0];
 
-            DataSet dsItemName = Globals.GetItemDataForItemCode(ItemCode.ToUpper());
+            DataSet dsItemName = Globals.GetItemDataForItemCode(ItemCode.ToUpper(), "101");
             DataTable dtItemName = dsItemName.Tables[0];
             DataRow rowItemNameArt = dtItemName.Rows[0];
 
@@ -895,7 +948,7 @@ namespace wAppPrometeoV2.Controllers
 
             }
 
-            DataSet dsArts = Globals.GetArticulosPorFam(familias, sValue.ToUpper());
+            DataSet dsArts = Globals.GetArticulosPorFam(familias, sValue.ToUpper(), "101");
             DataTable dtArts = dsArts.Tables[0];
 
             var artsList = from row2 in dtArts.AsEnumerable()
@@ -1402,6 +1455,206 @@ namespace wAppPrometeoV2.Controllers
         //    Globals.DisconnectOtherCompany();
         //    return grabaSap;
         //}
+
+        [HttpGet]
+        public PartialViewResult GetReqModal(int NNuIdOF)
+        {
+            
+            string PartialUrl = "~/Views/Partial/Requisicion/_ImportDet.cshtml";
+            ViewBag.NNuIdOf = NNuIdOF;
+
+            return PartialView(PartialUrl);
+
+        }
+
+        [HttpGet]
+        public JsonResult GetRequisicionesModal(int? NNuIdOF)
+        {
+
+            var detalleOF = (from of in db.TblProDetOrdenFabricacion.AsNoTracking()
+                             where of.NNuIdOF == NNuIdOF                             
+                             select new
+                             {
+                                 of.DocNum,
+                                 of.ItemCode,
+                                 of.ItemName,
+                             }).ToList();
+
+            //string DocNum = detalleOF.Count() > 0 && detalleOF != null ? detalleOF.FirstOrDefault().DocNum.ToString() : "";
+            string ItemCode = detalleOF.Count() > 0 && detalleOF != null ? detalleOF.FirstOrDefault().ItemCode : "";
+            string ItemName = detalleOF.Count() > 0 && detalleOF != null ? detalleOF.FirstOrDefault().ItemName : "";
+
+
+
+            //var list = (from cab in db.TblPrCabRequisicion.AsNoTracking()
+            //            where cab.NNuIdOF == NNuIdOF && cab.CCeRequisicion == "A"
+            //            orderby cab.NNuIdRequisicion descending
+            //            select new
+            //            {
+            //                cab.NNuIdRequisicion,
+            //                cab.DFxDcoumento,
+            //                cab.NVtKgParada,
+            //            }).Distinct().ToList();
+
+            //var list = (from cab in db.TblPrCabRequisicion.AsNoTracking()
+            //            join det in db.TblPrDetRequisicion.AsNoTracking() on cab.NNuIdRequisicion equals det.NNuIdRequisicion
+            //            where cab.NNuIdOF == NNuIdOF && cab.CCeRequisicion == "A"
+            //            //where cab.ite == NNuIdOF && cab.CCeRequisicion == "A"
+            //            //orderby cab.NNuIdRequisicion descending
+            //            group det by new
+            //            //select new
+            //            {
+            //                cab.NNuIdRequisicion,
+            //                cab.DFxDcoumento,
+            //                cab.NVtKgParada,
+            //            }
+            //            into grp
+            //            select new
+            //            {
+            //                grp.Key.NNuIdRequisicion,
+            //                grp.Key.DFxDcoumento,
+            //                grp.Key.NVtKgParada,
+            //                TotKgPed = grp.Sum(x => x.NNuCantRequerida)
+            //            }                                                
+            //            ).Distinct().ToList();
+
+
+            var list = (from of in db.TblProDetOrdenFabricacion.AsNoTracking()
+                        join cab in db.TblPrCabRequisicion.AsNoTracking() on of.NNuIdOF equals cab.NNuIdOF
+                        join det in db.TblPrDetRequisicion.AsNoTracking() on cab.NNuIdRequisicion equals det.NNuIdRequisicion
+                        //where cab.NNuIdOF == NNuIdOF && cab.CCeRequisicion == "A"
+                        where of.ItemCode == ItemCode && cab.CCeRequisicion == "A"
+                        //where cab.ite == NNuIdOF && cab.CCeRequisicion == "A"
+                        //orderby cab.NNuIdRequisicion descending
+                        group det by new
+                        //select new
+                        {
+                            cab.NNuIdRequisicion,
+                            of.DocNum,
+                            cab.DFxDcoumento,
+                            cab.NVtKgParada,
+                        }
+                        into grp
+                        select new
+                        {
+                            grp.Key.NNuIdRequisicion,
+                            grp.Key.DocNum,
+                            grp.Key.DFxDcoumento,
+                            grp.Key.NVtKgParada,
+                            TotKgPed = grp.Sum(x => x.NNuCantRequerida)
+                        }
+                        ).Distinct().ToList();
+
+            var list2 = (from pad in list
+                         orderby pad.NNuIdRequisicion descending
+                         select new
+                         {
+                             pad.NNuIdRequisicion,
+                             pad.DocNum,
+                             pad.DFxDcoumento,
+                             pad.NVtKgParada,
+                             pad.TotKgPed,
+                             ListDetReq = GetDetReq(pad.NNuIdRequisicion)
+                         }
+                         ).ToList();
+        
+            return Json(new { list = list2, /*DocNum,*/ ItemCode, ItemName }, JsonRequestBehavior.AllowGet);
+        }
+        
+        public dynamic GetDetReq(int NNuIdRequisicion)
+        {
+
+            var ListDetReq = (from det in db.TblPrDetRequisicion.AsNoTracking()                              
+                              where det.NNuIdRequisicion == NNuIdRequisicion 
+                              orderby det.LineNum
+                              select new
+                              {
+                                  CodArt = det.ItemCode,
+                                  NomArt = det.ItemName,
+                                  det.NNuParada,
+                                  det.NNuCantBase,
+                                  det.NNuSacos,
+                                  det.NNuCantRequerida
+                              }
+                              ).ToList();
+
+            return ListDetReq;
+        }
+
+        [HttpGet]
+        public JsonResult ImportDet(int NNuIdRequisicion)
+        {
+            //List<TblPrDetRequisicion> detsReq = db.TblPrDetRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == NNuIdRequisicion).OrderBy(x => x.LineNum).ToList();
+
+            var detsReq = (from det in db.TblPrDetRequisicion.AsNoTracking()
+                           where det.NNuIdRequisicion == NNuIdRequisicion
+                           orderby det.LineNum
+                           select new
+                           {
+                               det.NNuIdRequisicion,
+                               det.ItemCode,
+                               det.ItemName,
+                               //det.NNuParada
+                           }
+                          ).Distinct().ToList();
+
+            string itemCodes = "";
+
+            foreach (var item in detsReq)
+            {
+                itemCodes = itemCodes + "'" + item.ItemCode + "'" + ',';
+            }
+
+            itemCodes = itemCodes != "" ? itemCodes.Substring(0, itemCodes.Length - 1) : "";
+            DataTable dtDatosInv = Globals.GetInvPorItemCode(itemCodes, "101").Tables[0];
+
+            var listDatosInv = (from row2 in dtDatosInv.AsEnumerable()
+                                select new
+                                {
+                                    ItemCode = row2.Field<string>("ItemCode"),
+                                    OnHand = row2.Field<decimal>("OnHand"),
+                                    IsCommited = row2.Field<decimal>("IsCommited"),
+                                    Disp = row2.Field<decimal>("Disp"),
+                                    OnOrder = row2.Field<decimal>("OnOrder"),
+                                }).ToList();
+
+            var intu = 1;
+
+            var dets = (from row2 in detsReq
+                        join inv in listDatosInv on row2.ItemCode equals inv.ItemCode
+                        where inv.Disp > 0
+                        select new
+                        {
+                            LineNum = intu++,
+                            //row2.LineNum,
+                            //Numeral = intu2++,
+                            row2.ItemCode,
+                            Articulo = row2.ItemName,
+                            OnHand = listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().OnHand : Convert.ToDecimal(0.00),
+                            IsCommited = listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().IsCommited : Convert.ToDecimal(0.00),
+                            Disp = listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().Disp : Convert.ToDecimal(0.00),
+                            OnOrder = listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().OnOrder : Convert.ToDecimal(0.00),
+                            StCompDisCom = (listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().OnHand.ToString() : "0.00") + " | " +
+                                             (listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().IsCommited.ToString() : "0.00") + " | " +
+                                             (listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().Disp.ToString() : "0.00") + " | " +
+                                             (listDatosInv.Where(x => x.ItemCode == row2.ItemCode).Count() > 0 ? listDatosInv.Where(x => x.ItemCode == row2.ItemCode).FirstOrDefault().OnOrder.ToString() : "0.00")
+                                      ,
+                            NuPar = "1",
+                            CantBase = Convert.ToDecimal(1.00),                         
+                            AlmOr = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == row2.NNuIdRequisicion).FirstOrDefault().WhsCodeOrigen,
+                            AlmDes = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == row2.NNuIdRequisicion).FirstOrDefault().WhsCodeDestino
+                        }).ToList();
+
+            //Para corregir numero de linea, vuelvo a generar la lista
+
+
+            string AlmOr = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == NNuIdRequisicion).FirstOrDefault().WhsCodeOrigen;
+            string AlmDes = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == NNuIdRequisicion).FirstOrDefault().WhsCodeOrigen;
+
+            //return Json(new { detsOF = dets.Where(x => x.Disp > 0), detsOFNV = dets.Where(x => x.Disp <= 0), AlmOr, AlmDes }, JsonRequestBehavior.AllowGet);
+            return Json(new { detsOF = dets, detsOFNV = listDatosInv.Where(x => x.Disp <= 0), AlmOr, AlmDes }, JsonRequestBehavior.AllowGet);
+
+        }
 
     }
 }
