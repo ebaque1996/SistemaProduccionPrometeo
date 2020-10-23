@@ -328,7 +328,8 @@ namespace wAppPrometeoV2.Controllers
                     var intu = 1;
                     detsOF = (from row2 in detallesReq
                               join inv in listDatosInv on row2.ItemCode equals inv.ItemCode
-                              where inv.Disp > 0
+                              //where inv.Disp > 0
+                              where inv.OnHand > 0
                               select new
                               {
                                   LineNum = intu++,
@@ -406,9 +407,14 @@ namespace wAppPrometeoV2.Controllers
                     ,
                     KgCorte = KgCorteRec
                     ,
+                    comentarios = ""
+                    ,
+                    remarks = ordenes.FirstOrDefault().itemname
+                    ,
                     detsOF = detsOF
                     ,
-                    detsOFNV = listDatosInv.Where(x => x.Disp <= 0)
+                    //detsOFNV = listDatosInv.Where(x => x.Disp <= 0)
+                    detsOFNV = listDatosInv.Where(x => x.OnHand <= 0)
                     ,
                     bResultado = true
                     ,
@@ -588,6 +594,7 @@ namespace wAppPrometeoV2.Controllers
                     //Par1 = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == r.NNuIdRequisicion).Select(y => y.NNuParada1),
                     //Par2 = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == r.NNuIdRequisicion).Select(y => y.NNuParada2),
                     KgTot = db.TblPrDetRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == r.NNuIdRequisicion).Sum(y => y.NNuCantRequerida),
+                    r.DFxContabiliza,
                 }).ToList()
             }, JsonRequestBehavior.AllowGet);
         }
@@ -768,6 +775,10 @@ namespace wAppPrometeoV2.Controllers
                 kgxpar2 = cabReq.NVtKgParada2
                ,
                 totalkgxpar = cabReq.NVtKgParada
+                ,
+                comentarios = cabReq.CTxComentarios
+                ,
+                remarks = cabReq.Remarks
                //,detsReq
                ,
                 detsOF = dets
@@ -957,7 +968,8 @@ namespace wAppPrometeoV2.Controllers
                                id = row2.Field<string>("ItemCode"),
                                text = row2.Field<string>("ItemCode") + " - " + row2.Field<string>("ItemName") + " | " + row2.Field<decimal>("OnHand")
                                       + " | " + row2.Field<decimal>("IsCommited") + " | " + row2.Field<decimal>("DISP") + " | " + row2.Field<decimal>("OnOrder"),
-                               disabled = row2.Field<decimal>("DISP") > 0 ? false : true
+                               //disabled = row2.Field<decimal>("DISP") > 0 ? false : true
+                               disabled = row2.Field<decimal>("OnHand") > 0 ? false : true
                            };
 
             return Json(new { items = artsList }, JsonRequestBehavior.AllowGet);
@@ -984,6 +996,9 @@ namespace wAppPrometeoV2.Controllers
                     if (GenerarTransSap(objCabReq, listDet.OrderBy(x => x.LineNum).ToList(), username))
                     {
                         objCabReq.DocEntryBorrador = docEntryBorr;
+
+                        objCabReq.CTxComentarios = objCabReq.CTxComentarios != null ? objCabReq.CTxComentarios : "";
+                        objCabReq.Remarks = objCabReq.Remarks != null ? objCabReq.Remarks : "";
 
                         if (objCabReq.NNuIdRequisicion == 0)
                         {
@@ -1201,29 +1216,31 @@ namespace wAppPrometeoV2.Controllers
                     return false;
                 }
 
-                if (objCabReq.NNuParada1 <= 0)
+                if (objCabReq.NNuParada1 < 1)
                 {
-                    error = "La parada 1 debe ser mayor a cero";
+                    error = "La parada 1 debe ser igual o mayor a 1";
                     return false;
                 }
 
-                if (objCabReq.NNuKgParada1 <= 0)
+                if (objCabReq.NNuKgParada1 <= 0 || objCabReq.NNuKgParada1 > 175)
                 {
-                    error = "Los kg de la parada 1 deben ser mayor a cero";
+                    //error = "Los kg de la parada 1 deben ser mayor a cero";
+                    error = "Los kg de la parada 1 deben estar entre 0 y 175";
                     return false;
                 }
 
                 if (listDet.Where(x => x.NNuParada == 2).Count() > 0)
                 {
-                    if (objCabReq.NNuParada2 <= 0)
+                    if (objCabReq.NNuParada2 < 1)
                     {
-                        error = "La parada 2 debe ser mayor a cero";
+                        error = "La parada 2 debe ser igual o mayor a 1";
                         return false;
                     }
 
-                    if (objCabReq.NNuKgParada2 <= 0)
+                    //if (objCabReq.NNuKgParada2 <= 0)
+                    if (objCabReq.NNuKgParada2 <= 0 || objCabReq.NNuKgParada2 > 175)
                     {
-                        error = "Los kg de la parada 2 deben ser mayor a cero";
+                        error = "Los kg de la parada 2 deben estar entre 0 y 175";
                         return false;
                     }
                 }
@@ -1309,6 +1326,14 @@ namespace wAppPrometeoV2.Controllers
             PrometeoAdminEntities dbAdmin = new PrometeoAdminEntities();
             string passwnc = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CTxClaveSAP;
             bool grabaSap = false;
+
+            //string errorcdb = "";
+
+            //if (Globals.otherCompany.Disconnect)
+            //{
+            //    errorcdb = Globals.Changedb(username, passwnc);
+            //}
+
             string errorcdb = Globals.Changedb(username, passwnc);
             string respuesta = "";
 
@@ -1327,6 +1352,9 @@ namespace wAppPrometeoV2.Controllers
                 poTrans.UserFields.Fields.Item("U_TRANS_SAP").Value = "NO";
                 poTrans.JournalMemo = objCabReq.CTxComentarios;
                 poTrans.Comments = objCabReq.Remarks;
+                
+
+                //poTrans.
 
                 DataRow dtsNR = Globals.GetNROF(objOF.DocEntry.ToString()).Tables[0].Rows[0];
                 int i = 0;
@@ -1340,7 +1368,13 @@ namespace wAppPrometeoV2.Controllers
                     poTrans.Lines.DistributionRule = dtsNR["OcrCode"].ToString() == null ? "" : dtsNR["OcrCode"].ToString();
                     poTrans.Lines.DistributionRule2 = dtsNR["OcrCode2"].ToString() == null ? "" : dtsNR["OcrCode2"].ToString();
                     i++;
-                }      
+                }
+
+                //Comentario que llega a Jorge al ver la notificacion para aprobar documento
+                poTrans.GetApprovalTemplates();
+                
+                poTrans.StockTransfer_ApprovalRequests.SetCurrentLine(0);
+                poTrans.StockTransfer_ApprovalRequests.Remarks = objCabReq.Remarks;
 
                 error = poTrans.Add();
 
@@ -1622,7 +1656,8 @@ namespace wAppPrometeoV2.Controllers
 
             var dets = (from row2 in detsReq
                         join inv in listDatosInv on row2.ItemCode equals inv.ItemCode
-                        where inv.Disp > 0
+                        where inv.OnHand > 0
+                        //where inv.Disp > 0
                         select new
                         {
                             LineNum = intu++,
@@ -1652,7 +1687,7 @@ namespace wAppPrometeoV2.Controllers
             string AlmDes = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == NNuIdRequisicion).FirstOrDefault().WhsCodeOrigen;
 
             //return Json(new { detsOF = dets.Where(x => x.Disp > 0), detsOFNV = dets.Where(x => x.Disp <= 0), AlmOr, AlmDes }, JsonRequestBehavior.AllowGet);
-            return Json(new { detsOF = dets, detsOFNV = listDatosInv.Where(x => x.Disp <= 0), AlmOr, AlmDes }, JsonRequestBehavior.AllowGet);
+            return Json(new { detsOF = dets, detsOFNV = listDatosInv.Where(x => x.OnHand <= 0), AlmOr, AlmDes }, JsonRequestBehavior.AllowGet);
 
         }
 

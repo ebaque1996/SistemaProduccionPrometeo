@@ -5,7 +5,7 @@
     Response.Redirect("~/Account/Login");
 }
 
-<div class="content">
+<div class="content" id="pag">
 
     <div class="row">
         <div class="col">
@@ -60,8 +60,9 @@
                                         <th>Id RMP</th>
                                         <th>Id TS Borr</th>
                                         <th>DocNum TS Prod</th>
+                                        <th>Fecha Cont</th>
                                         @*<th>#Par1</th>
-                                            <th>#Par2</th>*@
+                                    <th>#Par2</th>*@
                                         <th>Tot Par</th>
                                         <th>Kg Ped</th>
                                         <th>Estado</th>
@@ -69,6 +70,18 @@
                                     </tr>
                                 </thead>
                                 <tbody>
+
+                                <tfoot>
+                                    <tr>
+                                        @*<th colspan="3" style="text-align:right">Total Cant Base:</th>*@
+                                        <th colspan="5" style="text-align:right">Total Kg Ped:</th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        @*<th style="text-align:right">Total Cant Req:</th>
+        <th></th>*@
+                                    </tr>
+                                </tfoot>
                             </table>
                         </div>
                     </div>
@@ -391,7 +404,10 @@
                                     <label class="form-control no-border">Comentarios:</label>
                                 </div>
                                 <div class="col-md-8">
-                                    <textarea class="form-control" id="txtComentarios" rows="3"></textarea>
+                                    @*<textarea class="form-control" id="txtComentarios" rows="3"></textarea>*@
+                                    <textarea class="form-control" id="txtComentarios" rows="3"
+                                              onKeyUp="count_it()" maxlength="50"></textarea>
+                                    <span id="count" class="counter" style="color:mediumseagreen"> <label for="message_area">No more than 50 characters</label> </span>
                                 </div>
                             </div>
                         </div>
@@ -402,7 +418,10 @@
                                     <label class="form-control no-border">Remarks:</label>
                                 </div>
                                 <div class="col-md-8">
-                                    <textarea class="form-control" id="txtRemarks" rows="3"></textarea>
+                                    @*<textarea class="form-control" id="txtRemarks" rows="3"></textarea>*@
+                                    <textarea class="form-control" id="txtRemarks" rows="3"
+                                              onKeyUp="count_it2()" maxlength="254"></textarea>
+                                    <span id="count2" class="counter" style="color:mediumseagreen"> <label for="message_area">No more than 254 characters</label> </span>
                                 </div>
                             </div>
                         </div>
@@ -485,7 +504,7 @@
                                     </div>
                                     <div class="col-md-8">
                                         @*<input min="0" step="1" class="form-control" id="txtPar1" type="number" name="txtPar1" placeholder="Parada 1" />*@
-                                        <input type="text" id="txtPar1" name="txtPar1" class="form-control decimal" placeholder="Parada 1" />
+                                        <input type="text" id="txtPar1" name="txtPar1" class="form-control decimalPar" placeholder="Parada 1" />
                                     </div>
                                 </div>
                             </div>
@@ -499,7 +518,9 @@
                                     </div>
                                     <div class="col-md-8">
                                         @*<input min="0" step="1" class="form-control" id="txtKgPar1" type="number" name="txtKgPar1" placeholder="Kg Parada 1" />*@
-                                        <input type="text" id="txtKgPar1" name="txtKgPar1" class="form-control decimalKgPar" placeholder="Kg Parada 1"  />
+                                        <input type="text" id="txtKgPar1" name="txtKgPar1" class="form-control decimalKgPar" placeholder="Kg Parada 1" />
+                                        @*<a id="myTooltip" title="Message"></a>*@
+                                        @*<p class="validationContainer"><div class="validationText">Please enter E-mail</div></p>*@
                                     </div>
                                 </div>
                             </div>
@@ -528,7 +549,7 @@
                                     </div>
                                     <div class="col-md-8">
                                         @*<input min="0" step="1" class="form-control" id="txtPar2" type="number" name="txtPar2" placeholder="Parada 2" />*@
-                                        <input type="text" id="txtPar2" name="txtPar2" class="form-control decimal" placeholder="Parada 2" />
+                                        <input type="text" id="txtPar2" name="txtPar2" class="form-control decimalPar" placeholder="Parada 2" />
                                     </div>
                                 </div>
                             </div>
@@ -563,7 +584,28 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-4 col-md-offset-8">
+
+                        @*<p class="validationContainer"><div class="validationText">Please enter E-mail</div></p>*@
+
+                        @*<div class="col-md-4 col-md-offset-8">*@
+
+                        <div class="col-md-4">
+                            <div class="row">
+                                <div class="col-md-8 col-md-offset-4">
+                                    <p class="validationContainer2"><div class="validationText2" style="color:red">Please enter E-mail</div></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="row">
+                                <div class="col-md-8 col-md-offset-4">
+                                    <p class="validationContainer"><div class="validationText" style="color:red">Please enter E-mail</div></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
                             <div class="row">
                                 <div class="form-group">
                                     <div class="col-md-4">
@@ -733,7 +775,7 @@
         <div class="col">
             <div class="box box-default">
                 <div class="box-body">
-                    <input type="button" class="btn btn-primary" id="btnNuevo2" value="Nuevo" />
+                    @*<input type="button" class="btn btn-primary" id="btnNuevo2" value="Nuevo" />*@
                     <input type="button" class="btn btn-primary" id="btnGenerar2" value="Grabar" />
                 </div>
             </div>
@@ -762,7 +804,15 @@
 
         $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
         $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true, 'min': 0 });
-        $('.decimalKgPar').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true/*, 'min': 0, 'max': 175*/ });       
+        $('.decimalKgPar').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+        $('.decimalPar').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+        //$('#myTooltip').tooltip({
+        //    //use 'of' to link the tooltip to your specified input
+        //    position: { of: '#myInput', my: 'left center', at: 'left center' }
+        //});
+        $(".validationText").hide();
+        $(".validationText2").hide();
 
         bloquear();
 
@@ -782,6 +832,12 @@
             "showMethod": "fadeIn",
             "hideMethod": "fadeOut"
         };
+
+        var Characters = $("#txtComentarios").val().replace(/(<([^>]+)>)/ig, "").length
+        $("#count").text("Characters left: " + (50 - Characters));
+
+        var Characters2 = $("#txtRemarks").val().replace(/(<([^>]+)>)/ig, "").length
+        $("#count2").text("Characters left: " + (254 - Characters2));
 
         //$('#example3').DataTable({
         //    //"scrollY": "140px",
@@ -829,8 +885,8 @@
         $('#btnCollapseCab, #btnCollapseCalcProd, #btnCollapsePar, #btnCollapseDet').show();
     }
 
-    //$('#btnNuevo').on('click', function () { nuevo(); });
-    $('#btnNuevo, #btnNuevo2').on('click', function () { nuevo(); });
+    $('#btnNuevo').on('click', function () { nuevo(); });
+    //$('#btnNuevo, #btnNuevo2').on('click', function () { nuevo(); });
 
     $("#txtSelectOFArt").on("select2-selecting", function (e) { document.getElementById('txtOFArt').value = e.val; });
     $("#txtSelectFam").on("select2-selecting", function (e) { document.getElementById('txtFam').value = e.val; });
@@ -959,6 +1015,60 @@
         }
 
         if (esvalido) {
+            if ($('#cmbParada').val() == "1") {
+                if (($('#txtPar1').val()).split(',').join('') != ""/* || ($('#txtPar1').val()).split(',').join('') <1*/) {
+                    if (parseFloat(($('#txtPar1').val()).split(',').join('')) < 1) {
+                        msg = 'El valor de la parada 1 debe ser igual o mayor a 1';
+                        esvalido = false;
+                    }
+                    
+                } else {
+                    msg = 'El valor de la parada 1 debe ser igual o mayor a 1';
+                    esvalido = false;
+                }
+
+
+                if (($('#txtKgPar1').val()).split(',').join('') != ""/* || ($('#txtPar1').val()).split(',').join('') <1*/) {
+                    if (parseFloat(($('#txtKgPar1').val()).split(',').join('')) <= 0 || parseFloat(($('#txtKgPar1').val()).split(',').join('')) > 175) {
+                        msg = 'El valor de Kg de la parada 1 debe estar entre 0 y 175';
+                        esvalido = false;
+                    }
+
+                } else {
+                    msg = 'El valor de Kg de la parada 1 debe estar entre 0 y 175';
+                    esvalido = false;
+                }
+
+
+            } else {
+                if (($('#txtPar2').val()).split(',').join('') != "" /*|| ($('#txtPar2').val()).split(',').join('') < 1*/) {
+                    if (parseFloat(($('#txtPar2').val()).split(',').join('')) < 1) {
+                        msg = 'El valor de la parada 2 debe ser igual o mayor a 1';
+                        esvalido = false;
+                    }
+                    
+                } else {
+                    msg = 'El valor de la parada 2 debe ser igual o mayor a 1';
+                    esvalido = false;
+                }
+
+
+                if (($('#txtKgPar2').val()).split(',').join('') != ""/* || ($('#txtPar1').val()).split(',').join('') <1*/) {
+                    if (parseFloat(($('#txtKgPar2').val()).split(',').join('')) <= 0 || parseFloat(($('#txtKgPar2').val()).split(',').join('')) > 175) {
+                        msg = 'El valor de Kg de la parada 2 debe estar entre 0 y 175';
+                        esvalido = false;
+                    }
+
+                } else {
+                    msg = 'El valor de Kg de la parada 2 debe estar entre 0 y 175';
+                    esvalido = false;
+                }
+
+
+            }
+        }
+
+        if (esvalido) {
             var parada = 0;
             if ($('#cmbParada').val() == "1") {
                 if (($('#txtPar1').val()).split(',').join('') != "") {
@@ -1053,14 +1163,139 @@
         }
     });
 
-    $('.decimalKgPar').blur(function () {
+    //$('.decimalKgPar').blur(function () {
+    //    var num = parseFloat(($(this).val()).split(',').join(''));
+    //    //document.getElementById("#txtKgPar1").focus;
+    //    if (num<=0 || num>175) {
+    //        $(this).focus();
+    //        //event.preventDefault();
+    //        $(".validationText").text("El valor de los kg de parada debe estar entre 0 y 175").show();
+    //        document.getElementById("pag").style.pointerEvents = "none";
+
+    //    } else {
+    //        document.getElementById("pag").style.pointerEvents = "auto";
+    //        $(".validationText").hide();
+    //    }
+
+    //});
+
+    $('#txtKgPar1').blur(function () {
         var num = parseFloat(($(this).val()).split(',').join(''));
         //document.getElementById("#txtKgPar1").focus;
-        if (num<0 || num>175) {
-            //$(this).focus();
+        if ((num <= 0 || num > 175) || isNaN(num)) {
+            $(this).focus();
             //event.preventDefault();
-            toastr.error('El valor de los kg de parada debe estar entre 0 y 175.', 'Requisición de Materia Prima');
+            $(".validationText").text("El valor de los kg de la parada 1 debe estar entre 0 y 175").show();
+            document.getElementById("pag").style.pointerEvents = "none";
+
+        } else {
+            document.getElementById("pag").style.pointerEvents = "auto";
+            $(".validationText").hide();
         }
+
+    });
+
+    $('#txtKgPar2').blur(function () {
+
+        //Solo si hay algun detalle con parada 2, hago la validacion
+        var tblDet = $('#example2').DataTable().rows().data().toArray();
+        var existPar2 = false;
+        $.each(tblDet, function (index, value) {
+            if (value.NuPar == "2") {
+                existPar2 = true;
+                return false;
+            }
+        });
+
+        if (existPar2) {
+            var num = parseFloat(($(this).val()).split(',').join(''));
+            //document.getElementById("#txtKgPar1").focus;
+            if ((num <= 0 || num > 175) || isNaN(num)) {
+                $(this).focus();
+                //event.preventDefault();
+                $(".validationText").text("El valor de los kg de la parada 2 debe estar entre 0 y 175").show();
+                document.getElementById("pag").style.pointerEvents = "none";
+
+            } else {
+                document.getElementById("pag").style.pointerEvents = "auto";
+                $(".validationText").hide();
+            }
+        }
+       
+    });
+
+
+    //$('.decimalPar').blur(function () {
+    //    var num = parseFloat(($(this).val()).split(',').join(''));
+    //    //document.getElementById("#txtKgPar1").focus;
+    //    if (num < 1) {
+    //        $(this).focus();
+    //        //event.preventDefault();
+    //        $(".validationText2").text("El valor de la parada debe ser igual o mayor a 1").show();
+    //        document.getElementById("pag").style.pointerEvents = "none";
+
+    //    } else {
+    //        document.getElementById("pag").style.pointerEvents = "auto";
+    //        $(".validationText2").hide();
+    //    }
+
+    //});
+
+    $('#txtPar1').blur(function () {
+        var num = parseFloat(($(this).val()).split(',').join(''));
+        //document.getElementById("#txtKgPar1").focus;
+        if (num < 1 || isNaN(num) ) {
+            $(this).focus();
+            //event.preventDefault();
+            $(".validationText2").text("El valor de la parada 1 debe ser igual o mayor a 1").show();
+            document.getElementById("pag").style.pointerEvents = "none";
+
+        } else {
+            document.getElementById("pag").style.pointerEvents = "auto";
+            $(".validationText2").hide();
+        }
+
+    });
+
+    $('#txtPar2').blur(function () {
+
+        //Solo si hay algun detalle con parada 2, hago la validacion
+        var tblDet = $('#example2').DataTable().rows().data().toArray();
+        var existPar2 = false;
+        $.each(tblDet, function (index, value) {
+            if (value.NuPar == "2") {
+                existPar2 = true;
+                return false;
+            }
+        });
+
+        if (existPar2) {
+            var num = parseFloat(($(this).val()).split(',').join(''));
+            //document.getElementById("#txtKgPar1").focus;
+            if (num < 1 || isNaN(num)) {
+                $(this).focus();
+                //event.preventDefault();
+                $(".validationText2").text("El valor de la parada 2 debe ser igual o mayor a 1").show();
+                document.getElementById("pag").style.pointerEvents = "none";
+
+            } else {
+                document.getElementById("pag").style.pointerEvents = "auto";
+                $(".validationText2").hide();
+            }
+        }
+
+        //var num = parseFloat(($(this).val()).split(',').join(''));
+        ////document.getElementById("#txtKgPar1").focus;
+        //if (num < 1) {
+        //    $(this).focus();
+        //    //event.preventDefault();
+        //    $(".validationText2").text("El valor de la parada 2 debe ser igual o mayor a 1").show();
+        //    document.getElementById("pag").style.pointerEvents = "none";
+
+        //} else {
+        //    document.getElementById("pag").style.pointerEvents = "auto";
+        //    $(".validationText2").hide();
+        //}
 
     });
 
@@ -1154,7 +1389,6 @@
         $('#txtSelectArticulo, #txtSelectFam').select2('data', null);
     }
 
-
     $('#example2').DataTable().on('row-reordered', function (e, diff, edit) {
         var table1 = $('#example2').DataTable().data();
 
@@ -1197,7 +1431,10 @@
                         $("#txtPar1, #txtKgPar1, #txtPar2, #txtKgPar2").val(0);
                         $("#lblDiasProd, #lblHorasProd, #lblKgXPar1, #lblKgXPar2, #lblTotalKgXPar").text(0);
                         llenarDatosProd(data);
-                        $("#txtKgReq").val(((data.catfal * data.pesoBrAct) / 1000) - data.KgCorte);
+                        //$("#txtKgReq").val(((data.catfal * data.pesoBrAct) / 1000) - data.KgCorte);
+                        $("#txtKgReq").val(((data.catfal * (data.pesoBrAct > 0 ? data.pesoBrAct : data.pesoBrST)) / 1000) - data.KgCorte);
+
+                        //(data.pesoBrAct > 0 ? data.pesoBrAct : data.pesoBrST)
                         calcularDiasHorasProd();
                         var today = moment().format('YYYY-MM-DD');
                         document.getElementById("txtFechaDoc").value = today;
@@ -1280,7 +1517,6 @@
 
                             }
                             ,
-
                             "footerCallback": function (row, data, start, end, display) {
                                 var api = this.api(), data;
 
@@ -1298,11 +1534,6 @@
                                 }, 0);
 
                                 // Update footer
-                                //$(api.column(8).footer()).html(total);
-
-                                //$('#txtTotCantReq').val(total);
-
-                                //toFixed(6);
                                 $(api.column(8).footer()).html((total).toFixed(2));
 
                                 $('#txtTotCantReq').val((total).toFixed(2));
@@ -1311,9 +1542,6 @@
                                 total2 = api.column(6).data().reduce(function (a, b) {
                                     return intVal(a) + intVal(b);
                                 }, 0);
-
-                                // Update footer
-                                //$(api.column(6).footer()).html(total2);
 
                                 $(api.column(6).footer()).html((total2).toFixed(2));
                             }
@@ -1342,19 +1570,15 @@
 
                 }
             });
-
-
-
-            
-
-
-
+          
             $('#example3').DataTable().destroy();
             //Obtengo requisiciones
             //var table = $('#example3').DataTable();
-            var table = $('#example3').DataTable({
-                "order": [[0, "desc"]]
-            });
+
+            //var table = $('#example3').DataTable({
+            //    "order": [[0, "desc"]]
+            //});
+
             //Borro todos los datos de la tabla
             //table.clear().draw();
 
@@ -1364,17 +1588,74 @@
                 , dataType: "json",
                 data: { idof: $('#txtOFArt').val(), idreq: $('#txtTipoReq').val() },
                 success: function (data) {
-                    $.each(data.data, function (index, value) {
-                        table.row.add([
-                            value.NNuIdRequisicion,
-                            value.DocEntryBorrador,
-                            value.DocNumProd,                            
-                            value.TotKgPar,
-                            value.KgTot,
-                            value.Estado,
-                            '<button type="button" class="btn btn-info btn-sm"><i class="fa fas fa-edit" aria - hidden="true" ></i ></button>'
-                        ]).draw(false);
-                    });
+                    //$.each(data.data, function (index, value) {
+                    //var fechacontab = moment(value.DFxContabiliza).format('YYYY-MM-DD');
+
+                        //table.row.add([
+                        //    value.NNuIdRequisicion,
+                        //    value.DocEntryBorrador,
+                        //    value.DocNumProd,
+                        //    fechacontab,
+                        //    value.TotKgPar,
+                        //    value.KgTot,
+                        //    value.Estado,
+                        //    '<button type="button" class="btn btn-info btn-sm"><i class="fa fas fa-edit" aria - hidden="true" ></i ></button>'
+                        //]).draw(false);
+
+                        $('#example3').DataTable({
+                            "order": [[0, "desc"]],
+                            "autoWidth": false,
+                            "orderable": false,
+                            "rowReorder": true,
+                            "paging": false,
+                            "data": data.data,
+                            "columns": [
+                                { "data": "NNuIdRequisicion", "className": 'NNuIdRequisicion', "title": "Id RMP" },
+                                { "data": "DocEntryBorrador", "className": 'DocEntryBorrador', "title": "Id TS Borr" },
+                                { "data": "DocNumProd", "className": 'DocNumProd', "title": "DocNum TS Prod" },
+                                {
+                                    "data": "DFxContabiliza", "className": 'DFxContabiliza', "title": "Fecha Cont",
+                                    "render": function (data, type, row) {
+                                        return moment(row.DFxContabiliza).format('YYYY-MM-DD');
+                                        //return '<input type="text" id="CantBase" class="form-control trackInput decimal" name="CantBase" value = "' + row.CantBase + '" style="max-width: 50;" />';
+                                    }
+                                },
+                                { "data": "TotKgPar", "className": 'TotKgPar', "title": "Tot Par" },
+                                { "data": "KgTot", "className": 'KgTot', "title": "Kg Ped"},
+                                
+                                { "data": "Estado", "className": 'Estado', "title": "Estado" },                               
+                                {
+                                    "data": "btnEdit", "className": 'btnEdit', "title": "", "width": "5%"
+                                    , "render": function (data, type, row) {
+                                        //return '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>';
+                                        return '<button type="button" class="btn btn-info btn-sm"><i class="fa fas fa-edit" aria - hidden="true" ></i ></button>';
+                                    }
+                                },
+                                //{ "data": "Disp", "className": 'Disp', "title": "Disp", "visible": false },
+                            ],
+
+                            "footerCallback": function (row, data, start, end, display) {
+                                var api = this.api(), data;
+
+                                // Remove the formatting to get integer data for summation
+                                var intVal = function (i) {
+                                    return typeof i === 'string' ?
+                                        i.replace(/[\$,]/g, '') * 1 :
+                                        typeof i === 'number' ?
+                                            i : 0;
+                                };                             
+
+                                // Total over all pages
+                                total2 = api.column(5).data().reduce(function (a, b) {
+                                    return intVal(a) + intVal(b);
+                                }, 0);
+
+                                $(api.column(5).footer()).html((total2).toFixed(2));
+                            }
+                            
+                        });
+
+                    //});
                 }
             });
         }
@@ -1388,7 +1669,8 @@
             url: "/Requisicion/GetDatosReq"
             , type: "GET"
             , dataType: "json",
-            data: { idreq: temp[0], ofsap: $("#txtOFSAP").val() },
+            //data: { idreq: temp[0], ofsap: $("#txtOFSAP").val() },
+            data: { idreq: temp.NNuIdRequisicion , ofsap: $("#txtOFSAP").val() },
             success: function (data) {
 
                 //Se verifica si la transferencia esta autorizada o no una vez mas
@@ -1396,7 +1678,8 @@
                     type: "GET",
                     url: "/Requisicion/GetEstadoTransJSON",
                     dataType: "json",
-                    data: { DocEntry: temp[1] },
+                    //data: { DocEntry: temp[1] },
+                    data: { DocEntry: temp.DocEntryBorrador },                    
                     success: function (data) {
                         if (data.estadoTrans == "Autorizado" || data.estadoTrans == "Generado") {
                             bloquear();
@@ -1406,7 +1689,8 @@
                     }
                 });
 
-                $('#txtIdRMP, #txtIdRMP2').val(temp[0]);
+                //$('#txtIdRMP, #txtIdRMP2').val(temp[0]);
+                $('#txtIdRMP, #txtIdRMP2').val(temp.NNuIdRequisicion);
                 llenarDatosProd(data);
                 $("#txtKgReq").val(data.kgreq);
                 calcularDiasHorasProd()
@@ -1464,7 +1748,8 @@
         $("#txtCantPlan").val(data.catplan);
         $("#txtCantFalt").val(data.catfal);
         $("#txtKgPlan").val((data.catplan * data.pesoBrST) / 1000);
-        $("#txtKgFal").val((data.catfal * data.pesoBrAct) / 1000);
+        //$("#txtKgFal").val((data.catfal * data.pesoBrAct) / 1000);
+        $("#txtKgFal").val((data.catfal * (data.pesoBrAct > 0 ? data.pesoBrAct : data.pesoBrST)) / 1000);
         $("#txtDiasFalt").val(data.diasprodfal);
         $("#txtHorasFalt").val(data.horasprodfal);
         $("#txtWHOrCab").val(data.AlmOr);
@@ -1474,8 +1759,14 @@
         $("#txtNVtDiasProduccion").val(data.nvtdiasdeproduccion);
         $("#txtNVtHorasProduccion").val(data.nvthorasproduccion);
         $("#txtKgCorte").val(data.KgCorte);
-        $('#txtComentarios').val(data.itemname);
-        $('#txtRemarks').val("Se generó durante Transferencia de componente para Órdenes fabricación " + data.ofsap + "-" + data.itemname);
+        //$('#txtComentarios').val(data.itemname);
+        //$('#txtRemarks').val("Se generó durante Transferencia de componente para Órdenes fabricación " + data.ofsap + "-" + data.itemname);
+
+        //$('#txtComentarios').val('');
+        //$('#txtRemarks').val(data.itemname);
+
+        $('#txtComentarios').val(data.comentarios);
+        $('#txtRemarks').val(data.remarks);
     }
 
     $('#btnGenerar, #btnGenerar2').on('click', function () {
@@ -1607,5 +1898,31 @@
         });
 
     });
+
+    function count_it() {
+        //var text_max = 254;
+
+        var el_t = document.getElementById('txtComentarios');
+        var length = el_t.getAttribute("maxlength");
+        var el_c = document.getElementById('count');
+        el_c.innerHTML = length;
+
+        el_t.onkeyup = function () {
+            document.getElementById('count').innerHTML = (length - this.value.length);
+        };
+    }
+
+    function count_it2() {
+        //var text_max = 254;
+
+        var el_t = document.getElementById('txtRemarks');
+        var length = el_t.getAttribute("maxlength");
+        var el_c = document.getElementById('count2');
+        el_c.innerHTML = length;
+
+        el_t.onkeyup = function () {
+            document.getElementById('count2').innerHTML = (length - this.value.length);
+        };
+    }
 
 </script>

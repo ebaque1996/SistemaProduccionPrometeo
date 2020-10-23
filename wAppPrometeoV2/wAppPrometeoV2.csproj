@@ -285,6 +285,7 @@
     <Compile Include="Controllers\OrdenFabricacionController.cs" />
     <Compile Include="Controllers\ReciboController.cs" />
     <Compile Include="Controllers\RequisicionController.cs" />
+    <Compile Include="Controllers\RptRequisicionController.cs" />
     <Compile Include="Controllers\UsuarioController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -1097,6 +1098,7 @@
     <Content Include="Views\Partial\OrdenFabricacion\_DetOFsRegistradasPorMaq.cshtml" />
     <Content Include="Views\Partial\MaquinaArticulo\_EditaRelaMaqMol.cshtml" />
     <Content Include="Views\Partial\Requisicion\_ImportDet.cshtml" />
+    <Content Include="Views\RptRequisicion\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
