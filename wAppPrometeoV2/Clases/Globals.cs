@@ -92,6 +92,14 @@ namespace wAppPrometeoV2.Clases
 
         }
 
+        //public bool IsConnOtherCompany()
+        //{
+        //    if (otherCompany.Connected)
+        //    {
+
+        //    }
+        //}
+
         private static void GetVariables()
         {
             Server = ConfigurationManager.AppSettings["Server"];

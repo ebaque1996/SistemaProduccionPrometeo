@@ -51,6 +51,18 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-1">
+                                        <label class="form-control no-border" id="lblOFC"><input type="checkbox" id="cboxCons"></label>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-control no-border" id="lblOFC2"> Visualizar OF Cerradas</label>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
 
                         <div class="col-md-6">
@@ -709,11 +721,11 @@
                                         <input type="text" id="txtSelectArticulo" />
                                         <input type="text" id="txtArticuloS" hidden />
                                     </div>
-                                    <input type="text" id="txtDescArtS" hidden />
+                                    @*<input type="text" id="txtDescArtS" hidden />
                                     <input type="text" id="txtStock" hidden />
                                     <input type="text" id="txtComprometido" hidden />
                                     <input type="text" id="txtDisp" hidden />
-                                    <input type="text" id="txtCompras" hidden />
+                                    <input type="text" id="txtCompras" hidden />*@
                                     <input type="text" id="txtTotCantReq" hidden />
                                 </div>
                             </div>
@@ -839,6 +851,8 @@
         var Characters2 = $("#txtRemarks").val().replace(/(<([^>]+)>)/ig, "").length
         $("#count2").text("Characters left: " + (254 - Characters2));
 
+        $('#cmbParada').val("1");
+
         //$('#example3').DataTable({
         //    //"scrollY": "140px",
         //    //"iDisplayLength": 100,
@@ -890,14 +904,33 @@
 
     $("#txtSelectOFArt").on("select2-selecting", function (e) { document.getElementById('txtOFArt').value = e.val; });
     $("#txtSelectFam").on("select2-selecting", function (e) { document.getElementById('txtFam').value = e.val; });
-    $("#txtSelectArticulo").on("select2-selecting", function (e) { document.getElementById('txtArticuloS').value = e.val; });
+    //$("#txtSelectArticulo").on("select2-selecting", function (e) { document.getElementById('txtArticuloS').value = e.val; });
+
+
+    //$("#txtSelectArticulo").on("select2-selecting", function (e) {
+
+    //    var sMaquinas = document.getElementById('txtArticuloS').value;
+
+
+    //    //if (e.val == "TODAS") { sMaquinas = sMaquinas + e.val; }
+    //    //else {
+    //        if (sMaquinas == "") { sMaquinas = sMaquinas + e.val; }
+    //        else { sMaquinas = sMaquinas + ',' + e.val; }
+    //    //}
+    //    document.getElementById('txtArticuloS').value = sMaquinas;
+
+
+    //});
+
+
+
     $("#txtSelectTipoReq").on("select2-selecting", function (e) { document.getElementById('txtTipoReq').value = e.val; });
 
     $('#txtSelectOFArt').select2({
         width: '100%',
         allowClear: true,
         minimumInputLength: 3,
-        placeholder: "OF Sap | Artículo",
+        placeholder: "OF Sap | Artículo",        
 
         ajax: {
             url: '/Requisicion/GetOFs',
@@ -905,7 +938,7 @@
 
             data: function (term, page) {
                 return {
-                    q: term // search term
+                    q: term, cerr: document.getElementById("cboxCons").checked // search term
                 };
             },
             results: function (data, page) { // parse the results into the format expected by Select2.
@@ -972,6 +1005,8 @@
         width: '100%',
         allowClear: true,
         minimumInputLength: 3,
+        multiple: true,
+        closeOnSelect: false,
         placeholder: "Articulo | Stock | Comp | Disp | Compras/Producción",
 
         ajax: {
@@ -1008,7 +1043,10 @@
         }
 
         if (esvalido) {
-            if ($(txtSelectArticulo).select2('data') == null) {
+            //if (document.getElementById('txtArticuloS').value == "" || document.getElementById('txtArticuloS').value == null) {
+            if (document.getElementById('txtSelectArticulo').value == "" || document.getElementById('txtSelectArticulo').value == null) {
+            //document.getElementById('txtArticuloS').value
+            //if ($(txtSelectArticulo).select2('data') == null) {
                 msg = 'Debe ingresar un artículo';
                 esvalido = false;
             }
@@ -1080,32 +1118,76 @@
                 }
             }
 
-            var table = $('#example2').DataTable();
-            var counter2 = table.rows().count();
-            counter2 = counter2 + 1;
-            table.row.add({
-                "LineNum": counter2,
-                "NuPar": document.getElementById('cmbParada').value,
-                "ItemCode": document.getElementById('txtArticuloS').value,
-                "Articulo": document.getElementById('txtDescArtS').value,
-                "StCompDisCom": $('#txtStock').val() + ' | ' + $('#txtComprometido').val() + ' | ' + $('#txtDisp').val() + ' | ' + $('#txtCompras').val(),
-                "Disp": $('#txtDisp').val(),
-                "CantBase": 1,
-                "Sacos": (1 * parada) / 25,
-                "CantReq": ((1 * parada) / 25) * 25,
-                "AlmOr": document.getElementById('txtWHOrCab').value,
-                "AlmDes": document.getElementById('txtWHDesCab').value,
-                "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
-            }).draw(false);
+            ////Obtengo en cadena de string los articulos ingresados en el select2 multiple
 
-            var data = table.rows().data();
-            data.each(function (value, index) {
-                var rowData = $('#example2').DataTable().row(index).data();
-                rowData.LineNum = +(parseInt(index) + 1);
-                $('#example2').DataTable().row(index).data(rowData).draw();
-            });
+            //var listSelect2 = document.getElementById('txtSelectArticulo').value;
+            //var split = listSelect2.split(",");
+            //var lengthList = split.length;
 
-            resetDetalleRMRMP();
+            //var strArt = '';
+
+            //if (split.length > 1) {
+            //    $.each(split, function (index, value) {
+            //        //sEstados3 = sEstados3 + "'" + value + "'";
+            //        strArt = strArt + value;
+
+            //        if (lengthList != (index + 1)) {
+            //            strArt = strArt + ",";
+            //        }
+            //    });
+            //} else {
+            //    //sEstados3 = "'" + document.getElementById('txtSelectArticulo').value + "'";
+            //    strArt = document.getElementById('txtSelectArticulo').value;
+            //}
+           
+            //if ($(txtSelectArticulo).select2('data') != null) {
+                $.ajax({
+                    type: "GET",
+                    url: "/Requisicion/GetInfoArtSel",
+                    //data: { ItemCode: document.getElementById('txtArticuloS').value },
+                    //data: { ItemCode: strArt },
+                    data: { ItemCode: document.getElementById('txtSelectArticulo').value },
+                    dataType: "json",
+                    success: function (data) {
+   
+                        var table = $('#example2').DataTable();
+
+                        $.each(data.listDetalles, function (index, value) {
+                            var counter2 = table.rows().count();
+                            counter2 = counter2 + 1;
+                            table.row.add({
+                                "LineNum": counter2,
+                                "NuPar": document.getElementById('cmbParada').value,
+                                "ItemCode": value.ItemCode,
+                                "Articulo": value.ItemName,
+                                "StCompDisCom": value.OnHand + ' | ' + value.IsCommited + ' | ' + value.Disp + ' | ' + value.OnOrder,
+                                "Disp": value.Disp,
+                                "CantBase": 1,
+                                "Sacos": (1 * parada) / 25,
+                                "CantReq": ((1 * parada) / 25) * 25,
+                                "AlmOr": document.getElementById('txtWHOrCab').value,
+                                "AlmDes": document.getElementById('txtWHDesCab').value,
+                                "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                            }).draw(false);
+                        });
+
+                        resetDetalleRMRMP();
+                    }
+                });
+            //} else {
+            //    document.getElementById('txtArticuloS').value = null;
+            //    $("#txtDescArtS, #txtStock, #txtComprometido, #txtDisp, #txtCompras").val("");
+            //}
+
+            //var table = $('#example2').DataTable();
+            //var data = table.rows().data();
+            //data.each(function (value, index) {
+            //    var rowData = $('#example2').DataTable().row(index).data();
+            //    rowData.LineNum = +(parseInt(index) + 1);
+            //    $('#example2').DataTable().row(index).data(rowData).draw();
+            //});
+
+            //resetDetalleRMRMP();
 
         } else {
             toastr.error(msg, 'Requisición de Materia Prima');
@@ -1142,26 +1224,28 @@
         $('#txtSelectArticulo').select2('data', null);
     });
 
-    $('#txtSelectArticulo').on("change", function (e) {
-        if ($(txtSelectArticulo).select2('data') != null) {
-            $.ajax({
-                type: "GET",
-                url: "/Requisicion/GetInfoArtSel",
-                data: { ItemCode: document.getElementById('txtArticuloS').value },
-                dataType: "json",
-                success: function (data) {
-                    $("#txtDescArtS").val(data.ItemName);
-                    $("#txtStock").val(data.OnHand);
-                    $("#txtComprometido").val(data.IsCommited);
-                    $("#txtDisp").val(data.Disp);
-                    $("#txtCompras").val(data.OnOrder);
-                }
-            });
-        } else {
-            document.getElementById('txtArticuloS').value = null;
-            $("#txtDescArtS, #txtStock, #txtComprometido, #txtDisp, #txtCompras").val("");
-        }
-    });
+
+
+    //$('#txtSelectArticulo').on("change", function (e) {
+    //    if ($(txtSelectArticulo).select2('data') != null) {
+    //        $.ajax({
+    //            type: "GET",
+    //            url: "/Requisicion/GetInfoArtSel",
+    //            data: { ItemCode: document.getElementById('txtArticuloS').value },
+    //            dataType: "json",
+    //            success: function (data) {
+    //                $("#txtDescArtS").val(data.ItemName);
+    //                $("#txtStock").val(data.OnHand);
+    //                $("#txtComprometido").val(data.IsCommited);
+    //                $("#txtDisp").val(data.Disp);
+    //                $("#txtCompras").val(data.OnOrder);
+    //            }
+    //        });
+    //    } else {
+    //        document.getElementById('txtArticuloS').value = null;
+    //        $("#txtDescArtS, #txtStock, #txtComprometido, #txtDisp, #txtCompras").val("");
+    //    }
+    //});
 
     //$('.decimalKgPar').blur(function () {
     //    var num = parseFloat(($(this).val()).split(',').join(''));
@@ -1223,7 +1307,6 @@
         }
        
     });
-
 
     //$('.decimalPar').blur(function () {
     //    var num = parseFloat(($(this).val()).split(',').join(''));
@@ -1298,6 +1381,23 @@
         //}
 
     });
+
+    $('#example2 tbody').on( 'keydown', 'input', function (e) {
+        if (e.which == 13) {
+            var cell = $(this).closest('td');
+            var nextCell = $('#example2').DataTable().cell($('#example2').DataTable().cell(cell).index().row + 1,
+                $('#example2').DataTable().cell(cell).index().column)
+                .node();
+            // Focus that cell
+            $(nextCell).find('input').focus();
+            $(nextCell).find('input').select();
+            //focus.closest('td').next().find(".trackInput").show().focus();
+        }
+    });
+
+    //document.addEventListener('keyup', function (e) {
+    //    checkTabPress(e);
+    //}, false);
 
     $('#txtKgReq').on("change", function (e) { calcularDiasHorasProd(); });
 
@@ -1384,8 +1484,10 @@
     }
 
     function resetDetalleRMRMP() {
-        $('#cmbParada').val("Parada");
-        $('#txtArticuloS, #txtDescArtS, #txtStock, #txtComprometido, #txtDisp, #txtCompras, #txtFam').val("");
+        //$('#cmbParada').val("Parada");
+        $('#cmbParada').val("1");
+        //$('#txtArticuloS, #txtDescArtS, #txtStock, #txtComprometido, #txtDisp, #txtCompras, #txtFam').val("");
+        $('#txtArticuloS').val("");
         $('#txtSelectArticulo, #txtSelectFam').select2('data', null);
     }
 
@@ -1449,6 +1551,10 @@
                             "rowReorder": true,
                             "paging": false,
                             "data": data.detsOF,
+                            //"keys": {
+                            //    "columns": ':not(:last-child)'
+                            //    //"columns": [7]
+                            //},
                             "columns": [
                                 { "data": "LineNum", "className": 'LineNum', "title": "Line Num"},
                                 { "data": "NuPar", "className": 'NuPar', "title": "Id Par" },
@@ -1832,7 +1938,8 @@
         var listDet = new Array();
         var tblDet = $('#example2').DataTable().rows().data().toArray();
         $.each(tblDet, function (index, value) {
-            if (value.Disp > 0) {
+            //if (value.Disp > 0) {
+            //if (value.OnHand > 0) {
                 var objDet = {};
                 objDet.NNuIdRequisicion = $('#txtIdRMP2').val();
                 objDet.LineNum = value.LineNum;
@@ -1844,7 +1951,7 @@
                 objDet.NNuCantRequerida = value.CantReq;
                 objDet.CCeDetRequisicion = "A";
                 listDet.push(objDet);
-            }
+            //}
         });
 
         var myJsonData = { objCabReq: objCabReq, objDatProdReq: objDatProdReq, listDet: listDet, totCantReq: $('#txtTotCantReq').val() };

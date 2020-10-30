@@ -459,7 +459,7 @@
                                 <div class="col-md-8">
                                     @*<input min="0" step="1" class="form-control" id="txtKgSob" type="number" name="txtKgSob" placeholder="Kg Sobrantes" />*@
                                     @*<input min="1" @*step="1" class="form-control" id="txtKgSob" type="number" pattern="^[0-9]+" name="txtKgSob" placeholder="Kg Sobrantes" />*@
-                                    <input type="text" id="txtKgSob" name="txtKgSob" class="form-control decimal" placeholder="Kg Sobrantes" />
+                                    <input type="text" id="txtKgSob" name="txtKgSob" class="form-control decimal" placeholder="Kg Scrap" />
                                 </div>
                             </div>
                         </div>
@@ -467,7 +467,7 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <div class="col-md-4">
-                                    <label class="form-control no-border">Familia Sob:</label>
+                                    <label class="form-control no-border">Familia Scrap:</label>
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" id="txtSelectFamSob" />
@@ -1620,7 +1620,7 @@
             width: '100%',
             allowClear: true,
             // minimumInputLength: 3,
-            placeholder: "Familia",
+            placeholder: "Familia Scrap",
 
             ajax: {
                 url: '/Recibo/GetFamilias',

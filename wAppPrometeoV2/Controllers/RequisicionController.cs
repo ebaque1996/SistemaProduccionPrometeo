@@ -2,8 +2,10 @@
 using SAPbobsCOM;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Data.Entity;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
@@ -19,6 +21,7 @@ namespace wAppPrometeoV2.Controllers
         string errorSap = "";
         int docEntryBorr = 0;
         int docNumSap = 0;
+        bool startTran = false;
         PrometeoEntities db = new PrometeoEntities();
 
         // GET: Requisicion
@@ -38,20 +41,45 @@ namespace wAppPrometeoV2.Controllers
         }
 
         [HttpGet]
-        public JsonResult GetOFs(string q)
+        public JsonResult GetOFs(string q, bool cerr)
         {
             string sValue = q;
+
+            var ordenesFab = new List<object>().Select(t => new {
+                id = default(int)
+                                                                 ,
+                DocEntry = default(long?)
+                                                                 ,
+                text = default(string)
+            }).ToList();
 
             if (string.IsNullOrEmpty(q))
             {
                 sValue = string.Empty;
             }
 
-            var ordenesFab = (from ofab in db.TblProDetOrdenFabricacion.AsNoTracking()
-                              where ofab.DocEntry != 0 && (ofab.CCeDetProduccion == "P" || ofab.CCeDetProduccion == "R")
-                              select new { id = ofab.NNuIdOF, DocEntry = ofab.DocEntry, text = ofab.DocNum + " | " + ofab.ItemCode + " - " + ofab.ItemName }
+            if (cerr)
+            {
+                ordenesFab = (from ofab in db.TblProDetOrdenFabricacion.AsNoTracking()
+                                  where ofab.DocEntry != 0 && (ofab.CCeDetProduccion == "P" || ofab.CCeDetProduccion == "R" || ofab.CCeDetProduccion == "L")
+                                  select new { id = ofab.NNuIdOF, DocEntry = ofab.DocEntry, text = ofab.DocNum + " | " + ofab.ItemCode + " - " + ofab.ItemName }
                               ).ToList();
-            ordenesFab.RemoveAll(item => item == null);
+                ordenesFab.RemoveAll(item => item == null);
+            }
+            else
+            {
+                ordenesFab = (from ofab in db.TblProDetOrdenFabricacion.AsNoTracking()
+                                  where ofab.DocEntry != 0 && (ofab.CCeDetProduccion == "P" || ofab.CCeDetProduccion == "R")
+                                  select new { id = ofab.NNuIdOF, DocEntry = ofab.DocEntry, text = ofab.DocNum + " | " + ofab.ItemCode + " - " + ofab.ItemName }
+                              ).ToList();
+                ordenesFab.RemoveAll(item => item == null);
+            }
+
+            //var ordenesFab = (from ofab in db.TblProDetOrdenFabricacion.AsNoTracking()
+            //                  where ofab.DocEntry != 0 && (ofab.CCeDetProduccion == "P" || ofab.CCeDetProduccion == "R")
+            //                  select new { id = ofab.NNuIdOF, DocEntry = ofab.DocEntry, text = ofab.DocNum + " | " + ofab.ItemCode + " - " + ofab.ItemName }
+            //                  ).ToList();
+            //ordenesFab.RemoveAll(item => item == null);
 
             string docsentrysap = "";
 
@@ -78,10 +106,26 @@ namespace wAppPrometeoV2.Controllers
 
             //Obtengo una lista solo con los docentry de las of de sap planificadas o liberadas
             //var docEntrys = ofsSap.Where(x => x.Status == "P" || x.Status == "L").Select(x => x.DocEntry).ToList();
-            var docEntrys = ofsSap.Where(x => x.Status == "P" || x.Status == "R").Select(x => x.DocEntry).ToList();
 
-            //Considero en la lista final a mostrar solo las of que esten planificadas o liberadas en sap
-            ordenesFab = ordenesFab.Where(x => docEntrys.Contains(Convert.ToInt32(x.DocEntry))).ToList();
+            if (cerr)
+            {
+                var docEntrys = ofsSap.Where(x => x.Status == "P" || x.Status == "R" || x.Status == "L").Select(x => x.DocEntry).ToList();
+
+                //Considero en la lista final a mostrar solo las of que esten planificadas o liberadas en sap
+                ordenesFab = ordenesFab.Where(x => docEntrys.Contains(Convert.ToInt32(x.DocEntry))).ToList();
+            }
+            else
+            {
+                var docEntrys = ofsSap.Where(x => x.Status == "P" || x.Status == "R").Select(x => x.DocEntry).ToList();
+
+                //Considero en la lista final a mostrar solo las of que esten planificadas o liberadas en sap
+                ordenesFab = ordenesFab.Where(x => docEntrys.Contains(Convert.ToInt32(x.DocEntry))).ToList();
+            }
+
+            //var docEntrys = ofsSap.Where(x => x.Status == "P" || x.Status == "R").Select(x => x.DocEntry).ToList();
+
+            ////Considero en la lista final a mostrar solo las of que esten planificadas o liberadas en sap
+            //ordenesFab = ordenesFab.Where(x => docEntrys.Contains(Convert.ToInt32(x.DocEntry))).ToList();
 
             if (string.IsNullOrEmpty(q))
             {
@@ -125,7 +169,7 @@ namespace wAppPrometeoV2.Controllers
 
                 //Consultar datos de pesos y ciclos actuales y standar
                 string sQuery = "";
-                sQuery = string.Concat(sQuery, "EXEC sprProDetalleProduccion @CCiMaquina = '',@CCiMolde = '', @NNuIdOF =", idof);
+                sQuery = string.Concat(sQuery, "EXEC sprProDetalleProduccionReq @CCiMaquina = '',@CCiMolde = '', @NNuIdOF =", idof);
                 DataTable dtParametros = GlobalSQL.objSQL.TraerDataTableSql(sQuery);
 
                 DataRow rowParametros = dtParametros.Rows[0];
@@ -873,32 +917,118 @@ namespace wAppPrometeoV2.Controllers
 
 
 
+        //[HttpGet]
+        //public JsonResult GetInfoArtSel(string ItemCode)
+        //{
+
+        //    //List<string> TagIds = ItemCode.Split(',').ToList();
+
+        //    DataSet dsBodegaArt = Globals.GetWHForItemCode(ItemCode.ToUpper());
+        //    DataTable dtBodegaArt = dsBodegaArt.Tables[0];
+        //    DataRow rowBodegaArt = dtBodegaArt.Rows[0];
+
+        //    DataSet dsItemName = Globals.GetItemDataForItemCode(ItemCode.ToUpper(), "101");
+        //    DataTable dtItemName = dsItemName.Tables[0];
+        //    DataRow rowItemNameArt = dtItemName.Rows[0];
+
+        //    return Json(new
+        //    {
+        //        idBod = rowBodegaArt["DfltWH"].ToString()
+        //        ,
+        //        DescBod = rowBodegaArt["WhsName"].ToString()
+        //        ,
+        //        ItemName = rowItemNameArt["ItemName"].ToString()
+        //        ,
+        //        OnHand = rowItemNameArt["OnHand"].ToString()
+        //        ,
+        //        IsCommited = rowItemNameArt["IsCommited"].ToString()
+        //        ,
+        //        Disp = rowItemNameArt["Disp"].ToString()
+        //        ,
+        //        OnOrder = rowItemNameArt["OnOrder"].ToString()
+        //    }, JsonRequestBehavior.AllowGet);
+        //}
+
+
+
         [HttpGet]
         public JsonResult GetInfoArtSel(string ItemCode)
         {
-            DataSet dsBodegaArt = Globals.GetWHForItemCode(ItemCode.ToUpper());
-            DataTable dtBodegaArt = dsBodegaArt.Tables[0];
-            DataRow rowBodegaArt = dtBodegaArt.Rows[0];
 
-            DataSet dsItemName = Globals.GetItemDataForItemCode(ItemCode.ToUpper(), "101");
-            DataTable dtItemName = dsItemName.Tables[0];
-            DataRow rowItemNameArt = dtItemName.Rows[0];
+            //var detalles = new List<object>().Select(t => new {
+            //    idBod = default(string),
+            //    DescBod = default(string),
+            //    ItemName = default(string),
+            //    OnHand = default(string),
+            //    IsCommited = default(string),
+            //    Disp = default(string),
+            //    OnOrder = default(string)
+            //}).ToList();
+
+            var tableDetalles = new DataTable();
+
+            tableDetalles.Columns.Add("idBod", typeof(string));
+            tableDetalles.Columns.Add("DescBod", typeof(string));
+            tableDetalles.Columns.Add("ItemCode", typeof(string));
+            tableDetalles.Columns.Add("ItemName", typeof(string));
+            tableDetalles.Columns.Add("OnHand", typeof(string));
+            tableDetalles.Columns.Add("IsCommited", typeof(string));
+            tableDetalles.Columns.Add("Disp", typeof(string));
+            tableDetalles.Columns.Add("OnOrder", typeof(string));            
+
+            List<string> TagIds = ItemCode.Split(',').ToList();
+
+            foreach (var item in TagIds)
+            {
+                DataSet dsBodegaArt = Globals.GetWHForItemCode(item.ToUpper());
+                DataTable dtBodegaArt = dsBodegaArt.Tables[0];
+                DataRow rowBodegaArt = dtBodegaArt.Rows[0];
+
+                DataSet dsItemName = Globals.GetItemDataForItemCode(item.ToUpper(), "101");
+                DataTable dtItemName = dsItemName.Tables[0];
+                DataRow rowItemNameArt = dtItemName.Rows[0];
+
+                tableDetalles.Rows.Add(rowBodegaArt["DfltWH"].ToString(), rowBodegaArt["WhsName"].ToString(), item.ToUpper(), rowItemNameArt["ItemName"].ToString(), rowItemNameArt["OnHand"].ToString()
+                    , rowItemNameArt["IsCommited"].ToString(), rowItemNameArt["Disp"].ToString(), rowItemNameArt["OnOrder"].ToString());
+            }
+
+            var listDetalles = (from row2 in tableDetalles.AsEnumerable()
+                                select new
+                                {
+                                    idBod = row2.Field<string>("idBod"),
+                                    DescBod = row2.Field<string>("DescBod"),
+                                    ItemCode = row2.Field<string>("ItemCode"),
+                                    ItemName = row2.Field<string>("ItemName"),
+                                    OnHand = row2.Field<string>("OnHand"),
+                                    IsCommited = row2.Field<string>("IsCommited"),
+                                    Disp = row2.Field<string>("Disp"),
+                                    OnOrder = row2.Field<string>("OnOrder")
+                                }).ToList();
+
+            //DataSet dsBodegaArt = Globals.GetWHForItemCode(ItemCode.ToUpper());
+            //DataTable dtBodegaArt = dsBodegaArt.Tables[0];
+            //DataRow rowBodegaArt = dtBodegaArt.Rows[0];
+
+            //DataSet dsItemName = Globals.GetItemDataForItemCode(ItemCode.ToUpper(), "101");
+            //DataTable dtItemName = dsItemName.Tables[0];
+            //DataRow rowItemNameArt = dtItemName.Rows[0];
 
             return Json(new
             {
-                idBod = rowBodegaArt["DfltWH"].ToString()
-                ,
-                DescBod = rowBodegaArt["WhsName"].ToString()
-                ,
-                ItemName = rowItemNameArt["ItemName"].ToString()
-                ,
-                OnHand = rowItemNameArt["OnHand"].ToString()
-                ,
-                IsCommited = rowItemNameArt["IsCommited"].ToString()
-                ,
-                Disp = rowItemNameArt["Disp"].ToString()
-                ,
-                OnOrder = rowItemNameArt["OnOrder"].ToString()
+                listDetalles
+                //idBod = rowBodegaArt["DfltWH"].ToString()
+                //,
+                //DescBod = rowBodegaArt["WhsName"].ToString()
+                //,
+                //ItemName = rowItemNameArt["ItemName"].ToString()
+                //,
+                //OnHand = rowItemNameArt["OnHand"].ToString()
+                //,
+                //IsCommited = rowItemNameArt["IsCommited"].ToString()
+                //,
+                //Disp = rowItemNameArt["Disp"].ToString()
+                //,
+                //OnOrder = rowItemNameArt["OnOrder"].ToString()
             }, JsonRequestBehavior.AllowGet);
         }
 
@@ -963,6 +1093,7 @@ namespace wAppPrometeoV2.Controllers
             DataTable dtArts = dsArts.Tables[0];
 
             var artsList = from row2 in dtArts.AsEnumerable()
+                           orderby row2.Field<decimal>("OnHand") descending
                            select new
                            {
                                id = row2.Field<string>("ItemCode"),
@@ -983,11 +1114,17 @@ namespace wAppPrometeoV2.Controllers
             string strResult = string.Empty;
             bool bResult = false;
             var ip = Globals.GetIpAddressClient();
-            PrometeoEntities dbCabContext = new PrometeoEntities();
-            PrometeoEntities dbProdContext = new PrometeoEntities();
+            //PrometeoEntities dbCabContext = new PrometeoEntities();
+            //PrometeoEntities dbProdContext = new PrometeoEntities();
 
             try
             {
+
+                if (listDet == null)
+                {
+                    listDet = new List<TblPrDetRequisicion>();
+                }
+
                 bool registroVal = esValido(objCabReq, listDet.OrderBy(x => x.LineNum).ToList(), totCantReq);
 
                 if (registroVal)
@@ -1008,7 +1145,7 @@ namespace wAppPrometeoV2.Controllers
                             objCabReq.CCiUsuarioRegistro = username;
                             objCabReq.CTxEstacionRegistro = ip.ip + "/" + ip.ComputerName;
 
-                            dbCabContext.Entry(objCabReq).State = EntityState.Added;
+                            //dbCabContext.Entry(objCabReq).State = EntityState.Added;
                         }
                         else
                         {
@@ -1020,39 +1157,180 @@ namespace wAppPrometeoV2.Controllers
                             objCabReq.CCiUsuarioModifica = username;
                             objCabReq.CTxEstacionModifica = ip.ip + "/" + ip.ComputerName;
 
-                            dbCabContext.Entry(objCabReq).State = EntityState.Modified;
+                            //dbCabContext.Entry(objCabReq).State = EntityState.Modified;
                         }
 
+
+
                         //Guardo cabecera en base
-                        dbCabContext.SaveChanges();
+                        //dbCabContext.SaveChanges();
 
                         //Guardo datos de produccion
                         objDatProdReq.NNuIdRequisicion = objCabReq.NNuIdRequisicion;
-                        dbProdContext.Entry(objDatProdReq).State = db.TblProDatosProduccionReq.Where(x => x.NNuIdRequisicion == objDatProdReq.NNuIdRequisicion).Count() == 0 ? EntityState.Added : EntityState.Modified;
-                        dbProdContext.SaveChanges();
+                        //dbProdContext.Entry(objDatProdReq).State = db.TblProDatosProduccionReq.Where(x => x.NNuIdRequisicion == objDatProdReq.NNuIdRequisicion).Count() == 0 ? EntityState.Added : EntityState.Modified;
+                        //dbProdContext.SaveChanges();
 
                         //Detalle
                         //Borro todas los detalles de la requisición
-                        string query = "Delete from TblPrDetRequisicion where NNuIdRequisicion = " + objCabReq.NNuIdRequisicion;
-                        GlobalSQL.objSQL.TraerValorEscalarSql(query);
+                        //string query = "Delete from TblPrDetRequisicion where NNuIdRequisicion = " + objCabReq.NNuIdRequisicion;
+                        //GlobalSQL.objSQL.TraerValorEscalarSql(query);
 
                         //Agrego todos los registros de la tabla
-                        if (listDet != null)
-                        {
-                            PrometeoEntities dbDet = new PrometeoEntities();
+                        //if (listDet != null)
+                        //{
+                            //PrometeoEntities dbDet = new PrometeoEntities();
 
-                            int secParam = 1;
-                            foreach (var item in listDet.OrderBy(x => x.LineNum).ToList())
+                            //int secParam = 1;
+                            //foreach (var item in listDet.OrderBy(x => x.LineNum).ToList())
+                            //{
+                            //    item.NNuIdRequisicion = objCabReq.NNuIdRequisicion;
+                            //    item.NNuSecuencia = secParam;
+                            //    dbDet.Entry(item).State = EntityState.Added;
+                            //    dbDet.TblPrDetRequisicion.Add(item);
+                            //    secParam++;
+                            //}
+
+                            string strConnSQL = string.Empty;
+                            strConnSQL = ConfigurationManager.ConnectionStrings["Prometeo"].ConnectionString;
+
+                            using (var con = new SqlConnection(strConnSQL))
                             {
-                                item.NNuIdRequisicion = objCabReq.NNuIdRequisicion;
-                                item.NNuSecuencia = secParam;
-                                dbDet.Entry(item).State = EntityState.Added;
-                                dbDet.TblPrDetRequisicion.Add(item);
-                                secParam++;
+                                con.Open();
+
+                                using (SqlCommand cmd = new SqlCommand("exec sppInsActReq @CabReq, @ProdReq, @DetReq", con))
+                                {
+
+                                    using (var tableCabReq = new DataTable())
+                                    {
+                                        //Cabecera Requisición
+                                        tableCabReq.Columns.Add("NNuIdRequisicion", typeof(int));
+                                        tableCabReq.Columns.Add("NNuIdOF", typeof(int));
+                                        tableCabReq.Columns.Add("CTpRequisicion", typeof(string));
+                                        tableCabReq.Columns.Add("WhsCodeOrigen", typeof(string));
+                                        tableCabReq.Columns.Add("WhsCodeDestino", typeof(string));
+                                        tableCabReq.Columns.Add("NNuCantRequerida", typeof(decimal));
+                                        tableCabReq.Columns.Add("NNuParada1", typeof(decimal));
+                                        tableCabReq.Columns.Add("NNuKgParada1", typeof(decimal));
+                                        tableCabReq.Columns.Add("NVtKgParada1", typeof(decimal));
+                                        tableCabReq.Columns.Add("NNuParada2", typeof(decimal));
+                                        tableCabReq.Columns.Add("NNuKgParada2", typeof(decimal));
+                                        tableCabReq.Columns.Add("NVtKgParada2", typeof(decimal));
+                                        tableCabReq.Columns.Add("NVtKgParada", typeof(decimal));
+                                        tableCabReq.Columns.Add("DocEntryBorrador", typeof(int));
+                                        tableCabReq.Columns.Add("DocEntryTrans", typeof(int));
+                                        tableCabReq.Columns.Add("CTxComentarios", typeof(string));
+                                        tableCabReq.Columns.Add("Remarks", typeof(string));
+                                        tableCabReq.Columns.Add("DFxDcoumento", typeof(DateTime));
+                                        tableCabReq.Columns.Add("DFxContabiliza", typeof(DateTime));
+                                        tableCabReq.Columns.Add("CCeRequisicion", typeof(string));
+                                        tableCabReq.Columns.Add("DFxRegistro", typeof(DateTime));
+                                        tableCabReq.Columns.Add("CCiUsuarioRegistro", typeof(string));
+                                        tableCabReq.Columns.Add("CTxEstacionRegistro", typeof(string));
+                                        tableCabReq.Columns.Add("DFxModificacion", typeof(DateTime));
+                                        tableCabReq.Columns.Add("CCiUsuarioModifica", typeof(string));
+                                        tableCabReq.Columns.Add("CTxEstacionModifica", typeof(string));
+
+                                        tableCabReq.Rows.Add(objCabReq.NNuIdRequisicion, objCabReq.NNuIdOF, objCabReq.CTpRequisicion, objCabReq.WhsCodeOrigen
+                                                            , objCabReq.WhsCodeDestino, objCabReq.NNuCantRequerida, objCabReq.NNuParada1, objCabReq.NNuKgParada1
+                                                            , objCabReq.NVtKgParada1, objCabReq.NNuParada2, objCabReq.NNuKgParada2, objCabReq.NVtKgParada2
+                                                            , objCabReq.NVtKgParada, objCabReq.DocEntryBorrador, objCabReq.DocEntryTrans, objCabReq.CTxComentarios
+                                                            , objCabReq.Remarks, objCabReq.DFxDcoumento, objCabReq.DFxContabiliza, objCabReq.CCeRequisicion
+                                                            , objCabReq.DFxRegistro, objCabReq.CCiUsuarioRegistro, objCabReq.CTxEstacionRegistro, objCabReq.DFxModificacion
+                                                            , objCabReq.CCiUsuarioModifica, objCabReq.CTxEstacionModifica);
+                                        
+                                        var pCabReq = new SqlParameter("@CabReq", SqlDbType.Structured);
+                                        pCabReq.TypeName = "dbo.CabReq";
+                                        pCabReq.Value = tableCabReq;
+
+                                        cmd.Parameters.Add(pCabReq);
+
+                                        //Datos producción requisición
+                                        //using (var tableProdReq = new DataTable())
+                                        //{
+
+                                        var tableProdReq = new DataTable();
+
+                                            tableProdReq.Columns.Add("NNuIdRequisicion", typeof(int));
+                                            tableProdReq.Columns.Add("NNuIdOF", typeof(int));
+                                            tableProdReq.Columns.Add("NNuIdRecibo", typeof(int));
+                                            tableProdReq.Columns.Add("NNuSecuencia", typeof(int));
+                                            tableProdReq.Columns.Add("ItemCode", typeof(string));
+                                            tableProdReq.Columns.Add("ItmsGrpCod", typeof(string));
+                                            tableProdReq.Columns.Add("ItmsGrpName", typeof(string));
+                                            tableProdReq.Columns.Add("CCiMaquina", typeof(string));
+                                            tableProdReq.Columns.Add("NNuCantPlanificada", typeof(long));
+                                            tableProdReq.Columns.Add("NNuCantFaltante", typeof(long));
+                                            tableProdReq.Columns.Add("NNuCicloST", typeof(decimal));
+                                            tableProdReq.Columns.Add("NNuPesoBrutoST", typeof(decimal));
+                                            tableProdReq.Columns.Add("NNuPesoNetST", typeof(decimal));
+                                            tableProdReq.Columns.Add("NNuCicloAct", typeof(decimal));
+                                            tableProdReq.Columns.Add("NNuPesoBrutoACt", typeof(decimal));
+                                            tableProdReq.Columns.Add("NNuPesoNetAct", typeof(decimal));
+                                            tableProdReq.Columns.Add("NNuCantProdXdia", typeof(decimal));
+                                            tableProdReq.Columns.Add("NNuDiasdeProduccion", typeof(decimal));
+                                            tableProdReq.Columns.Add("NNuDiasProduccionFalta", typeof(decimal));
+                                            tableProdReq.Columns.Add("NNuHorasProduccion", typeof(decimal));
+                                            tableProdReq.Columns.Add("NNuHorasProdFalta", typeof(decimal));
+                                            tableProdReq.Columns.Add("NVtKgXDia", typeof(decimal));
+                                            tableProdReq.Columns.Add("NVtHorasProduccion", typeof(decimal));
+                                            tableProdReq.Columns.Add("NVtDiasProduccion", typeof(decimal));
+                                            tableProdReq.Columns.Add("NVtKgPlanificados", typeof(decimal));
+                                            tableProdReq.Columns.Add("NVtKgFaltante", typeof(decimal));
+
+                                            tableProdReq.Rows.Add(objDatProdReq.NNuIdRequisicion, objDatProdReq.NNuIdOF, objDatProdReq.NNuIdRecibo, objDatProdReq.NNuSecuencia
+                                                            , objDatProdReq.ItemCode, objDatProdReq.ItmsGrpCod, objDatProdReq.ItmsGrpName, objDatProdReq.CCiMaquina
+                                                            , objDatProdReq.NNuCantPlanificada, objDatProdReq.NNuCantFaltante, objDatProdReq.NNuCicloST, objDatProdReq.NNuPesoBrutoST
+                                                            , objDatProdReq.NNuPesoNetST, objDatProdReq.NNuCicloAct, objDatProdReq.NNuPesoBrutoACt, objDatProdReq.NNuPesoNetAct
+                                                            , objDatProdReq.NNuCantProdXdia, objDatProdReq.NNuDiasdeProduccion, objDatProdReq.NNuDiasProduccionFalta, objDatProdReq.NNuHorasProduccion
+                                                            , objDatProdReq.NNuHorasProdFalta, objDatProdReq.NVtKgXDia, objDatProdReq.NVtHorasProduccion, objDatProdReq.NVtDiasProduccion
+                                                            , objDatProdReq.NVtKgPlanificados, objDatProdReq.NVtKgFaltante);
+
+                                            var pProdReq = new SqlParameter("@ProdReq", SqlDbType.Structured);
+                                            pProdReq.TypeName = "dbo.ProdReq";
+                                            pProdReq.Value = tableProdReq;
+
+                                            cmd.Parameters.Add(pProdReq);
+                                        //}
+
+                                        var tableDetReq = new DataTable();
+                                        //using (var tableDetReq = new DataTable())
+                                        //{
+                                            tableDetReq.Columns.Add("NNuIdRequisicion", typeof(int));
+                                            tableDetReq.Columns.Add("NNuSecuencia", typeof(int));
+                                            tableDetReq.Columns.Add("LineNum", typeof(int));
+                                            tableDetReq.Columns.Add("NNuParada", typeof(int));
+                                            tableDetReq.Columns.Add("ItemCode", typeof(string));
+                                            tableDetReq.Columns.Add("ItemName", typeof(string));
+                                            tableDetReq.Columns.Add("NNuCantBase", typeof(decimal));
+                                            tableDetReq.Columns.Add("NNuSacos", typeof(decimal));
+                                            tableDetReq.Columns.Add("NNuCantRequerida", typeof(decimal));
+                                            tableDetReq.Columns.Add("CCeDetRequisicion", typeof(string));
+
+                                            int secParam = 1;
+                                            foreach (var item in listDet.OrderBy(x => x.LineNum).ToList())
+                                            {
+                                                tableDetReq.Rows.Add(objCabReq.NNuIdRequisicion, secParam, item.LineNum, item.NNuParada, item.ItemCode, item.ItemName, item.NNuCantBase, item.NNuSacos, item.NNuCantRequerida, item.CCeDetRequisicion);
+                                                secParam++;
+                                            }
+
+                                            var pDetReq = new SqlParameter("@DetReq", SqlDbType.Structured);
+                                            pDetReq.TypeName = "dbo.DetReq";
+                                            pDetReq.Value = tableDetReq;
+
+                                            cmd.Parameters.Add(pDetReq);
+
+                                            //var dr = cmd.ExecuteReader();
+                                        //}
+                                    }
+
+                                    var dr = cmd.ExecuteReader();
+                                }
+
+                                con.Close();
                             }
 
-                            dbDet.SaveChanges();
-                        }
+                            //dbDet.SaveChanges();
+                        //}
 
                         bResult = true;
                         strResult = "Datos Grabados Correctamente";
@@ -1068,10 +1346,21 @@ namespace wAppPrometeoV2.Controllers
                     strResult = "Error al grabar el registro: " + error;
                 }
 
+                if (bResult)
+                {                    
+                    Globals.otherCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit);
+                    Globals.DisconnectOtherCompany();
+                }
+
                 return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
+                if (startTran)
+                {
+                    Globals.otherCompany.EndTransaction(BoWfTransOpt.wf_RollBack);
+                }
+
                 bResult = false;
                 strResult = "Error al grabar el registro: " + ex.Message;
                 return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
@@ -1079,7 +1368,7 @@ namespace wAppPrometeoV2.Controllers
 
         }
 
-        [HttpPost]
+        //[HttpPost]
         //public JsonResult GenerarDevolucion(TblPrCabDevolucion objCabDev, List<TblPrDetDevolucion> listDet)
         //{
         //    if (GlobalSQL.objSQL == null) { ConnectSQL(); }
@@ -1210,7 +1499,7 @@ namespace wAppPrometeoV2.Controllers
                     return false;
                 }
 
-                if (listDet == null)
+                if (listDet == null || listDet.Count() == 0)
                 {
                     error = "Debe ingresar al menos un material por requisición";
                     return false;
@@ -1327,14 +1616,25 @@ namespace wAppPrometeoV2.Controllers
             string passwnc = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CTxClaveSAP;
             bool grabaSap = false;
 
-            //string errorcdb = "";
+            string errorcdb = "";
 
-            //if (Globals.otherCompany.Disconnect)
-            //{
-            //    errorcdb = Globals.Changedb(username, passwnc);
-            //}
+            //bool isconnected = Globals.otherCompany.Disconnect();
+            if (Globals.otherCompany !=null)
+            {
+                if (!Globals.otherCompany.Connected)
+                {
+                    errorcdb = Globals.Changedb(username, passwnc);
+                }
+            }
+            else
+            {
+                errorcdb = Globals.Changedb(username, passwnc);
+            }
+            
 
-            string errorcdb = Globals.Changedb(username, passwnc);
+            //string errorcdb = Globals.Changedb(username, passwnc);
+            Globals.otherCompany.StartTransaction();
+            startTran = true;
             string respuesta = "";
 
             if (errorcdb == "")
@@ -1352,6 +1652,8 @@ namespace wAppPrometeoV2.Controllers
                 poTrans.UserFields.Fields.Item("U_TRANS_SAP").Value = "NO";
                 poTrans.JournalMemo = objCabReq.CTxComentarios;
                 poTrans.Comments = objCabReq.Remarks;
+                poTrans.DocDate = objCabReq.DFxContabiliza;
+                poTrans.TaxDate = objCabReq.DFxDcoumento;
                 
 
                 //poTrans.
@@ -1377,7 +1679,7 @@ namespace wAppPrometeoV2.Controllers
                 poTrans.StockTransfer_ApprovalRequests.Remarks = objCabReq.Remarks;
 
                 error = poTrans.Add();
-
+                
                 if (error != 0)
                 {
                     Globals.otherCompany.GetLastError(out error, out respuesta);
@@ -1414,7 +1716,7 @@ namespace wAppPrometeoV2.Controllers
                 errorSap = errorcdb;
             }
 
-            Globals.DisconnectOtherCompany();
+            //Globals.DisconnectOtherCompany();
             return grabaSap;
         }
 
