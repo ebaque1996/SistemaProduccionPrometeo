@@ -8,8 +8,7 @@
     Response.Redirect("~/Account/Login");
 }
 
-@if (@User.Identity.GetUserName().ToUpper() != "OPER")
-{
+
     <h2> Relación de Máquina - Molde</h2>
 
     <div class="content">
@@ -188,12 +187,6 @@
         </div>
     </div>
 
-}
-else
-{
-    <h2> El usuario no tiene permisos para realizar esta operación </h2>
-}
-
 <script type="text/javascript">
     var txtCDsProducto = '';
     var txtCCiProducto = '';
@@ -312,15 +305,11 @@ else
 
                             GeneraConsulta(data.items);
 
-                            //$("#txtSelectcCiProducto").select2("val", "");
-                            $("#txtSelectMaquina").select2("val", "");
-                            document.getElementById('txtMaquina').value = null;
-                            //document.getElementById('txtNNuPrioridad').value = null;
-                            //document.getElementById('NVtTiempoCambioMolde').value = null;
-                            //document.getElementById('txtNNuTiempoSubida').value = null;
-                            //document.getElementById('txtNNuTiempoBajada').value = null;
-                            document.getElementById('txtNNuTiempoSubida').value = "";
-                            document.getElementById('txtNNuTiempoBajada').value = "";
+                            $("#txtSelectcCiProducto").select2("val", "");
+                            document.getElementById('txtNNuPrioridad').value = null;
+                            document.getElementById('NVtTiempoCambioMolde').value = null;
+                            document.getElementById('txtNNuTiempoSubida').value = null;
+                            document.getElementById('txtNNuTiempoBajada').value = null;
                         } else {
                             swal("Cancelled", data.Message, "error");
                         }

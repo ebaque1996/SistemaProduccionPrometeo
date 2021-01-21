@@ -477,25 +477,33 @@
                         </div>
                     </div>
 
-                    <div class="row">
+                    @*<div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
                                 <div class="col-md-4">
                                     <label class="form-control no-border">Kg Corte:</label>
                                 </div>
                                 <div class="col-md-8">
-                                    @*<input min="0" step="1" class="form-control" id="txtKgCorte" type="number" name="txtKgCorte" placeholder="Kg Corte" />*@
                                     <input type="text" id="txtKgCorte" name="txtKgCorte" class="form-control decimal" placeholder="Kg Sobrantes" />
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div>*@
 
-                    <div class="row">
+                    <div class="row" id="rowAn">
                         <div class="col-md-6">
                             <div class="form-group">
+                                @*<div class="col-md-1">*@
                                 <div class="col-md-1">
-                                    <label class="form-control no-border" id="lblcboxAR2"><input type="checkbox" id="cboxAR"></label>
+                                    @*<label class="form-control no-border" id="lblcboxAR2">
+                                        <input type="checkbox" id="cboxAR">
+                                    </label>*@
+
+                                    @*<label class="form-control no-border" id="lblcboxAR2"></label>*@
+
+                                    <input type="checkbox" name="cboxAR" id="cboxAR" data-toggle="toggle"
+                                           data-on="Si" data-off="No">
+
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-control no-border" id="lblcboxAR">Anular Recibo</label>
@@ -722,11 +730,6 @@
     </div>
 </div>
 
-@*<script src="~/Scripts/jquery.mask.js"></script>
-<script src="~/Scripts/jquery.mask.min.js"></script>
-<script src="~/Scripts/jquery.inputmask.bundle.js"></script>*@
-@*<script type='text/javascript' src="https://rawgit.com/RobinHerbots/jquery.inputmask/3.x/dist/jquery.inputmask.bundle.js"></script>*@
-
 <script type="text/javascript">
 
     var lastTextCausa = '';
@@ -776,9 +779,13 @@
         if (result.item.ccedetproduccion == "L" || result.item.ccedetproduccion == "C") {
             $("#cmbTP").hide();
             $("#lblcboxTP").hide();
-            $("#cboxAR").hide();
-            $("#lblcboxAR").hide();
-            $("#lblcboxAR2").hide();
+            //$("#cboxAR").hide();
+            //$('#cboxAR').hide();
+            $('#rowAn').hide();
+            $('#cboxAR').bootstrapToggle('off');
+            //$('#cboxAR').bootstrapToggle({ off: 'Hide'});
+            //$("#lblcboxAR").hide();
+            //$("#lblcboxAR2").hide();
 
         } else {
             //if ($("#lblUser").text() != "OPER") {
@@ -789,9 +796,12 @@
             $("#cmbTP").show();
             $("#lblcboxTP").show();
 
-            $("#cboxAR").show();
-            $("#lblcboxAR").show();
-            $("#lblcboxAR2").show();
+            //$("#cboxAR").show();
+            //$("#lblcboxAR").show();
+            //$("#lblcboxAR2").show();
+
+            $('#rowAn').show();
+            $('#cboxAR').bootstrapToggle('off');
         }
 
         $("#lblEstadoOF").show();
@@ -930,9 +940,12 @@
         if (result.ccedetproduccion == "L" || result.ccedetproduccion == "C") {
             $("#cmbTP").hide();
             $("#lblcboxTP").hide();
-            $("#cboxAR").hide();
-            $("#lblcboxAR").hide();
-            $("#lblcboxAR2").hide();
+            //$("#cboxAR").hide();
+            //$('#cboxAR').hide();
+            $('#rowAn').hide();
+            $('#cboxAR').bootstrapToggle('off');
+            //$("#lblcboxAR").hide();
+            //$("#lblcboxAR2").hide();
 
         } else {
             //if ($("#lblUser").text() != "OPER") {
@@ -943,9 +956,11 @@
             $("#cmbTP").show();
             $("#lblcboxTP").show();
 
-            $("#cboxAR").show();
-            $("#lblcboxAR").show();
-            $("#lblcboxAR2").show();
+            //$("#cboxAR").show();
+            //$("#lblcboxAR").show();
+            //$("#lblcboxAR2").show();
+            $('#rowAn').show();
+            $('#cboxAR').bootstrapToggle('off');
         }
 
         $("#lblEstadoOF").show();
@@ -1259,7 +1274,8 @@
                     $("#txtCantidad").val(data[0].nnucantproducida);
                     //$("#txtKgRep").val(data[0].nnukgreprocesados);
                     $("#txtKgSob").val(data[0].nnukgsobrantes);
-                    $("#txtKgCorte").val(data[0].nnukgcorte);
+
+                    //$("#txtKgCorte").val(data[0].nnukgcorte);
 
 
                     $('#txtSelectAyudante').select2('data', { id: data[0].nnuidayudante, text: data[0].cdsayudante });
@@ -1673,6 +1689,8 @@
 
             if (e.val != "") {
                 autocompletar2(e.added);
+                //Deshabilito select2 de busqueda
+                $('#txtSelectOFArt').select2('disable');
             } else {
                 $("#txtSelectOFArt").select2("val", "");
                 document.getElementById('txtOFArt').value = null;
@@ -2075,9 +2093,12 @@
             $("#lblcboxTP").show();
        // }
 
-        $("#cboxAR").show();
-        $("#lblcboxAR").show();
-        $("#lblcboxAR2").show();
+        //$("#cboxAR").show();
+        //$("#lblcboxAR").show();
+        //$("#lblcboxAR2").show();
+
+        $("#rowAn").show();
+        $('#cboxAR').bootstrapToggle('off');
 
         //Cabecera
         $.ajax({
@@ -2106,7 +2127,9 @@
         $('#txtCantidad').val("");
         //$('#txtKgRep').val("");
         $('#txtKgSob').val("");
-        $('#txtKgCorte').val("");
+
+        //$('#txtKgCorte').val("");
+
         $('#txtItemCodeOF').val("");
         $('#txtIdSecuenciaCab').val("");
         $('#txtPesoNeto').val("");
@@ -2175,6 +2198,16 @@
         //Borrado tabla umalas
         var table3 = $('#example3').DataTable();
         table3.clear().draw();
+
+        //Habilito select2 de busqueda
+        $('#txtSelectOFArt').select2('enable');
+
+        //$('input[name="chkEstado"]').prop('checked', true);        
+        //$('input[name="cboxAR"]').prop('checked', true);
+        //$('input[id="cboxAR"]').prop('checked', true);
+        //$('input[id="cboxAR"]').prop('checked', true);
+        $('#cboxAR').bootstrapToggle('off');
+        
     });
 
     $('#btnGenerar, #btnGenerar2').on('click', function () {
@@ -2198,7 +2231,8 @@
         var txtKgSob = (document.getElementById("txtKgSob").value).split(',').join('');
 
         //var txtKgCorte = document.getElementById("txtKgCorte").value;
-        var txtKgCorte = (document.getElementById("txtKgCorte").value).split(',').join('');;
+
+        //var txtKgCorte = (document.getElementById("txtKgCorte").value).split(',').join('');;
         var txtAyudante = document.getElementById("txtAyudante").value;
         var txtOperador = document.getElementById("txtOperador").value;
         var txtFechaContab = document.getElementById("txtFechaContab").value;
@@ -2274,7 +2308,9 @@
         //i.NVtKgReProcesados = txtKgRep;
         i.NVtKgReProcesados = 0;
         i.NVtKgSobrantes = txtKgSob;
-        i.NVtKgCorte = txtKgCorte;
+
+        //i.NVtKgCorte = txtKgCorte;
+
         i.NNuIdAyudante = txtAyudante;
         i.NNuIdMaquinista = txtOperador;
         i.DFxContabiliza = txtFechaContab;

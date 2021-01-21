@@ -409,7 +409,6 @@ namespace wAppPrometeoV2.Controllers.Consulta
 
             }
 
-
             response = lstOF.ToList();
             Session["DetOrdenFabricacion"] = response;
             Session["dtsDetOrdenFabricacion"] = dtsConsulta; 
@@ -695,10 +694,11 @@ namespace wAppPrometeoV2.Controllers.Consulta
                 case "St": NombreReporte = "rptProDetProgramacionDiaria.rpt"; break;
                 case "PER1": NombreReporte = "rptProDetProgramacionDiaria_Per1.rpt"; break;
             }
-           
+
 
             string RutaCompleto = Path.Combine(RutaRpt, NombreReporte);
-            
+            //string RutaCompleto = "C:\\Users\\ebaque\\Desktop\\rptProDetProgramacionDiaria_Per1.rpt";
+
             string CCiMolde = string.Empty;
             int NNuIdOF;
 
@@ -737,6 +737,7 @@ namespace wAppPrometeoV2.Controllers.Consulta
             parameters = string.Concat(parameters, "  @CCiMaquina = '", CCiMaquina, "'");
             parameters = string.Concat(parameters, ", @CCiMolde = '", CCiMolde, "'");
             parameters = string.Concat(parameters, ", @NNuIdOF = ", NNuIdOF);
+            //parameters = string.Concat(parameters, ", @NNuIdOF = ", 6305);
 
             sQuery = string.Concat(sQuery, parameters);
             DataSet dtsConsulta = GlobalSQL.objSQL.TraerDataSetSql(sQuery);
@@ -746,6 +747,58 @@ namespace wAppPrometeoV2.Controllers.Consulta
                 rd.SetParameterValue("@CCiMaquina", CCiMaquina);
                 rd.SetParameterValue("@CCiMolde", CCiMolde);
                 rd.SetParameterValue("@NNuIdOF", NNuIdOF);
+
+
+                //System.Data.DataTable dt = dtsConsulta.Tables[0];
+
+                //var list = (from row2 in dt.AsEnumerable()
+                //            where row2.Field<int>("NNuIdOF") == 5890
+                //            select new
+                //            {
+                //                NNuIdOF = row2.Field<int>("NNuIdOF"),
+                //                CCiMaquina = row2.Field<string>("CCiMaquina"),
+                //                ItemName = row2.Field<string>("ItemName"),
+                //                CDsProducto = row2.Field<string>("CDsProducto"),
+                //                NNuPrioridad = row2.Field<int>("NNuPrioridad"),
+                //                NVtPesoMaquina = row2.Field<decimal>("NVtPesoMaquina"),
+
+                //                NNuCantPlanificada = row2.Field<long>("NNuCantPlanificada"),
+                //                NNuCantBuenas = row2.Field<int>("NNuCantBuenas"),
+                //                NNuCantFaltante = row2.Field<int>("NNuCantFaltante"),
+                //                NVtPesoNetoST = row2.Field<int>("NVtPesoNetoST"),
+                //                NNuCiCloST = row2.Field<int>("NNuCiCloST"),
+
+                //                NVtPesoBrutoSTGr = row2.Field<decimal>("NVtPesoBrutoSTGr"),
+                //                NNuCicloActual = row2.Field<decimal>("NNuCicloActual"),
+                //                NVtPesoBrutoActual = row2.Field<decimal>("NVtPesoBrutoActual"),
+                //                NVtPesoNetoActual = row2.Field<decimal>("NVtPesoNetoActual"),
+                //                NVtPesoBrutoReal = row2.Field<decimal>("NVtPesoBrutoReal"),
+                //                NVtPesoNetoReal = row2.Field<decimal>("NVtPesoNetoReal"),
+                //                NNuCantUnMalas = row2.Field<decimal>("NNuCantUnMalas"),
+                //                NNuCantProdXdia = row2.Field<decimal>("NNuCantProdXdia"),
+                //                NNuDiasProduccionFalta = row2.Field<decimal>("NNuDiasProduccionFalta"),
+                //                NNuHorasProdFalta = row2.Field<decimal>("NNuHorasProdFalta"),
+                //                NVtKgXDia = row2.Field<decimal>("NVtKgXDia"),
+                //                NVtKgSacos = row2.Field<decimal>("NVtKgSacos"),
+                //                NVtKgPigmentado = row2.Field<decimal>("NVtKgPigmentado"),
+                //                NVtKgTolva = row2.Field<decimal>("NVtKgTolva"),
+                //                NVtKgCorteUlt = row2.Field<decimal>("NVtKgCorteUlt"),
+
+                //                DocNum = row2.Field<long>("DocNum"),
+                //                DFxInicioProceso = row2.Field<DateTime>("DFxInicioProceso"),
+
+                //                CTxDetObservacion = row2.Field<string>("CTxDetObservacion"),
+                //                NNuPrioridadMolde = row2.Field<int>("NNuPrioridadMolde"),
+                //                onHand = row2.Field<decimal>("onHand"),
+                //                IsCommited = row2.Field<decimal>("IsCommited"),
+                //                OnOrder = row2.Field<decimal>("OnOrder"),
+                //                NNuStockDisponible = row2.Field<decimal>("NNuStockDisponible"),
+                //                DFxFinProdActual = row2.Field<DateTime>("DFxFinProdActual"),
+                //                CTxFechaHoy = row2.Field<string>("CTxFechaHoy"),
+                //            }).ToList();
+
+                //rd.SetDataSource(list);
+
                 rd.SetDataSource(dtsConsulta.Tables[0]);
                 rd.Refresh();
 
@@ -753,25 +806,73 @@ namespace wAppPrometeoV2.Controllers.Consulta
                 Response.ClearContent();
                 Response.ClearHeaders();
 
-                Stream stream1 = rd.ExportToStream(formatType: ExportFormatType.PortableDocFormat);
-                stream1.Seek(0, SeekOrigin.Begin);
+                try
+                {
+                    Stream stream1 = rd.ExportToStream(formatType: ExportFormatType.PortableDocFormat);                    
+                    stream1.Seek(0, SeekOrigin.Begin);
 
-                rd.Close();
-                stream1.Flush(); //Always catches me out
-                stream1.Position = 0; //Not sure if this is required
+                    rd.Close();
+                    stream1.Flush(); //Always catches me out
+                    stream1.Position = 0; //Not sure if this is required
 
-                string strDateNow = DateTime.Now.ToString("ddMMyyyy HH:mm:ss").ToString();
-                strDateNow = strDateNow.Replace(":", "");
+                    string strDateNow = DateTime.Now.ToString("ddMMyyyy HH:mm:ss").ToString();
+                    strDateNow = strDateNow.Replace(":", "");
 
 
-                string filName = string.Concat("ProgramacionDiaria ", strDateNow, ".pdf");
+                    string filName = string.Concat("ProgramacionDiaria ", strDateNow, ".pdf");
 
-                return File(stream1, "application/pdf", filName);
+                    return File(stream1, "application/pdf", filName);
+                }
+                catch (Exception ex)
+                {
+
+                    throw;
+                }
+                //Stream stream1 = rd.ExportToStream(formatType: ExportFormatType.PortableDocFormat);
+
+
+                //stream1.Seek(0, SeekOrigin.Begin);
+
+                //rd.Close();
+                //stream1.Flush(); //Always catches me out
+                //stream1.Position = 0; //Not sure if this is required
+
+                //string strDateNow = DateTime.Now.ToString("ddMMyyyy HH:mm:ss").ToString();
+                //strDateNow = strDateNow.Replace(":", "");
+
+
+                //string filName = string.Concat("ProgramacionDiaria ", strDateNow, ".pdf");
+
+                //return File(stream1, "application/pdf", filName);
+
+
+
+
+
+                //BinaryReader stream1 = new BinaryReader(rd.ExportToStream(CrystalDecisions.Shared.ExportFormatType.PortableDocFormat));
+                //rd.Close();
+
+                //string strDateNow = DateTime.Now.ToString("ddMMyyyy HH:mm:ss").ToString();
+                //strDateNow = strDateNow.Replace(":", "");
+                //Response.ContentType = "application/pdf";
+
+                //string fileName = string.Concat("ProgramacionDiaria ", strDateNow, ".pdf");
+                ////Response.AddHeader("content-disposition", "attachment; filename=" + fileName);
+                ////Response.AddHeader("content-length", stream1.BaseStream.Length.ToString());
+
+                ////Response.AppendHeader("content-disposition", string.Format("inline;FileName=\"{0}\"", fileName));
+                ////Response.AddHeader("Content-Disposition", "inline; filename=" + /*st.FileDownloadName*/ "aaaa" + ";");
+                //Response.BinaryWrite(stream1.ReadBytes(Convert.ToInt32(stream1.BaseStream.Length)));
+
+
+                //Response.Flush();
+                //Response.Close();
             }
             else
             {
                 Stream stream1 = null;
                 return File(stream1, "application/pdf", "");
+                //BinaryReader stream1 = null;
             }
             
         }

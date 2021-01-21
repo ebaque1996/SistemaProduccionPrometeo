@@ -1,9 +1,8 @@
 ﻿@model IEnumerable<Prometeo.TblGeCabDefinicion>
 @using Microsoft.AspNet.Identity;
 
-@if (@User.Identity.GetUserName().ToUpper() != "OPER")
-{
-    <h2>Cabecera Definición</h2>
+
+<h2>Cabecera Definición</h2>
 
     <p>
         @Html.ActionLink("Crear", "Create")
@@ -42,8 +41,3 @@
 
     </table>
 
-}
-else
-{
-    <h2> El usuario no tiene permisos para realizar esta operación </h2>
-}

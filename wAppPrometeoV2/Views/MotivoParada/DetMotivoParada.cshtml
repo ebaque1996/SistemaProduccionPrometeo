@@ -3,14 +3,11 @@
 @model IEnumerable<Prometeo.TblPrDetMotivoParada>
 @using Microsoft.AspNet.Identity
 
-@if (@User.Identity.GetUserName().ToUpper() == "OPER")
-{
-    <h2> El usuario no tiene permisos para realizar esta operación </h2>
-}
 @if (!Request.IsAuthenticated)
 {
     Response.Redirect("~/Account/Login");
 }
+
 
 <div class="content">
     <div class="row">
@@ -36,9 +33,9 @@
 
             <div class="box-footer">
                 <input type="button"
-                        class="btn btn-primary"
-                        id="btnBusqueda"
-                        value="Consultar" />
+                       class="btn btn-primary"
+                       id="btnBusqueda"
+                       value="Consultar" />
             </div>
 
         </div>
@@ -195,13 +192,30 @@
             </div>
 
             <div class="box-body">
+                <div class="col-md-2">
+                    <a href="#" id="ExportaPdf">
+                        <i class="fa fa-file-pdf-o" aria-hidden="true" style="font-size:24px">
+                        </i> <span style="text-align:center"> Exporta Pdf </span>
+                    </a>
+                </div>
+
+                <div class="col-md-6">
+                    <a href="#" id="ExportaExcel">
+                        <i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:24px">
+                        </i> <span style="text-align:center"> Motivo Paradas</span>
+                    </a>
+                </div>
+
+
+
+                <br />   <br />
                 <div class="row content">
                     <div class="form-group">
                         <table id="tblPrDetMotivoParada" class="table table-striped table-bordered dt-responsive nowrap">
                             <thead>
                                 <tr>
                                     <th></th>
-                                    <th></th>
+                                    <th style="visibility:hidden"></th>
                                     <th>Cod. Det Motivo</th>
                                     <th>Desc. Det Motivo Parada</th>
                                     <th>Afectación</th>
@@ -313,6 +327,7 @@
         </div>
     </div>
 </div>
+
 <div class="modal fade" id="UpdateMotivoParada" tabindex="-1" role="dialog">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -320,13 +335,40 @@
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
-                <h4 class="modal-title"> Editar Motivos Parada Máquina </h4>
+                <h4 class="modal-title"> Editar Motivos Parada Máquina 1</h4>
             </div>
-            <div class="modal-body table-placeholder2"></div>
+            <div class="modal-body CabMotivoParada"></div>
         </div>
     </div>
 </div>
 
-
-
 <script src="~/Scripts/MotivoParada.js"></script>
+
+<script type="text/javascript">
+
+
+    $('#btnEditCabMtvParada').click(function () {
+        var txtCCiMtvParada = document.getElementById("txtCCiMtvParada").value;
+        var jsonCad = "{'CCiMotivoParada':'" + txtCCiMtvParada + "'";
+        jsonCad = jsonCad + "}";
+
+
+        $.ajax({
+            type: 'GET',
+            url: "/MotivoParada/EditCabMtvoParada",
+            data: {
+                CCiMotivoParada: txtCCiMtvParada
+            },
+            dataType: 'html',
+            error: function (xhr, result, status) {
+                alert('pilas ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
+            }
+        }).done(function (response) {
+            $('.table-placeholder2').html(data);
+            $('#UpdateMotivoParada').modal('show');
+        });
+
+    });
+</script>
+
+

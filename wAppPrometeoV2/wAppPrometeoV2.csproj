@@ -101,7 +101,7 @@
     <Reference Include="PresentationCore" />
     <Reference Include="Prometeo, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>C:\Users\ebaque\Documents\Prometeo.dll</HintPath>
+      <HintPath>G:\Mi unidad\Desarrollo\componentes\Prometeo.dll</HintPath>
     </Reference>
     <Reference Include="Sap.Data.Hana.v4.5, Version=1.0.120.0, Culture=neutral, PublicKeyToken=0326b8ea63db4bc4, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -273,6 +273,8 @@
     <Compile Include="Clases\Productos.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\CabDefinicionesController.cs" />
+    <Compile Include="Controllers\DevolucionController.cs" />
+    <Compile Include="Controllers\LiquidacionController.cs" />
     <Compile Include="Controllers\MotivoParadaController.cs" />
     <Compile Include="Controllers\MotivoScrapsController.cs" />
     <Compile Include="Controllers\NominaController.cs" />
@@ -284,6 +286,7 @@
     <Compile Include="Controllers\MaquinaController.cs" />
     <Compile Include="Controllers\OrdenFabricacionController.cs" />
     <Compile Include="Controllers\ReciboController.cs" />
+    <Compile Include="Controllers\ReciboCorteController.cs" />
     <Compile Include="Controllers\RequisicionController.cs" />
     <Compile Include="Controllers\RptRequisicionController.cs" />
     <Compile Include="Controllers\UsuarioController.cs" />
@@ -292,14 +295,23 @@
     </Compile>
     <Compile Include="Models\AccountViewModels.cs" />
     <Compile Include="Models\ActiviadesProduccion.cs" />
+    <Compile Include="Models\DevolucionModel.cs" />
     <Compile Include="Models\EmpleadoProduccion.cs" />
+    <Compile Include="Models\HtmlResponseModel.cs" />
     <Compile Include="Models\IdentityModels.cs" />
     <Compile Include="Models\IpModel.cs" />
+    <Compile Include="Models\LiquidacionSAP.cs" />
     <Compile Include="Models\ManageViewModels.cs" />
     <Compile Include="Models\Maquina.cs" />
+    <Compile Include="Models\MdlPrCabLiquidacion.cs" />
+    <Compile Include="Models\MdlPrDetLiquidacion.cs" />
+    <Compile Include="Models\MdlPrDetRelaReciboLiquidacion.cs" />
     <Compile Include="Models\Menues.cs" />
+    <Compile Include="Models\ObjRespuesta.cs" />
     <Compile Include="Models\OrdenFabricacion.cs" />
     <Compile Include="Models\RelacionProductoAritculo.cs" />
+    <Compile Include="Models\RequisicionModel.cs" />
+    <Compile Include="Models\Select2Model.cs" />
     <Compile Include="Models\TipoRequisicion.cs" />
     <Compile Include="Models\UnidadesMalas.cs" />
     <Compile Include="Models\UsuarioModel.cs" />
@@ -740,6 +752,7 @@
     <Content Include="Content\pdfmake\vfs_fonts_0.1.53.js" />
     <Content Include="Scripts\ActProduccion_Mant.js" />
     <Content Include="Scripts\DefinicionesGenerales.js" />
+    <Content Include="Scripts\Devolucion.js" />
     <Content Include="Scripts\GetIp.js" />
     <Content Include="Scripts\jquery.inputmask.bundle.js" />
     <Content Include="Scripts\jquery.mask.js" />
@@ -998,6 +1011,7 @@
     <Content Include="Views\Account\Content\Img\plapasa_transparencia.png" />
     <Content Include="Views\Account\Content\Img\prometeo_logo1.jpg" />
     <Content Include="Views\Account\Content\Img\user_3.jpg" />
+    <Content Include="Views\Liquidacion\Index.cshtml" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
@@ -1099,6 +1113,13 @@
     <Content Include="Views\Partial\MaquinaArticulo\_EditaRelaMaqMol.cshtml" />
     <Content Include="Views\Partial\Requisicion\_ImportDet.cshtml" />
     <Content Include="Views\RptRequisicion\Index.cshtml" />
+    <Content Include="Views\ReciboCorte\Index.cshtml" />
+    <Content Include="Views\Partial\Devolucion\_ImportDetCorte.cshtml" />
+    <Content Include="Views\Partial\Devolucion\_ImportDetReq.cshtml" />
+    <Content Include="Views\Partial\Liquidacion\_ImportMat.cshtml" />
+    <Content Include="Views\Partial\Liquidacion\_ImportRec.cshtml" />
+    <Content Include="Views\Devolucion\Index.cshtml" />
+    <Content Include="Views\Liquidacion\LiquidacionSAP.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

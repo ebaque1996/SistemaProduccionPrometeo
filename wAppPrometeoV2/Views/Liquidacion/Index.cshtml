@@ -1,0 +1,1193 @@
+﻿@using Microsoft.AspNet.Identity
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+<div class="content" id="pag">
+
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnNuevo" value="Nuevo" />
+                    <input type="button" class="btn btn-primary" id="btnGenerar" value="Grabar" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default" id="boxCons">
+
+                <div class="box-header with-border">
+                    <h3 class="box-title">Consultar Liquidación </h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">OF SAP / Artículo:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="text" id="txtSelectOFArt" />
+                                        <input type="text" id="txtOFArt" hidden />
+                                        <input type="text" id="txtPant" hidden />
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-1">
+                                        <label class="form-control no-border" id="lblOFC"><input type="checkbox" id="cboxCons"></label>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-control no-border" id="lblOFC2"> Visualizar OF Cerradas Prometeo</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6">
+                            <table id="tblConsLiq" class="table table-striped table-bordered dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>Id Liq</th>
+                                        <th>Fecha Doc</th>
+                                        <th>Fecha Cont</th>
+                                        <th>Un Liq</th>
+                                        <th>Kg Liq</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="3" style="text-align:right">Total:</th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <input type="text" id="txtIdLiq2" hidden />
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="row">
+        <div class="box box-default collapsed-box" id="boxCab">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Datos de Producción </h3>
+                <div class="box-tools pull-right">
+                    <!-- Collapse Button -->
+                    <button type="button" class="btn btn-box-tool" data-widget="collapse" id="btnCollapseCab">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="box-body clsBoxCab">
+                <div class="form-group">
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Id Liq:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtIdLiq" placeholder="Id Liq" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Peso Neto ST:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtPesNtSt" placeholder="Peso Neto Stándar" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Peso Bruto ST:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtPesBrSt" placeholder="Peso Bruto Stándar" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Peso Nt Prod:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtPesNtPr" placeholder="Peso Nt Prod" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Peso Br Prod:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtPesBrPr" placeholder="Peso Br Prod" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Peso Real Iny:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtPesRlIny" placeholder="Peso Real Iny" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Peso Real Buenas:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtPesRlBn" placeholder="Peso Real Buenas" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Peso Liq:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtPesLiq" placeholder="Peso Liq" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Fecha Documento:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="date" class="form-control" id="txtFechaDoc" placeholder="Fecha Documento" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Fecha Contab:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="date" class="form-control" id="txtFechaContab" placeholder="Fecha Contabilización" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="box box-default collapsed-box" id="boxKgMal">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Datos Kg Malas </h3>
+                <div class="box-tools pull-right">
+                    <!-- Collapse Button -->
+                    <button type="button" class="btn btn-box-tool" data-widget="collapse" id="btnCollapseCab">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="box-body clsBoxKgMal">
+                <div class="form-group">
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Rebabas/Coladas:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtRebCol" placeholder="Rebabas/Coladas" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Torta:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtTorta" placeholder="Torta" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Malas:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtMalas" placeholder="Malas" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Total Kg Malas:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    @*<input type="text" class="form-control" id="txtPesPr" placeholder="Peso Prod" disabled />*@
+                                    <label class="form-control no-border" id="lblTotKgMalas"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="box box-default collapsed-box" id="boxUnIny">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Liquidación de Unidades </h3>
+                <div class="box-tools pull-right">
+                    <!-- Collapse Button -->
+                    <button type="button" class="btn btn-box-tool" data-widget="collapse" id="btnCollapseCab">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="box-body clsBoxUnIny">
+                <div class="form-group">
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Unid Iny:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtUnidIny" placeholder="Unid Iny" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Unid Malas:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtUnidMalas" placeholder="Unid Malas" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Unid Buenas:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtUnidBuenas" placeholder="Unid Buenas" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Unid Liq Sap:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtUnidLiqSap" placeholder="Unid Liq Sap" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @*<div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">Recibos a Liq:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="text" id="txtSelectRecibos" />
+                                        <input type="text" id="txtRecibos" hidden />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">Tot Unid a Liq:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <label class="form-control no-border" id="lblTotUnLiq"></label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>*@
+
+                    <br />
+
+                    <div class="row">
+                        <div class="col-md-12" style="display: flex; justify-content: space-between">
+                            @*<div><input type="button" class="btn btn-primary" id="btnAddRow" value="Agregar" /></div>*@
+                            <div><input type="button" class="btn btn-primary" id="btnImportUni" value="Importar Recibos" /></div>
+                        </div>
+                    </div>
+
+                    <br />
+                    <br />
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <table id="tblUnidades" class="table table-striped table-bordered dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>Line Num</th>
+                                        <th>Id Rec</th>
+                                        <th>Fecha Contab</th>
+                                        <th>Turno</th>
+                                        <th>Unidades</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="4" style="text-align:right">Total:</th>
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
+                                </tfoot>
+
+                            </table>
+                            <input type="text" id="txtTotUnidLiq" hidden />
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default collapsed-box" id="boxDet">
+
+                <div class="box-header with-border">
+                    <h3 class="box-title">Liquidación de Materiales</h3>
+                    <div class="box-tools pull-right">
+                        <!-- Collapse Button -->
+                        <button type="button" class="btn btn-box-tool" data-widget="collapse" id="btnCollapseDet">
+                            <i class="fa fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="box-body clsBoxDet">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Kg Liquidado:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtKgLiq" placeholder="Kg Liq" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Kg Pendientes:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtKgPen" placeholder="Kg Pen" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Kg Neto Req:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtKgNtReq" placeholder="Kg Net Req" disabled />
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <br />
+
+                    <div class="row">
+                        <div class="col-md-12" style="display: flex; justify-content: space-between">
+                            @*<div><input type="button" class="btn btn-primary" id="btnAddRow" value="Agregar" /></div>*@
+                            <div><input type="button" class="btn btn-primary" id="btnImportMat" value="Importar Materiales" /></div>
+                        </div>
+                    </div>
+
+                    <br />
+                    <br />
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <table id="tblMateriales" class="table table-striped table-bordered dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>Line Num</th>
+                                        <th>Id Req</th>
+                                        <th>Line Num Req</th>
+                                        <th>ItemCode</th>
+                                        <th>Articulo</th>
+                                        <th>Kg Liq</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="5" style="text-align:right">Total:</th>
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
+                                </tfoot>
+
+                            </table>
+                            <input type="text" id="txtTotKgLiq" hidden />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnGenerar2" value="Grabar" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="lista_productosModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title"> Requisiciones </h4>
+                </div>
+                <div class="modal-body table-placeholder2"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="lista_productosModal2" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title"> Recibos </h4>
+                </div>
+                <div class="modal-body table-placeholder3"></div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+<script>
+    $(document).ready(function () {
+        //$("#lblTotUnLiq").text(0);
+
+        var today = moment().format('YYYY-MM-DD');
+        document.getElementById("txtFechaDoc").value = today;
+        document.getElementById("txtFechaContab").value = today;
+    });
+
+    $("#txtSelectOFArt").on("select2-selecting", function (e) { document.getElementById('txtOFArt').value = e.val; });
+    //$("#txtSelectRecibos").on("select2-selecting", function (e) {
+    //    document.getElementById('txtRecibos').value = e.val;
+    //    $('#lblTotUnLiq').text(parseFloat(parseFloat($('#lblTotUnLiq').text()) + e.object.NNuCantBuenas).toFixed(2));
+    //});
+
+    //$("#txtSelectRecibos").on("select2-removing", function (e) {
+    //    $('#lblTotUnLiq').text(parseFloat(parseFloat($('#lblTotUnLiq').text()) - e.choice.NNuCantBuenas).toFixed(2));
+    //});
+
+    $('#txtSelectOFArt').select2({
+        width: '100%',
+        allowClear: true,
+        minimumInputLength: 3,
+        placeholder: "OF Sap | Artículo",
+
+        ajax: {
+            url: '/Liquidacion/GetOFSap',
+            dataType: 'json',
+
+            data: function (term, page) {
+                return {
+                    q: term, isL: document.getElementById("cboxCons").checked // search term
+                };
+            },
+            results: function (data, page) { // parse the results into the format expected by Select2.
+                // since we are using custom formatting functions we do not need to alter the remote JSON data
+                return { results: data.items };
+            },
+            cache: true
+        },
+        dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+        escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+    });
+
+    //$('#txtSelectRecibos').select2({
+    //    width: '100%',
+    //    allowClear: true,
+    //    //minimumInputLength: 3,
+    //    multiple: true,
+    //    placeholder: "Id Recibo | Fecha contab | Turno | Buenas | Malas",
+
+    //    ajax: {
+    //        url: '/Liquidacion/GetRecibos',
+    //        dataType: 'json',
+
+    //        data: function (term, page) {
+    //            return {
+    //                q: term, NNuIdOF: $("#txtOFArt").val() // search term
+    //            };
+    //        },
+    //        results: function (data, page) { // parse the results into the format expected by Select2.
+    //            // since we are using custom formatting functions we do not need to alter the remote JSON data
+    //            return { results: data.items };
+    //        },
+    //        cache: true
+    //    },
+    //    dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+    //    escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+    //});
+
+    $('#txtSelectOFArt').on("change", function (e) {
+        loadDetalle();
+    });
+
+    $('#btnImportMat').on('click', function () {
+
+        $.ajax({
+            type: 'GET',
+            url: "/Liquidacion/GetLiqModal",
+            data: { NNuIdOF: document.getElementById("txtOFArt").value },
+            dataType: 'html',
+
+        }).done(function (response) {
+            $('.table-placeholder2').html(response);
+            $('#lista_productosModal').modal('show');
+        }
+        ).fail(function () {
+            alert("error");
+        });
+
+    });
+
+    $('#btnImportUni').on('click', function () {
+
+        $.ajax({
+            type: 'GET',
+            url: "/Liquidacion/GetRecModal",
+            data: { NNuIdOF: document.getElementById("txtOFArt").value },
+            dataType: 'html',
+
+        }).done(function (response) {
+            $('.table-placeholder3').html(response);
+            $('#lista_productosModal2').modal('show');
+        }
+        ).fail(function () {
+            alert("error");
+        });
+
+    });
+
+    function loadDetalle() {
+        if ($(txtSelectOFArt).select2('data') != null) {
+            $.ajax({
+                type: "GET",
+                url: "/Liquidacion/GetDataOF",
+                data: { idof: document.getElementById('txtOFArt').value },
+                dataType: "json",
+                success: function (data) {
+                    if (data.bResultado) {
+                        loadtblCons(data.listLiq);
+
+                        $('#txtSelectOFArt').select2('disable');
+                        $("#txtIdLiq").val(data.NNuIdNextLiq);
+                        $("#txtIdLiq2").val(0);
+                        $("#txtPesBrSt").val(data.NVtPesoBrutoSt);
+                        $("#txtPesNtSt").val(data.NVtPesoNetoSt);
+                        $("#txtPesBrPr").val(data.NVtPesoBrutoProd);
+                        $("#txtPesNtPr").val(data.NVtPesoNetoProd);                        
+
+                        $("#txtPesRlIny").val(data.NVtPesoRealIny);
+                        $("#txtPesRlBn").val(data.NVtPesoRealBuenas);                      
+                        $("#txtPesLiq").val(data.NVtPesoLiq);
+                        
+                        $("#txtRebCol").val(data.NNuKilosRebaba);
+                        $("#txtTorta").val(data.NNuKilosTorta);
+                        $("#txtMalas").val(data.NNuKilosMalas);
+                        $("#lblTotKgMalas").text(data.NVtTotKgMalas);
+                        $("#txtUnidIny").val(data.NNuCantIny);
+                        $("#txtUnidMalas").val(data.NNuCantMalas);
+                        $("#txtUnidBuenas").val(data.NNuCantBuenas);
+                        $("#txtUnidLiqSap").val(data.NNuCantLiqSap);
+                        //$("#lblTotUnLiq").val(0);
+
+                        $("#txtKgNtReq").val(data.NNuKgNtReq);
+                        $("#txtKgLiq").val(data.NNuKgLiq);
+                        $("#txtKgPen").val(data.NNuKgPen);
+
+                        $('.clsBoxCab, .clsBoxKgMal, .clsBoxUnIny, .clsBoxDet').show(100);
+                        $('#boxCab, #boxKgMal, #boxUnIny, #boxDet').show();
+                        loadtblMat();
+                        loadtblUni();
+
+                    } else {
+                        alert(data.Message)
+                    }
+
+                }
+            });
+        }
+    }
+
+    //remover fila tblMateriales
+    $('#tblMateriales').on('click', 'button', function () {
+        var table = $('#tblMateriales').DataTable();
+        var row = $(this).parents('tr');
+
+        if ($(row).hasClass('child')) {
+            table.row($(row).prev('tr')).remove().draw();
+        } else {
+            table.row($(this).parents('tr')).remove().draw();
+        }
+
+        var data = table.rows().data();
+        data.each(function (value, index) {
+            var rowData = $('#tblMateriales').DataTable().row(index).data();
+            rowData.LineNum = +(parseInt(index) + 1);
+            $('#tblMateriales').DataTable().row(index).data(rowData).draw();
+        });
+
+    });
+
+    //remover fila tblUnidades
+    $('#tblUnidades').on('click', 'button', function () {
+        var table = $('#tblUnidades').DataTable();
+        var row = $(this).parents('tr');
+
+        if ($(row).hasClass('child')) {
+            table.row($(row).prev('tr')).remove().draw();
+        } else {
+            table.row($(this).parents('tr')).remove().draw();
+        }
+
+        var data = table.rows().data();
+        data.each(function (value, index) {
+            var rowData = $('#tblUnidades').DataTable().row(index).data();
+            rowData.LineNum = +(parseInt(index) + 1);
+            $('#tblUnidades').DataTable().row(index).data(rowData).draw();
+        });
+
+    });
+
+    $('#btnNuevo').on('click', function () { nuevo(); });
+
+    function nuevo() {
+        //Bloqueo todos los elementos, encero los campos y activo el select2 se consultar
+        $('.clsBoxCab, .clsBoxKgMal, .clsBoxUnIny, .clsBoxDet').hide(100);
+        $('#boxCab, #boxKgMal, #boxUnIny, #boxDet').hide();
+        //bloquear();
+        encerar();
+        $('#txtSelectOFArt').select2('enable');
+
+        var today = moment().format('YYYY-MM-DD');
+        document.getElementById("txtFechaDoc").value = today;
+        document.getElementById("txtFechaContab").value = today;
+
+    }
+
+    function encerar() {
+        $('#boxCab, #boxKgMal, #boxUnIny, #boxDet').find('input, textarea').not('.btn').val("");
+        //$('#boxPar').find('input').not('.btn').val("");
+        //$('#boxDet, #boxDetCom').find('input').not('.btn').val("");
+        //$('#boxCalcProd').find('input').not('.btn').val("");
+        $('#tblConsLiq, #tblUnidades, #tblMateriales').DataTable().clear().draw();
+        $('#txtSelectOFArt').select2('data', null);
+        $('#txtIdLiq, #txtIdLiq2').val(0);
+    }
+
+    function loadtblMat() {
+
+        $('#tblMateriales').DataTable().destroy();
+
+        $('#tblMateriales').DataTable({
+            "autoWidth": false,
+            "orderable": false,
+            "rowReorder": false,
+            "paging": false,
+            "searching": false,
+            "columns": [
+                { "data": "LineNum", "className": 'LineNum', "title": "Line Num", "width": "5%", "orderable": false },
+                { "data": "NNuIdRequisicion", "className": 'NNuIdRequisicion', "title": "Id Req", "width": "6%", "orderable": false },
+                { "data": "LineNumIdReq", "className": 'LineNumIdReq', "title": "Line Num Id Req", "width": "8%", "orderable": false },
+                { "data": "ItemCode", "className": 'ItemCode', "title": "ItemCode", "width": "15%", "orderable": false },
+                { "data": "Articulo", "className": 'Articulo', "title": "Articulo", "width": "40%", "orderable": false },               
+                {
+                    "data": "KgLiq", "className": 'KgLiq', "title": "Kg Liq", "width": "10%", "orderable": false
+                    , "render": function (data, type, row) {
+                        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+                        $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+                        return '<input type="text" id="KgLiq" class="form-control trackInput decimal" name="KgLiq" value = "' + row.KgLiq + '" style="width: 170px;" autocomplete="off" />';
+                    }
+                },
+               
+                {
+                    "data": "btnElim", "className": 'btnElim', "title": "", "width": "5%", "orderable": false
+                    , "render": function (data, type, row) {
+                        return '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>';
+                    }
+                }
+            ],
+
+            "drawCallback": function (row, data) {
+                $(".trackInput").on("change", function (row, data) {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#tblMateriales').DataTable().row($row).data();
+
+                    if (rowData != undefined) {
+
+                        rowData.KgLiq = $(this).val();
+                        var index = $('#tblMateriales').DataTable().row($row).index();
+                        $('#tblMateriales').DataTable().row(index).data(rowData).draw();
+                    }
+                });
+
+            }
+            ,
+            "footerCallback": function (row, data, start, end, display) {
+                var api = this.api(), data;
+
+                // Remove the formatting to get integer data for summation
+                var intVal = function (i) {
+                    return typeof i === 'string' ?
+                        i.replace(/[\$,]/g, '') * 1 :
+                        typeof i === 'number' ?
+                            i : 0;
+                };
+
+                // Total over all pages
+                totalCant = api.column(5).data().reduce(function (a, b) {
+                    return intVal(a) + intVal(b);
+                }, 0);
+
+                // Update footer
+                $(api.column(5).footer()).html((totalCant).toFixed(2));
+
+                $('#txtTotKgLiq').val((totalCant).toFixed(2));
+            }           
+
+        });
+    }
+
+
+    function loadtblUni() {
+
+        $('#tblUnidades').DataTable().destroy();
+
+        $('#tblUnidades').DataTable({
+            "autoWidth": false,
+            "orderable": false,
+            "rowReorder": false,
+            "paging": false,
+            "searching": false,
+            "columns": [
+                { "data": "LineNum", "className": 'LineNum', "title": "Line Num", "width": "19%", "orderable": false },
+                { "data": "NNuIdRecibo", "className": 'NNuIdRecibo', "title": "Id Recibo", "width": "19%", "orderable": false },
+                {
+                    "data": "DFxContabiliza", "className": 'DFxContabiliza', "width": "19%", "title": "Fecha Contab",
+                    "render": function (data, type, row) {
+                        return moment(row.DFxContabiliza).format('YYYY-MM-DD');
+                    }
+                },
+                { "data": "CCiTurno", "className": 'CCiTurno', "title": "Turno", "width": "19%", "orderable": false },               
+                {
+                    "data": "UnidLiq", "className": 'UnidLiq', "title": "Unid Liq", "width": "19%", "orderable": false
+                    , "render": function (data, type, row) {
+                        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+                        $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+                        return '<input type="text" id="UnidLiq" class="form-control trackInput int" name="UnidLiq" value = "' + row.UnidLiq + '" style="width: 170px;" autocomplete="off" />';
+                    }
+                },
+
+                {
+                    "data": "btnElim", "className": 'btnElim', "title": "", "width": "5%", "orderable": false
+                    , "render": function (data, type, row) {
+                        return '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>';
+                    }
+                }
+            ],
+
+            "drawCallback": function (row, data) {
+                $(".trackInput").on("change", function (row, data) {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#tblUnidades').DataTable().row($row).data();
+
+                    if (rowData != undefined) {
+
+                        rowData.UnidLiq = $(this).val();
+                        var index = $('#tblUnidades').DataTable().row($row).index();
+                        $('#tblUnidades').DataTable().row(index).data(rowData).draw();
+                    }
+                });
+
+            }
+            ,
+            "footerCallback": function (row, data, start, end, display) {
+                var api = this.api(), data;
+
+                // Remove the formatting to get integer data for summation
+                var intVal = function (i) {
+                    return typeof i === 'string' ?
+                        i.replace(/[\$,]/g, '') * 1 :
+                        typeof i === 'number' ?
+                            i : 0;
+                };
+
+                // Total over all pages
+                totalCant = api.column(4).data().reduce(function (a, b) {
+                    return intVal(a) + intVal(b);
+                }, 0);
+
+                // Update footer
+                $(api.column(4).footer()).html((totalCant).toFixed(2));
+
+                $('#txtTotUnidLiq').val((totalCant).toFixed(2));
+            }
+
+        });
+    }
+
+
+
+    function loadtblCons(listLiq) {
+
+        $('#tblConsLiq').DataTable().destroy();
+
+        $('#tblConsLiq').DataTable({
+            "order": [[0, "desc"]],
+            "autoWidth": false,
+            "orderable": false,
+            "rowReorder": false,
+            "paging": false,
+            "data": listLiq,
+            "searching": false,
+            "columns": [
+                { "data": "NNuIdLiquidacion", "className": 'NNuIdLiquidacion', "title": "Id Liq", "width": "19%", "orderable": false },
+                {
+                    "data": "DFxDocumento", "className": 'DFxDocumento', "width": "19%", "title": "Fecha Doc",
+                    "render": function (data, type, row) {
+                        return moment(row.DFxDocumento).format('YYYY-MM-DD');
+                    }
+                },
+                {
+                    "data": "DFxContabilizacion", "className": 'DFxContabilizacion', "width": "19%", "title": "Fecha Contab",
+                    "render": function (data, type, row) {
+                        return moment(row.DFxContabilizacion).format('YYYY-MM-DD');
+                    }
+                },
+                { "data": "NVtUnidadLiquida", "className": 'NVtUnidadLiquida', "title": "Unid Liq", "width": "19%", "orderable": false },
+                { "data": "NVtKgLiquidacion", "className": 'NVtKgLiquidacion', "title": "Kg Liq", "width": "19%", "orderable": false },
+
+                {
+                    "data": "btnEdit", "className": 'btnEdit', "title": "", "width": "5%"
+                    , "render": function (data, type, row) {
+                        return '<button type="button" class="btn btn-info btn-sm"><i class="fa fas fa-edit" aria - hidden="true" ></i ></button>';
+                    }
+                }
+            ],
+
+            "footerCallback": function (row, data, start, end, display) {
+                var api = this.api(), data;
+
+                // Remove the formatting to get integer data for summation
+                var intVal = function (i) {
+                    return typeof i === 'string' ?
+                        i.replace(/[\$,]/g, '') * 1 :
+                        typeof i === 'number' ?
+                            i : 0;
+                };
+
+                // Total over all pages
+                totalCantLiq = api.column(3).data().reduce(function (a, b) {
+                    return intVal(a) + intVal(b);
+                }, 0);
+
+                // Update footer
+                $(api.column(3).footer()).html((totalCantLiq).toFixed(2));
+
+                // Total over all pages
+                totalKgLiq = api.column(4).data().reduce(function (a, b) {
+                    return intVal(a) + intVal(b);
+                }, 0);
+
+                // Update footer
+                $(api.column(4).footer()).html((totalKgLiq).toFixed(2));
+
+                //$('#txtTotUnidLiq').val((totalCant).toFixed(2));
+            }
+
+        });
+    }
+
+    $('#tblConsLiq').on('click', 'button', function () {
+
+        var temp = $('#tblConsLiq').DataTable().row($(this).parents('tr')).data();
+
+        $.ajax({
+            url: "/Liquidacion/GetDatosLiq"
+            , type: "GET"
+            , dataType: "json",
+            data: { NNuIdLiquidacion: temp.NNuIdLiquidacion },
+            success: function (data) {
+
+                $('#txtIdLiq, #txtIdLiq2').val(temp.NNuIdLiquidacion);
+
+                var fechaDoc = moment(data.objCabLiq.DFxDocumento).format('YYYY-MM-DD');
+                $("#txtFechaDoc").val(fechaDoc);
+
+                var fechaContab = moment(data.objCabLiq.DFxContabilizacion).format('YYYY-MM-DD');
+                $("#txtFechaContab").val(fechaContab);
+                
+                var tableUnid = $('#tblUnidades').DataTable();
+                tableUnid.clear().draw();
+
+                //var count = 1;
+
+                $.each(data.listDetUni, function (index, value) {
+                    tableUnid.row.add({
+                        "LineNum": value.NNuSecuencia,
+                        "NNuIdRecibo": value.NNuIdRecibo,
+                        "DFxContabiliza": value.DFxContabiliza,
+                        "CCiTurno": value.CCiTurno,
+                        "UnidLiq": value.UnidLiq,
+                        "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                    }).draw(false);
+
+                });
+                
+
+                var table = $('#tblMateriales').DataTable();
+                table.clear().draw();
+
+                $.each(data.listDetLiq, function (index, value) {
+                    table.row.add({
+                        "LineNum": value.NNuSecuuencia,
+                        "NNuIdRequisicion": value.NNuIdRequisicion,
+                        "LineNumIdReq": value.LineNumIdReq,
+                        "ItemCode": value.ItemCode,
+                        "Articulo": value.ItemName,
+                        "KgLiq": value.NNuKgLiquidacion,
+                        "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                    }).draw(false);
+
+                });
+
+                
+            }
+        });
+    });
+
+    $('#btnGenerar, #btnGenerar2').on('click', function () {
+    
+        var objCabLiq = {};
+        objCabLiq.NNuIdLiquidacion = $('#txtIdLiq2').val();
+        objCabLiq.NNuIdOF = $('#txtOFArt').val();
+        objCabLiq.NVtUnidadLiquida = parseInt($('#txtTotUnidLiq').val());
+        objCabLiq.NVtKgLiquidacion = $('#txtTotKgLiq').val();
+        objCabLiq.DFxDocumento = $('#txtFechaDoc').val();
+        objCabLiq.DFxContabilizacion = $('#txtFechaContab').val();
+        objCabLiq.CCeLiquidacion = "A";
+
+        objCabLiq.DocEntryRP = 0;
+        objCabLiq.DocNumRP = 0;
+        objCabLiq.DocEntryEP = 0;
+        objCabLiq.DocNumEP = 0;
+
+        var listDetUnid = new Array();
+
+        var tblDetUnid = $('#tblUnidades').DataTable().rows().data().toArray();
+        $.each(tblDetUnid, function (index, value) {
+
+            if (value.UnidLiq > '0' && value.UnidLiq != '') {
+                value.UnidLiq = (value.UnidLiq.toString()).split(',').join('');
+            } else {
+                value.UnidLiq = 0;
+            }
+
+            var objDet = {};
+            objDet.NNuIdLiquidacion = $('#txtIdLiq2').val();
+            objDet.NNuIdRecibo = value.NNuIdRecibo;
+            objDet.NNuIdOF = $('#txtOFArt').val();
+            objDet.NNuSecuencia = value.LineNum;
+            objDet.NNuUnBuenas = value.UnidLiq;
+            objDet.NNuUnMalas = 0;
+            listDetUnid.push(objDet);
+        });
+
+        var listDetMat = new Array();
+
+        var tblDetMat = $('#tblMateriales').DataTable().rows().data().toArray();
+        $.each(tblDetMat, function (index, value) {
+
+            if (value.KgLiq > '0' && value.KgLiq != '') {
+                value.KgLiq = (value.KgLiq.toString()).split(',').join('');
+            } else {
+                value.KgLiq = 0;
+            }
+
+            var objDet = {};
+            objDet.NNuIdLiquidacion = $('#txtIdLiq2').val();
+            objDet.NNuSecuuencia = value.LineNum;
+            objDet.ItemCode = value.ItemCode;
+            objDet.ItemName = value.Articulo;    
+            objDet.NNuKgLiquidacion = value.KgLiq;
+            objDet.LineNumDetReq = value.LineNumIdReq;
+            objDet.NNuIdRequisicion = value.NNuIdRequisicion;
+            listDetMat.push(objDet);
+        });
+
+        //var myJsonData = { objCabReq: objCabReq, objDatProdReq: objDatProdReq, listDet: listDet, totCantReq: $('#txtTotCantReq').val() };
+        var myJsonData = { objCabLiq: objCabLiq, listDetUnid: listDetUnid, listDetMat: listDetMat/*, strRecibos: document.getElementById('txtSelectRecibos').value*/ };
+        var previousWindowKeyDown = window.onkeydown;
+
+        swal({
+            title: "Liquidación ",
+            text: "¿Desea grabar la liquidación",
+            type: "info",
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true
+        }, function (isConfirm) {
+            window.onkeydown = previousWindowKeyDown;
+            if (isConfirm) {
+                $.ajax({
+                    url: "/Liquidacion/GenerarLiquidacion",
+                    type: "POST",
+                    data: JSON.stringify(myJsonData),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.bResultado) {
+                            swal("Saved", data.Message, "success");
+
+                            window.setTimeout(function () {
+                                    location.href = '@Url.Action("Index", "Liquidacion")';
+                                }, 1500);
+                            //nuevo();
+                        }
+                        else {
+                            swal("Cancelled", data.Message, "error");
+                        }
+                    }
+                });
+            }
+        });
+    });
+    
+</script>

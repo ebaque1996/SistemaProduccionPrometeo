@@ -5,18 +5,17 @@
     Response.Redirect("~/Account/Login");
 }
 
-@if (@User.Identity.GetUserName().ToUpper() != "OPER")
-{
-    <div class="content">
-        <div class="row">
-            <div class="box box-default">
-                <div class="box-header with-border">
-                    <h3 class="box-title"> Programación Diaraia de Producción </h3>
-                </div>
-                <div class="box-body">
-                    <div class="form-group">
-                        <input type="text" id="txtSelectMaquina" />
-                        <input type="text" id="txtMaquina" name="txtMaquina" hidden />
+
+<div class="content">
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Programación Diaraia de Producción </h3>
+            </div>
+            <div class="box-body">
+                <div class="form-group">
+                    <input type="text" id="txtSelectMaquina" />
+                    <input type="text" id="txtMaquina" name="txtMaquina" hidden />
                        
                         <label>  </label>
                     </div>
@@ -100,12 +99,8 @@
         
         </div>
 
-        </div>
-}
-else
-{
-<h2> El usuario no tiene permisos para realizar esta operación </h2>
-}
+    </div>
+
 
 <script>
     var table;

@@ -10,8 +10,6 @@
     ViewBag.Title = "Index";
     }
 
-    @if (@User.Identity.GetUserName().ToUpper() != "OPER")
-    {
 
     <h2>Index</h2>
 
@@ -51,9 +49,5 @@
         </tr>
         }
 
-    </table>
-    }
-    else
-    {
-    <h2> El usuario no tiene permisos para realizar esta operación </h2>
-    }
+</table>
+

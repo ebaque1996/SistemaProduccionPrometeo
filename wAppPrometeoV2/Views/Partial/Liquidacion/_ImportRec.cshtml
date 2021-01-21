@@ -1,0 +1,161 @@
+﻿
+
+<style>
+    td.details-control {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
+
+    tr.shown td.details-control {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_close.png') no-repeat center center;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="form-group">
+            <div class="col-md-3">
+                <label class="form-control no-border">Cod Art: </label>
+            </div>
+            <div class="col-md-9">
+                <label class="form-control no-border" id="lblItemCodeModRec"> </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="form-group">
+            <div class="col-md-3">
+                <label class="form-control no-border">Nom Art: </label>
+            </div>
+            <div class="col-md-9">
+                <label class="form-control no-border" id="lblItemNameModRec"> </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table id="tblModRec" class="display" style="width:100%">
+        <thead>
+            <tr>
+                <th>NNuIdRecibo</th>
+                <th>FechaContab</th>
+                <th>Turno</th>
+                <th>Unid Malas</th>
+                <th>Unid Buenas</th>
+                <th>Unid Liq</th>
+                <th>Tot a Liq</th>
+            </tr>
+        </thead>
+    </table>
+</div>
+
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary" id="btnProcesarModRec">Procesar</button>
+</div>
+
+
+<script>
+    /* Formatting function for row details - modify as you need */
+
+    $(document).ready(function () {
+
+        $('#tblModRec').DataTable().destroy();
+        var IdOf = @ViewBag.NNuIdOf;
+
+        $.ajax({
+            type: "GET",
+            url: "/Liquidacion/GetRecibosModal/",
+            data: { NNuIdOF: IdOf },
+            dataType: "json",
+            success: function (dataRec) {
+
+                $("#lblItemCodeModRec").text(dataRec.ItemCode);
+                $("#lblItemNameModRec").text(dataRec.ItemName);
+
+                $('#tblModRec').DataTable({
+                    orderable: false,
+                    paging: false,
+                    "data": dataRec.tblLiqUni,
+                    "columns": [
+                        { "data": "NNuIdRecibo", "className": 'NNuIdRecibo', "title": "Id Recibo", "orderable": false },
+                        {
+                            "render": function (data, type, row) {
+                                return moment(row.DFxContabiliza).format('YYYY-MM-DD');
+                            }
+                            , orderable: false, "width": "10%"
+
+                        },
+                        { "data": "CCiTurno", "className": 'CCiTurno', "title": "Turno", "orderable": false },
+                        { "data": "NNuMalas", "className": 'NNuMalas', "title": "Unid Malas", "orderable": false },
+                        { "data": "NNuBuenas", "className": 'NNuBuenas', "title": "Unid Buenas", "orderable": false },
+                        { "data": "NNuUniLiq", "className": 'NNuUniLiq', "title": "Unid Liq", "orderable": false },
+                        { "data": "NNuTotal", "className": 'NNuTotal', "title": "Tot a Liq", "orderable": false },
+                    ],
+
+                });
+            }
+        });
+
+
+        $('#tblModRec tbody').on('click', 'tr', function () {
+            var table2 = $('#tblModRec').DataTable();
+            var row = table2.row(this.closest('tr')).data();
+
+            $(this).toggleClass('selected');
+        });
+
+
+        $('#btnProcesarModRec').click(function () {
+            var table = $('#tblModRec').DataTable();
+            var dataSelected = table.rows(".selected").data().toArray();
+            var strRec = "";
+
+            if ($('#tblModRec').DataTable().rows('.selected').data().length == 0) {
+
+                swal("Cancelled", "Debe seleccionar al menos un recibo", "error");
+                return;
+            }
+
+            $.each(dataSelected, function (index, value) {
+                strRec = strRec + value.NNuIdRecibo + ",";
+            });
+
+            $.ajax(
+            {
+                type: 'GET',
+                url: "/Liquidacion/ImportRecLiq",
+                data: { strRec: strRec },
+                dataType: 'json',
+            }).done(function (data) {
+
+                var table = $('#tblUnidades').DataTable();
+                table.clear().draw();
+
+                var count = 1;
+
+                $.each(data.tblLiqUni, function (index, value) {
+                    table.row.add({
+                        "LineNum": count++,
+                        "NNuIdRecibo": value.NNuIdRecibo,
+                        "DFxContabiliza": value.DFxContabiliza,
+                        "CCiTurno": value.CCiTurno,
+                        "UnidLiq": value.UnidLiq,
+                        "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                    }).draw(false);
+
+                });
+
+                $('#lista_productosModal2').modal('hide');
+            }).fail(function () {
+                alert("error");
+            });
+        })
+
+    });
+
+</script>

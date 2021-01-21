@@ -3,10 +3,11 @@
 @using Microsoft.AspNet.Identity;
 @model Prometeo.TblPrDetMotivoScrap
 
-@if (@User.Identity.GetUserName().ToUpper() == "OPER")
+@*@if (@User.Identity.GetUserName().ToUpper() == "OPER")
 {
     <h2> El usuario no tiene permisos para realizar esta operación </h2>
-}
+}*@
+
 @if (!Request.IsAuthenticated)
 {
     Response.Redirect("~/Account/Login");
@@ -137,6 +138,20 @@
             </div>
             <div class="box-default">
                 <div class="box-body">
+                    <div class="col-md-2">
+                        <a href="#" id="ExportaPdf">
+                            <i class="fa fa-file-pdf-o" aria-hidden="true" style="font-size:24px">
+                            </i> <span style="text-align:center"> Exporta Pdf </span>
+                        </a>
+                    </div>
+
+                    <div class="col-md-6">
+                        <a href="#" id="ExportaExcel">
+                            <i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:24px">
+                            </i> <span style="text-align:center"> Motivo Paradas</span>
+                        </a>
+                    </div>
+                    <br/><br />
                     <div class="row content">
                         <div class="form-group">
                             <table id="tblDetMotivoScrap" class="table table-striped table-bordered dt-responsive nowrap">
@@ -285,6 +300,26 @@
         });
 
     })
+    $('#ExportaPdf').click(function () {
+        let baseurl = '/MotivoScraps/ExportaPDF'
+        let txtCCiMotivoScrap = document.getElementById('txtCCiMotivoScrap').value;
+        let url = baseurl + '?CCiMotivoScrap=' + txtCCiMotivoScrap;
+        // url = url + "&CTpReporte=" + sCTpReporte;
+
+        location.href = url;
+    });
+
+    $('#ExportaExcel').click(function () {
+        let baseurl = '/MotivoScraps/ExportaExcel'
+        let txtCCiMtvParada = document.getElementById('txtCCiMotivoScrap').value;
+        let url = baseurl + '?CCiMotivoParada=' + txtCCiMtvParada;
+        // url = url + "&CTpReporte=" + sCTpReporte;
+
+        location.href = url;
+    });
+
+   
+
 
     $('#btnAddDetMotivo').on('click', function () {
         table = $('#tblDetMotivoScrap').DataTable().data();

@@ -11,25 +11,20 @@
     Response.Redirect("~/Account/Login");
 }
 
-
-@if (@User.Identity.GetUserName().ToUpper() != "OPER")
-{
-
-
-    <p>
-        @Html.ActionLink("Create New", "CreateDetDefinicion")
-    </p>
-    <div class="content">
-        <div class="row">
-            <div class="col">
-                <div class="box box-default">
-                    <div class="box-body">
-                        <input type="button" class="btn btn-primary" id="btnNuevo" value="Nuevo" />
-                        <input type="button" class="btn btn-primary" id="btnGenerar" value="Grabar" />
-                    </div>
+<p>
+    @Html.ActionLink("Create New", "CreateDetDefinicion")
+</p>
+<div class="content">
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnNuevo" value="Nuevo" />
+                    <input type="button" class="btn btn-primary" id="btnGenerar" value="Grabar" />
                 </div>
             </div>
         </div>
+    </div>
     
         <div class="row">
             <div class="box box-default">
@@ -85,11 +80,6 @@
 
     </div>
 
-}
-else
-{
-    <h2> El usuario no tiene permisos para realizar esta operación </h2>
-}
 <div class="modal fade" id="NewCabDefinicion" tabindex="-1" role="dialog">
     <div class="modal-dialog">
         <div class="modal-content">

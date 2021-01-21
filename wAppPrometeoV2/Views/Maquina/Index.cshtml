@@ -6,16 +6,7 @@
     Response.Redirect("~/Account/Login");
 }
 
-@if (@User.Identity.GetUserName().ToUpper() != "OPER")
-{
-    @*<p>
-        @Html.ActionLink("Crear", "Create")
-    </p>*@
-
-   
-    @*<a href="../Maquina/ExportaDataMaquina/" target="_blank" class="btn btn-primary" style="margin-top:20px;">Download_PDF</a>*@
-   
-    <div class="content">
+<div class="content">
        
         <div class="row">
             <div class="box box-default">
@@ -47,13 +38,7 @@
             </div>
         </div>
 
-    </div>
-
-}
-else
-{
-    <h2> El usuario no tiene permisos para realizar esta operación </h2>
-}
+</div>
 
 <script>
 

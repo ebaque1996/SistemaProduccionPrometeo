@@ -1,8 +1,14 @@
 ﻿
+@using Microsoft.AspNet.Identity
+
+
 @if (!Request.IsAuthenticated)
 {
     Response.Redirect("~/Account/Login");
 }
+
+
+
 
 <style>
     .center {
@@ -18,18 +24,18 @@
 
         <img src="~/Content/Img/plapasa_transparencia.png" alt="plapasa" class="center">
 
-        <h2 style="text-align:center"> POLÍTICA INTEGRADA DE CALIDAD, SEGURIDAD Y SALUD OCUPACIONAL </h2>
+        <h2 style="text-align:center"> POLÍTICA INTEGRADA DE CALIDAD, SEGURIDAD - SALUD OCUPACIONAL Y MEDIO AMBIENTE </h2>
 
         <div class="row">
             <p>
-                <strong style="width:15px"> PLÁSTICOS PANAMERICASNOS PLAPASA S.A., </strong>
-                es una industria plástica modena basada en los proceos de
-                Inyección, Soplado y Extrusión, que contempla la magnitud de
+                <strong style="width:15px"> PLÁSTICOS PANAMERICANOS PLAPASA S.A., </strong>
+                es una industria plástica moderna basada en los procesos de
+                Inyección y Soplado, que contempla la magnitud de
                 todos los factores de riesgos en su organización buscando
                 satisfacer las necesidades y expectativas de sus clientes
                 con precios competitivos y con una adecuada prestación
-                de servicio, que sean reconocidos por sus niveles de calidad
-                y execelencia: priorizando la seguridad y salud de sus trabajadores
+                del servicio, que sean reconocidos por sus niveles de calidad
+                y excelencia; priorizando la seguridad y salud de sus trabajadores
                 garantizando el bienestar físico y mental de los mismos,
                 así como la de proteger y evitar riesgos a terceros y a la
                 contaminación del medio ambiente.
@@ -41,9 +47,9 @@
                 asegura la mejora continua de sus Sistemas de Gestión de Calidad
                 , Seguridad y Salud Ocupacional, proporcionando recursos
                 económicos, técnicos, tecnológicos en el cumplimiento
-                de la legislación vigenete asegurando mejores condiciones
+                de la legislación vigente asegurando mejores condiciones
                 de Seguridad y Salud para todos sus trabajadores en su centro
-                de trabajo
+                de trabajo.
             </p>
         </div>
         <div class="row" style="text-align:center">

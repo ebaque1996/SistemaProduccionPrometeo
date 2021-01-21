@@ -6,7 +6,6 @@ var date = new Date();
 var start = moment().subtract(29, 'days');
 var end = moment();
 
-
 $(document).ready(function () {
 
     $("#txtSelectMaquina").on("select2-selecting", function (e) { document.getElementById('txtMaquina').value = e.val; });

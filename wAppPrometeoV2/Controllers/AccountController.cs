@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Configuration;
+using System.Data;
 using System.Globalization;
 using System.Linq;
 using System.Security.Claims;
@@ -27,8 +28,8 @@ namespace wAppPrometeoV2.Controllers
         //private PrometeoAdminEntities db = new PrometeoAdminEntities();
         private string mensaje = "";
         PrometeoAdminEntities db = new PrometeoAdminEntities();
-        
 
+     
         public AccountController()
         {
         }
@@ -90,43 +91,46 @@ namespace wAppPrometeoV2.Controllers
 
             try
             {
-               
-                consusuario = db.tblAdUsuario.Where(x => x.CCiUsuario == model.CCiUsuario && x.CCeUsuario == "A").FirstOrDefault();
+                var CCiUsuario = model.CCiUsuario;
+                var CTxPassword = model.Password;
+                var CTxPasswordEncryp = CTxPassword.ToString();
 
-                //Registro de variables de Cookies
-                GlobalSQL.WriteCookie("ServerSQL", ConfigurationManager.AppSettings["ServerSQL"]);
-                GlobalSQL.WriteCookie("DBSQL", ConfigurationManager.AppSettings["DataBase_SQL"]);
-                GlobalSQL.WriteCookie("UserCode", model.CCiUsuario);
-                GlobalSQL.WriteCookie("CSnUserSAP", consusuario.CSnUserSAP);
+                var result = Prometeo.General.ValidaUsuario(CCiUsuario, CTxPasswordEncryp);
 
-                if (consusuario != null)
+                //string CTxPasswordEncryp = Helper.EncodePassword2(CTxPassword).ToString();
+                // var CTxPasswordEncryp = Helper.EncodePassword2(CTxPassword.ToString()).ToString();
+
+                switch (result)
                 {
-                    var CCiUsuario = model.CCiUsuario;
-                    var CTxPassword = model.Password;
-                    //string CTxPasswordEncryp = Helper.EncodePassword2(CTxPassword).ToString();
-                    // var CTxPasswordEncryp = Helper.EncodePassword2(CTxPassword.ToString()).ToString();
-                    var CTxPasswordEncryp = CTxPassword.ToString();
-                    var result = Prometeo.General.ValidaUsuario(CCiUsuario, CTxPasswordEncryp);
+                    case EstadoAcceso.Success:
 
-                    switch (result)
-                    {
-                        case EstadoAcceso.Success:
-                            RecuperaInfoUsuario(CCiUsuario);
-                            return RedirectToLocal(returnUrl);
-                        case EstadoAcceso.LockedOut:
-                            return View("Lockout");
-                        case EstadoAcceso.Failure:
-                        default:
-                            ModelState.AddModelError("", "Intento de inicio de sesión no válido.");
-                            return View(model);
-                    }
+                        consusuario = db.tblAdUsuario.Where(x => x.CCiUsuario == model.CCiUsuario && x.CCeUsuario == "A").FirstOrDefault();
+
+                        //Registro de variables de Cookies
+                        GlobalSQL.WriteCookie("ServerSQL", ConfigurationManager.AppSettings["ServerSQL"]);
+                        GlobalSQL.WriteCookie("DBSQL", ConfigurationManager.AppSettings["DataBase_SQL"]);
+                        GlobalSQL.WriteCookie("UserCode", model.CCiUsuario);
+                        GlobalSQL.WriteCookie("CSnUserSAP", consusuario.CSnUserSAP);
+
+                        RecuperaInfoUsuario(CCiUsuario);
+                        return RedirectToLocal(returnUrl);
+                    case EstadoAcceso.Disabled:
+                        ModelState.AddModelError("", "Usuario Bloqueado o Inactivo.");
+                        return View(model);
+                    case EstadoAcceso.LockedOut:
+                        return View("Lockout");
+                    case EstadoAcceso.Failure:
+                    default:
+                        ModelState.AddModelError("", "Intento de inicio de sesión no válido.");
+                        return View(model);
                 }
-                else
-                {
-                    //ViewBag.Error = "El usuario no existe";
-                    ModelState.AddModelError("", "El usuario no existe.");
-                    return View(model);
-                }
+
+                //else
+                //{
+                //    //ViewBag.Error = "El usuario no existe";
+                //    ModelState.AddModelError("", "El usuario no existe.");
+                //    return View(model);
+                //}
             }
             catch (Exception ex)
             {
@@ -244,132 +248,7 @@ namespace wAppPrometeoV2.Controllers
             return View();
         }
 
-        //
-        // POST: /Account/Register
-        //[HttpPost]       
-        //public JsonResult Register(UsuarioModel model)
-        //{
-        //    PrometeoAdminEntities db = new PrometeoAdminEntities();
-
-        //    if (usuarioValido(model))
-        //    {
-        //        string claveencrp = Prometeo.Helper.EncodePassword(model.CTxClave);
-        //        model.CTxClave = claveencrp;
-
-        //        tblAdUsuario usuario = new tblAdUsuario();
-
-        //        usuario.CCiUsuario = model.CCiUsuario;
-        //        usuario.CDsNombre = model.CDsNombre;
-        //        usuario.CDsApellido = model.CDsApellido;
-        //        usuario.CTxClave = model.CTxClave;
-        //        usuario.CTxEmail = model.CTxEmail;
-        //        usuario.CCeUsuario = "A";
-        //        usuario.DFiIngreso = DateTime.Now;
-
-        //        db.Entry(usuario).State = System.Data.Entity.EntityState.Added;
-        //        db.SaveChanges();
-        //        ViewBag.Message = "El usuario ha sido creado con éxito";
-        //    }
-        //    else
-        //    {
-        //        ViewBag.Message = "Error: " + mensaje;
-        //    }
-           
-        //    return Json(new JsonResult { });
-        //}
-
-        
-
-        //[HttpGet]
-        //public JsonResult GetDepartamentos(string q)
-        //{
-        //    Prometeo.PrometeoAdminEntities db = new Prometeo.PrometeoAdminEntities();
-        //    string sValue = q;
-
-        //    if (string.IsNullOrEmpty(q))
-        //    {
-        //        sValue = string.Empty;
-        //    }
-
-        //    var departamentos = (from maq in db.TblAdDepartamento
-        //                         where maq.CNoDepartamento.Contains(sValue)
-        //                         select new { id = maq.CCiDepartamento, text = maq.CNoDepartamento }
-        //                  ).ToList();
-        //    departamentos.RemoveAll(item => item == null);
-
-        //    return Json(new { items = departamentos }, JsonRequestBehavior.AllowGet);
-        //}
-
-
-        //public bool usuarioValido(UsuarioModel model)
-        //{
-        //    PrometeoAdminEntities db = new PrometeoAdminEntities();
-
-        //    if (String.IsNullOrEmpty(model.CCiUsuario))
-        //    {
-        //        mensaje = "Debe ingresar username";
-        //        return false;
-        //    }
-
-        //    if (String.IsNullOrEmpty(model.CDsNombre))
-        //    {
-        //        mensaje = "Debe ingresar nombre";
-        //        return false;
-        //    }
-
-        //    if (String.IsNullOrEmpty(model.CDsApellido))
-        //    {
-        //        mensaje = "Debe ingresar apellido";
-        //        return false;
-        //    }
-
-        //    if (String.IsNullOrEmpty(model.CTxEmail))
-        //    {
-        //        mensaje = "Debe ingresar email";
-        //        return false;
-        //    }
-
-        //    if (String.IsNullOrEmpty(model.CTxClave))
-        //    {
-        //        mensaje = "Debe ingresar clave";
-        //        return false;
-        //    }
-
-        //    if (String.IsNullOrEmpty(model.CTxConfirmarClave))
-        //    {
-        //        mensaje = "Debe ingresar la configuración de clave";
-        //        return false;
-        //    }
-
-        //    if (model.CTxClave != model.CTxConfirmarClave)
-        //    {
-        //        mensaje = "Las contraseñas no coinciden";
-        //        return false;
-        //    }
-
-        //    //Confirmar que el username no exista en otro usuario
-
-        //    tblAdUsuario consUsuario = db.tblAdUsuario.AsNoTracking().Where(x => x.CCiUsuario == model.CCiUsuario).FirstOrDefault();
-
-        //    if (consUsuario != null)
-        //    {
-        //        mensaje = "Ya existe un usuario con este UserName";
-        //        return false;
-        //    }
-
-        //    //Confirmar que el correo no exista en otro usuario
-
-        //    tblAdUsuario consEmail = db.tblAdUsuario.AsNoTracking().Where(x => x.CTxEmail == model.CTxEmail).FirstOrDefault();
-
-        //    if (consEmail != null)
-        //    {
-        //        mensaje = "Ya existe un usuario con este correo";
-        //        return false;
-        //    }            
-
-        //    return true;
-        //}
-
+      
         //
         // GET: /Account/ConfirmEmail
         [AllowAnonymous]
@@ -591,7 +470,7 @@ namespace wAppPrometeoV2.Controllers
         {
             AuthenticationManager.SignOut(DefaultAuthenticationTypes.ApplicationCookie);
             FormsAuthentication.SignOut();
-           
+            
             //string CSnUserSAP = GlobalSQL.ReadCookie("CSnUserSAP");
 
             //if(CSnUserSAP == "S")

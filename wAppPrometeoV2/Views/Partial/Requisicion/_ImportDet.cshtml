@@ -11,26 +11,13 @@
 </style>
 
 <div class="row">
-    @*<div class="col-md-12">
-        <div class="form-group">
-            <div class="col-md-3">
-                <label class="form-control no-border">OF Sap: </label>
-            </div>
-            <div class="col-md-9"> 
-                <label class="form-control no-border" id="lblOFSap"> </label> 
-            </div>
-        </div>
-    </div>*@
-</div>
-
-<div class="row">
     <div class="col-md-12">
         <div class="form-group">
             <div class="col-md-3">
                 <label class="form-control no-border">Cod Art: </label>
             </div>
-            <div class="col-md-9">  
-                <label class="form-control no-border" id="lblItemCode"> </label> 
+            <div class="col-md-9">
+                <label class="form-control no-border" id="lblItemCode"> </label>
             </div>
         </div>
     </div>
@@ -109,20 +96,20 @@
 
         $('#example8').DataTable().destroy();
         var a = @ViewBag.NNuIdOf;
+        @*var Origen = @ViewBag.CDsOrigen;*@
 
         $.ajax({
             type: "GET",
             url: "/Requisicion/GetRequisicionesModal/",
-            data: { NNuIdOF: a },
+            //data: { NNuIdOF: a },
+            data: { NNuIdOF: a, CDsOrigen: $('#txtPant').val() },
             dataType: "json",
             success: function (data11) {
 
-                //$("#lblOFSap").text(data11.DocNum);
                 $("#lblItemCode").text(data11.ItemCode);
                 $("#lblItemName").text(data11.ItemName);
-                
+
                 $('#example8').DataTable({
-                //table({
                     orderable: false,
                     paging: false,
                     "data": data11.list,
@@ -135,7 +122,6 @@
                         },
                         { "data": "NNuIdRequisicion", "className": 'NNuIdRequisicion', "title": "Id Req", "orderable": false },
                         { "data": "DocNum", "className": 'DocNum', "title": "OF Sap", "orderable": false },
-                        //{ "data": "DFxDcoumento", "className": 'DFxDcoumento', "title": "Fecha Doc", "orderable": false },
 
                         {
                             "render": function (data, type, row) {
@@ -190,53 +176,46 @@
             $.ajax({
                 type: 'GET',
                 url: "/Requisicion/ImportDet",
-                data: { NNuIdRequisicion: data.NNuIdRequisicion },
+                data: { NNuIdRequisicion: data.NNuIdRequisicion, CDsOrigen: $('#txtPant').val() },
                 dataType: 'json',
 
             }).done(function (data) {
-                //if (response.bResultado) {
-                //    var selectedEffect = 'Se ha acutalizado la relación';
-                //    toastr.success(selectedEffect, 'Prometeo - Relacíón Máquina - Artículo');
-                //    $('#lista_productosModal').modal('hide');
-                //    console.log('a');
-                //} else {
-                //    var selectedEffect = 'Ocurrió un error al actualizar la relación: ';
-                //    toastr.error(data.strResult, 'Prometeo - Relacíón Máquina - Artículo');
-                //}
 
-                var table = $('#example2').DataTable();
-                table.clear().draw();
+                if ($('#txtPant').val() == 'Requisicion') {
+                    var table = $('#example2').DataTable();
+                    table.clear().draw();
 
-                var par1 = ($('#txtPar1').val()).split(',').join('');
-                var par2 = ($('#txtPar2').val()).split(',').join('');
+                    var par1 = ($('#txtPar1').val()).split(',').join('');
+                    var par2 = ($('#txtPar2').val()).split(',').join('');
 
-                //"Sacos": (1 * parada) / 25,
-                //    "CantReq": ((1 * parada) / 25) * 25,
+                    $.each(data.detsOF, function (index, value) {
+                        table.row.add({
+                            "LineNum": value.LineNum,
+                            "NuPar": value.NuPar,
+                            "ItemCode": value.ItemCode,
+                            "Articulo": value.Articulo,
+                            "StCompDisCom": value.StCompDisCom,
+                            "Disp": value.Disp,
+                            "CantBase": value.CantBase,
+                            "Sacos": value.NuPar == "1" ? (value.CantBase * par1) / 25 : (value.CantBase * par2) / 25,
+                            "CantReq": value.NuPar == "1" ? ((value.CantBase * par1) / 25) * 25 : ((value.CantBase * par2) / 25) * 25,
+                            "AlmOr": data.AlmOr,
+                            "AlmDes": data.AlmDes,
+                            "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',
+                            "Disp": value.Disp,
+                        }).draw(false);
 
-                $.each(data.detsOF, function (index, value) {
-                    table.row.add({
-                        "LineNum": value.LineNum,
-                        "NuPar": value.NuPar,
-                        "ItemCode": value.ItemCode,
-                        "Articulo": value.Articulo,
-                        "StCompDisCom": value.StCompDisCom,
-                        "Disp": value.Disp,
-                        "CantBase": value.CantBase,                        
-                        //"Sacos": value.Sacos,
-                        //"CantReq": value.CantReq,
-                        "Sacos": value.NuPar == "1" ? (value.CantBase * par1) / 25 : (value.CantBase * par2) / 25,
-                        "CantReq": value.NuPar == "1" ? ((value.CantBase * par1) / 25) * 25 : ((value.CantBase * par2) / 25) * 25,
-                        "AlmOr": data.AlmOr,
-                        "AlmDes": data.AlmDes,
-                        "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>',
-                        "Disp": value.Disp,
-                    }).draw(false);
+                    });
 
-                });
+                    $.each(data.detsOFNV, function (index, value) {
+                        toastr.error('No se pudo importar el código ' + value.ItemCode + ' porque no tiene stock', 'Requisición de Materia Prima');
+                    });
+                }
 
-                $.each(data.detsOFNV, function (index, value) {
-                    toastr.error('No se pudo importar el código ' + value.ItemCode + ' porque no tiene stock', 'Requisición de Materia Prima');
-                });
+                if ($('#txtPant').val() == 'Corte') {
+                    $('#txtIdReq').val(data.NNuIdRequisicion);
+                }
+                
 
                 $('#lista_productosModal').modal('hide');
             }
@@ -246,6 +225,6 @@
 
         });
 
-    });    
+    });
 
 </script>

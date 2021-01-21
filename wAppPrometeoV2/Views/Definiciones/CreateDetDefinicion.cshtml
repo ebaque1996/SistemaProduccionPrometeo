@@ -6,11 +6,7 @@
     Response.Redirect("~/Account/Login");
 }
 
-@if (@User.Identity.GetUserName().ToUpper() != "OPER")
-{
-
-    <h2>Crear nuevo Registro Definciones Generales</h2>
-
+<h2>Crear nuevo Registro Definciones Generales</h2>
 
     <section class="content">
 
@@ -187,9 +183,3 @@
         @Html.ActionLink("Back to List", "Index")
     </div>
 
-
-}
-else
-{
-    <h2> El usuario no tiene permisos para realizar esta operación </h2>
-}

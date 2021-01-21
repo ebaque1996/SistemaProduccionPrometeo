@@ -6,10 +6,8 @@
     Response.Redirect("~/Account/Login");
 }
 
-@if (User.Identity.GetUserName().ToUpper() != "OPER")
-{
 
-    <h2> Crea Ordenes de Fabriación </h2>
+    <h2> Crea Ordenes de Fabricación </h2>
     <div class="content">
 
         <div class="row">
@@ -40,7 +38,7 @@
                                     <label class="form-control no-border">Buscar por:</label>
                                 </div>
                                 <div class="col-md-3">
-                                    <input type="checkbox" name="chkEstado" data-toggle="toggle"
+                                    <input type="checkbox" name="chkEstado" id="chkEstado" data-toggle="toggle"
                                            data-on="Producto Padre" data-off="Molde" onchange="doalert(this)">
 
                                     @*<input type="checkbox" name="chkEstado" checked data-toggle="toggle"
@@ -248,7 +246,7 @@
     </div>
 
 
-//Nuevo modal
+@*//Nuevo modal*@
     <div class="modal fade" id="lista_productosModal" tabindex="-1" role="dialog">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -271,6 +269,12 @@
         var selected = [];
 
         $(document).ready(function () {     
+            //$('input[name="chkEstado"]').prop('checked', true);
+            //$('.chkEstado').prop('checked', true).change()
+            //$("#chkEstado").prop('checked', true);
+            //$('input[name="chkEstado"]').prop('checked', true);
+
+            //$('#chkEstado').bootstrapToggle('on');
 
             //$('#txtProductoPadre').select2('enable');
             //$('#txtSelectMaquina').select2('enable');
@@ -916,9 +920,9 @@
 
     </script>
 
-}
+@*}
 else
 {
     <h2> El usuario no tiene permisos para realizar esta operación </h2>
-}
+}*@
 

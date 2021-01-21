@@ -8,139 +8,132 @@
     Response.Redirect("~/Account/Login");
 }
 
-@if (@User.Identity.GetUserName().ToUpper() != "OPER")
-{
+<style>
+    th, td {
+        white-space: nowrap;
+    }
 
-    <h2> Planificación Producción </h2>
+    div.dataTables_wrapper {
+        margin: 0 auto;
+    }
 
-    <style>
-        th, td {
-            white-space: nowrap;
-        }
-
-        div.dataTables_wrapper {
-            margin: 0 auto;
-        }
-
-        div.container {
-            width: 80%;
-        }
-    </style>
+    div.container {
+        width: 80%;
+    }
+</style>
 
 
-    <div class="content">
-        <div class="row">
-            <div class="box box-default">
-                <div class="box-header with-border">
-                    <h3 class="box-title"> Parametros de Consulta </h3>
-                    <div class="box-tools pull-right">
-                        <!-- Collapse Button -->
-                        <button type="button" class="btn btn-box-tool" data-widget="collapse">
-                            <i class="fa fa-minus"></i>
-                        </button>
-                    </div>
+
+<h2> Planificación Producción </h2>
+
+<div class="content">
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Parametros de Consulta </h3>
+                <div class="box-tools pull-right">
+                    <!-- Collapse Button -->
+                    <button type="button" class="btn btn-box-tool" data-widget="collapse">
+                        <i class="fa fa-minus"></i>
+                    </button>
                 </div>
-                <div class="box-body">
-                    <div class="form-group">
-                        <input type="text" id="txtSelectMaquina" />
-                        <input type="text" id="txtMaquina" hidden />
-                    </div>
-                </div>
-                <div class="box-footer">
-                    <input type="button"
-                           class="btn btn-primary"
-                           id="btnBusqueda"
-                           value="Consultar" />
-                </div>
-
             </div>
-        </div>
-
-        <div id="collapseMessagesSetup" class="panel-collapse collapse in">
-            <span> <label id="lblMsg1"> No hay mensaje  </label> </span>
-        </div>
-
-        <div class="row">
-            <div class="box box-default ">
-                <div class="box-header with-border" style="text-align:center">
-                    <label> Detalle de OF </label>
+            <div class="box-body">
+                <div class="form-group">
+                    <input type="text" id="txtSelectMaquina" />
+                    <input type="text" id="txtMaquina" hidden />
                 </div>
+            </div>
+            <div class="box-footer">
+                <input type="button"
+                        class="btn btn-primary"
+                        id="btnBusqueda"
+                        value="Consultar" />
+            </div>
 
-                <div class="box-body">
+        </div>
+    </div>
 
-                    <div class="table-responsive">
-                        <table id="tblDetOf" class="display" style="width:100%">
-                            <thead>
-                                <tr>
-                                    <th>Prioridad</th>
-                                    <th></th>
-                                    <th></th>
-                                    <th> Id OF </th>
-                                    <th> Id OF SAP </th>
-                                    <th> No. Articulo </th>
-                                    <th> Descripción </th>
-                                    <th> Cant. Plan</th>
-                                    <th> Cant. Buenas</th>
-                                    <th> Cant. Malas </th>
-                                    <th> Cant. Faltante</th>
+    <div id="collapseMessagesSetup" class="panel-collapse collapse in">
+        <span> <label id="lblMsg1"> No hay mensaje  </label> </span>
+    </div>
 
-                                    <th> Kg Falta.</th>
+    <div class="row">
+        <div class="box box-default ">
+            <div class="box-header with-border" style="text-align:center">
+                <label> Detalle de OF </label>
+            </div>
 
-                                    @*<th> Días Prod </th>
+            <div class="box-body">
+
+                <div class="table-responsive">
+                    <table id="tblDetOf" class="display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Prioridad</th>
+                                <th></th>
+                                <th></th>
+                                <th> Id OF </th>
+                                <th> Id OF SAP </th>
+                                <th> No. Articulo </th>
+                                <th> Descripción </th>
+                                <th> Cant. Plan</th>
+                                <th> Cant. Buenas</th>
+                                <th> Cant. Malas </th>
+                                <th> Cant. Faltante</th>
+
+                                <th> Kg Falta.</th>
+
+                                @*<th> Días Prod </th>
                                     <th> Horas Prod.</th>*@
 
-                                    <th> Kg/Día </th>
-                                    <th> Prod Día </th>
-                                    <th> Días Prod / Falta  </th>
-                                    <th> Horas Prod / Falta </th>
-                                    <th>F. Ini Proceso</th>
-                                    <th>F. Fin Proceso </th>
-                                    <th> Estado </th>
-                                </tr>
-                            </thead>
-                            <tbody></tbody>
-                        </table>
-                    </div>
+                                <th> Kg/Día </th>
+                                <th> Prod Día </th>
+                                <th> Días Prod / Falta  </th>
+                                <th> Horas Prod / Falta </th>
+                                <th>F. Ini Proceso</th>
+                                <th>F. Fin Proceso </th>
+                                <th> Estado </th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <div class="modal fade" id="lista_productosModal" tabindex="-1" role="dialog">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                    <h4 class="modal-title"> Editar Parametro</h4>
-                </div>
-                <div class="modal-body table-placeholder2"></div>
+<div class="modal fade" id="lista_productosModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title"> Editar Parametro</h4>
             </div>
+            <div class="modal-body table-placeholder2"></div>
         </div>
     </div>
+</div>
 
 
-    <div class="modal fade" id="lista_ParametrosModal" tabindex="-1" role="dialog">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                    <h4 class="modal-title" style="text-align: center">
-                        <strong> Info. Complementaria  </strong>
-                    </h4>
-                </div>
-                <div class="modal-body table-placeholder2"></div>
+<div class="modal fade" id="lista_ParametrosModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title" style="text-align: center">
+                    <strong> Info. Complementaria  </strong>
+                </h4>
             </div>
+            <div class="modal-body table-placeholder2"></div>
         </div>
     </div>
-}
-else
-{
-    <h2> El usuario no tiene permisos para realizar esta operación </h2>
-}
+</div>
 
 
 <script type="text/javascript">
@@ -181,7 +174,7 @@ else
 
     })
 
-      table.on('row-reordered', function (e, diff, edit) {
+    table.on('row-reordered', function (e, diff, edit) {
         // var result = 'Reorder started on row: ' + edit.triggerRow.data()[1] + '<br>';
         var table1 = $('#tblDetOf').DataTable().data();
         var iLine = 0;
@@ -508,7 +501,7 @@ else
                         }, orderable: false, "width": "5%"
                     },
 
-                   
+
                     {
                         "data": "CCeDetProduccion", "className": 'CCeDetProduccion', "title": "Estado",
                         "render": function (data, type, row) {

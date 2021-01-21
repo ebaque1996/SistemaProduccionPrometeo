@@ -1,16 +1,10 @@
 ﻿@model Prometeo.TblGeCabDefinicion
 @using Microsoft.AspNet.Identity;
 
-@if (@User.Identity.GetUserName().ToUpper() == "OPER")
-{
-    <h2> El usuario no tiene permisos para realizar esta operación </h2>
-}
 @if (!Request.IsAuthenticated)
 {
     Response.Redirect("~/Account/Login");
 }
-
-
 
 <h2>Crear Cabecera Definición</h2>
 

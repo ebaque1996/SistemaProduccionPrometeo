@@ -9,12 +9,7 @@ using wAppPrometeoV2.Models;
 
 namespace wAppPrometeoV2.Controllers
 {
-    public class Select2Data
-    {
-        public string id { get; set; }
-        public string text { get; set; }
-    }
-
+   
     public class NominaController : Controller
     {
         EmpleadoProduccion empleadoProduccion = new EmpleadoProduccion();

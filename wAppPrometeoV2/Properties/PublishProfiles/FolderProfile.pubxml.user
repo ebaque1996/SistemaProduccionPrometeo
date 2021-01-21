@@ -1651,7 +1651,7 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:49</publishTime>
     </File>
     <File Include="bin/Prometeo.dll">
-      <publishTime>09/23/2020 08:42:41</publishTime>
+      <publishTime>01/08/2021 12:08:38</publishTime>
     </File>
     <File Include="bin/pt-BR/desktop.ini">
       <publishTime>02/18/2020 08:13:33</publishTime>
@@ -2239,10 +2239,10 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:49</publishTime>
     </File>
     <File Include="bin/wAppPrometeoV2.dll">
-      <publishTime>10/30/2020 08:12:37</publishTime>
+      <publishTime>01/09/2021 10:53:48</publishTime>
     </File>
     <File Include="bin/wAppPrometeoV2.pdb">
-      <publishTime>10/30/2020 08:12:37</publishTime>
+      <publishTime>01/09/2021 10:53:48</publishTime>
     </File>
     <File Include="bin/WebGrease.dll">
       <publishTime>07/30/2020 10:24:50</publishTime>
@@ -2917,7 +2917,7 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/23/2020 09:41:17</publishTime>
     </File>
     <File Include="Content/moment.js/2.18.1/js/af.js">
-      <publishTime>07/30/2020 10:24:51</publishTime>
+      <publishTime>11/11/2020 08:55:05</publishTime>
     </File>
     <File Include="Content/moment.js/2.18.1/js/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
@@ -3504,6 +3504,9 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
     <File Include="Scripts/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
     </File>
+    <File Include="Scripts/Devolucion.js">
+      <publishTime>12/16/2020 16:10:42</publishTime>
+    </File>
     <File Include="Scripts/GetIp.js">
       <publishTime>07/30/2020 10:24:51</publishTime>
     </File>
@@ -3634,16 +3637,16 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:51</publishTime>
     </File>
     <File Include="Scripts/MotivoParada.js">
-      <publishTime>07/30/2020 10:24:51</publishTime>
+      <publishTime>12/28/2020 12:28:41</publishTime>
     </File>
     <File Include="Scripts/MotivoScraps.js">
       <publishTime>07/30/2020 10:24:51</publishTime>
     </File>
     <File Include="Scripts/Nomina.js">
-      <publishTime>07/30/2020 10:24:51</publishTime>
+      <publishTime>12/10/2020 08:26:01</publishTime>
     </File>
     <File Include="Scripts/RegActProduccion.js">
-      <publishTime>07/30/2020 10:24:51</publishTime>
+      <publishTime>11/11/2020 09:19:22</publishTime>
     </File>
     <File Include="Scripts/Requisicion.js">
       <publishTime>07/30/2020 10:24:51</publishTime>
@@ -3751,28 +3754,28 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:52</publishTime>
     </File>
     <File Include="Views/CabDefiniciones/Create.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/07/2020 14:55:01</publishTime>
     </File>
     <File Include="Views/CabDefiniciones/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
     </File>
     <File Include="Views/CabDefiniciones/Edit.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/07/2020 14:55:18</publishTime>
     </File>
     <File Include="Views/CabDefiniciones/Index.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/07/2020 14:55:36</publishTime>
     </File>
     <File Include="Views/Definiciones/CreateDetDefinicion.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/07/2020 14:56:07</publishTime>
     </File>
     <File Include="Views/Definiciones/CreateDetDefinicion2.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/07/2020 14:56:33</publishTime>
     </File>
     <File Include="Views/Definiciones/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
     </File>
     <File Include="Views/Definiciones/Edit.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/07/2020 14:57:08</publishTime>
     </File>
     <File Include="Views/Definiciones/Edit2.cshtml">
       <publishTime>07/30/2020 10:24:52</publishTime>
@@ -3781,10 +3784,10 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:52</publishTime>
     </File>
     <File Include="Views/Definiciones/Index.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/07/2020 15:01:27</publishTime>
     </File>
     <File Include="Views/Definiciones/Index2.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/07/2020 15:01:37</publishTime>
     </File>
     <File Include="Views/Definiciones/ListCabDefinicion.cshtml">
       <publishTime>07/30/2020 10:24:52</publishTime>
@@ -3801,6 +3804,9 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
     <File Include="Views/DetOrdenFabricacion/Index.cshtml">
       <publishTime>11/28/2019 09:55:13</publishTime>
     </File>
+    <File Include="Views/Devolucion/Index.cshtml">
+      <publishTime>12/16/2020 16:08:36</publishTime>
+    </File>
     <File Include="Views/Home/About.cshtml">
       <publishTime>07/30/2020 10:57:39</publishTime>
     </File>
@@ -3811,7 +3817,10 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/23/2020 09:41:17</publishTime>
     </File>
     <File Include="Views/Home/Index.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/02/2020 09:15:29</publishTime>
+    </File>
+    <File Include="Views/Liquidacion/Index.cshtml">
+      <publishTime>01/08/2021 16:55:22</publishTime>
     </File>
     <File Include="Views/Manage/AddPhoneNumber.cshtml">
       <publishTime>07/30/2020 10:24:52</publishTime>
@@ -3838,16 +3847,16 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:52</publishTime>
     </File>
     <File Include="Views/Maquina/Create.cshtml">
-      <publishTime>08/25/2020 14:52:00</publishTime>
+      <publishTime>01/04/2021 12:43:32</publishTime>
     </File>
     <File Include="Views/Maquina/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
     </File>
     <File Include="Views/Maquina/Edit.cshtml">
-      <publishTime>10/16/2020 08:33:04</publishTime>
+      <publishTime>12/07/2020 15:22:44</publishTime>
     </File>
     <File Include="Views/Maquina/Index.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/07/2020 15:03:52</publishTime>
     </File>
     <File Include="Views/MaquinaArticulo/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
@@ -3856,13 +3865,13 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>12/06/2019 11:11:40</publishTime>
     </File>
     <File Include="Views/MaquinaArticulo/Index2.cshtml">
-      <publishTime>10/01/2020 12:30:24</publishTime>
+      <publishTime>12/07/2020 15:04:20</publishTime>
     </File>
     <File Include="Views/MotivoParada/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
     </File>
     <File Include="Views/MotivoParada/DetMotivoParada.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/07/2020 15:05:43</publishTime>
     </File>
     <File Include="Views/MotivoParada/Index.cshtml">
       <publishTime>01/21/2020 10:58:12</publishTime>
@@ -3871,13 +3880,13 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/23/2020 09:41:17</publishTime>
     </File>
     <File Include="Views/MotivoScraps/RegMotivoDetScraps.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/07/2020 15:05:55</publishTime>
     </File>
     <File Include="Views/Nomina/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
     </File>
     <File Include="Views/Nomina/Index.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/07/2020 15:26:23</publishTime>
     </File>
     <File Include="Views/OrdenFabricacion/CambioMoldeMasivo.cshtml">
       <publishTime>09/16/2020 08:38:17</publishTime>
@@ -3886,7 +3895,7 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/23/2020 09:41:17</publishTime>
     </File>
     <File Include="Views/OrdenFabricacion/EditOrdenFabricacion.cshtml">
-      <publishTime>10/05/2020 10:13:53</publishTime>
+      <publishTime>12/07/2020 15:06:54</publishTime>
     </File>
     <File Include="Views/OrdenFabricacion/GeneraOrdenFabricacionSAP.cshtml">
       <publishTime>12/09/2019 10:22:46</publishTime>
@@ -3895,10 +3904,19 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>08/27/2020 09:48:24</publishTime>
     </File>
     <File Include="Views/OrdenFabricacion/RegOrdenFabricacion.cshtml">
-      <publishTime>10/16/2020 08:47:31</publishTime>
+      <publishTime>12/31/2020 11:14:19</publishTime>
     </File>
     <File Include="Views/Partial/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
+    </File>
+    <File Include="Views/Partial/Devolucion/_ImportDet.cshtml">
+      <publishTime>11/25/2020 10:47:59</publishTime>
+    </File>
+    <File Include="Views/Partial/Devolucion/_ImportDetCorte.cshtml">
+      <publishTime>12/14/2020 12:51:19</publishTime>
+    </File>
+    <File Include="Views/Partial/Devolucion/_ImportDetReq.cshtml">
+      <publishTime>12/16/2020 10:24:38</publishTime>
     </File>
     <File Include="Views/Partial/MaquinaArticulo/_EditaRelaMaqMol.cshtml">
       <publishTime>10/14/2020 14:37:51</publishTime>
@@ -3910,10 +3928,10 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:52</publishTime>
     </File>
     <File Include="Views/Partial/MotivosParada/_DetMotivoParada.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>11/23/2020 13:56:15</publishTime>
     </File>
     <File Include="Views/Partial/MotivosParada/_EditCabMtvoParada.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>11/11/2020 09:20:02</publishTime>
     </File>
     <File Include="Views/Partial/MotivosScraps/desktop.ini">
       <publishTime>02/18/2020 08:13:33</publishTime>
@@ -3931,13 +3949,13 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/28/2020 17:31:17</publishTime>
     </File>
     <File Include="Views/Partial/OrdenFabricacion/_DetOFsRegistradasPorMaq.cshtml">
-      <publishTime>09/16/2020 08:42:17</publishTime>
+      <publishTime>11/23/2020 13:57:22</publishTime>
     </File>
     <File Include="Views/Partial/OrdenFabricacion/_DetParametros.cshtml">
       <publishTime>07/30/2020 10:24:52</publishTime>
     </File>
     <File Include="Views/Partial/OrdenFabricacion/_EditaOF.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/04/2020 12:40:06</publishTime>
     </File>
     <File Include="Views/Partial/OrdenFabricacion/_PartialEditOF.cshtml">
       <publishTime>01/01/0001 00:00:00</publishTime>
@@ -3952,16 +3970,16 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:52</publishTime>
     </File>
     <File Include="Views/Partial/Requisicion/_ImportDet.cshtml">
-      <publishTime>10/15/2020 15:11:16</publishTime>
+      <publishTime>12/14/2020 09:36:00</publishTime>
     </File>
     <File Include="Views/Produccion/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
     </File>
     <File Include="Views/Produccion/ProgramaDiario.cshtml">
-      <publishTime>10/01/2020 13:49:04</publishTime>
+      <publishTime>01/05/2021 16:18:39</publishTime>
     </File>
     <File Include="Views/Produccion/RegActProduccion.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>11/11/2020 09:20:07</publishTime>
     </File>
     <File Include="Views/Produccion/ViewProgramacionDiaria.cshtml">
       <publishTime>12/26/2019 11:18:16</publishTime>
@@ -3970,7 +3988,10 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/23/2020 09:41:17</publishTime>
     </File>
     <File Include="Views/Recibo/Index.cshtml">
-      <publishTime>10/29/2020 08:10:34</publishTime>
+      <publishTime>12/30/2020 14:19:58</publishTime>
+    </File>
+    <File Include="Views/ReciboCorte/Index.cshtml">
+      <publishTime>12/31/2020 09:57:32</publishTime>
     </File>
     <File Include="Views/Reports/ReportViewer.aspx">
       <publishTime>11/29/2019 08:54:06</publishTime>
@@ -3982,10 +4003,10 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:52</publishTime>
     </File>
     <File Include="Views/Requisicion/Index.cshtml">
-      <publishTime>10/29/2020 16:37:55</publishTime>
+      <publishTime>01/08/2021 17:58:50</publishTime>
     </File>
     <File Include="Views/RptRequisicion/Index.cshtml">
-      <publishTime>10/29/2020 16:26:15</publishTime>
+      <publishTime>11/26/2020 10:26:29</publishTime>
     </File>
     <File Include="Views/Shared/desktop.ini">
       <publishTime>07/23/2020 09:41:17</publishTime>
@@ -3997,16 +4018,16 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:52</publishTime>
     </File>
     <File Include="Views/Shared/Lockout.cshtml">
-      <publishTime>07/30/2020 10:24:52</publishTime>
+      <publishTime>12/11/2020 08:55:08</publishTime>
     </File>
     <File Include="Views/Shared/Menus.cshtml">
-      <publishTime>10/22/2020 12:16:43</publishTime>
+      <publishTime>12/02/2020 09:15:00</publishTime>
     </File>
     <File Include="Views/Shared/Profile.cshtml">
       <publishTime>07/30/2020 10:24:52</publishTime>
     </File>
     <File Include="Views/Shared/_Layout.cshtml">
-      <publishTime>08/10/2020 16:38:38</publishTime>
+      <publishTime>12/02/2020 08:47:38</publishTime>
     </File>
     <File Include="Views/Shared/_LoginPartial.cshtml">
       <publishTime>07/30/2020 10:24:52</publishTime>
@@ -4018,7 +4039,7 @@ edite el archivo MSBuild. Visite https://go.microsoft.com/fwlink/?LinkID=208121 
       <publishTime>07/30/2020 10:24:52</publishTime>
     </File>
     <File Include="Web.config">
-      <publishTime>10/30/2020 08:42:06</publishTime>
+      <publishTime>01/09/2021 10:53:58</publishTime>
     </File>
   </ItemGroup>
 </Project>

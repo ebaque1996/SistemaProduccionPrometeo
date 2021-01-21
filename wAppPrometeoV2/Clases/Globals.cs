@@ -10,14 +10,17 @@ using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Web;
 using System.Web.Mvc;
+using wAppPrometeoV2.Controllers;
 using wAppPrometeoV2.Models;
 
 namespace wAppPrometeoV2.Clases
 {
     public class Globals
     {
+        private static PrometeoEntities db = new PrometeoEntities();
         public static SAPbobsCOM.Company oCompany;
         public static SAPbobsCOM.Company otherCompany = new SAPbobsCOM.Company();
 
@@ -35,6 +38,9 @@ namespace wAppPrometeoV2.Clases
         public static string UserName = string.Empty;
         public static string Password = string.Empty;
         public static string LicenseServer = string.Empty;
+
+        private static string[] ip2 = GetAllLocalIPv4(NetworkInterfaceType.Ethernet);
+        private static string IpAddress = ip2[0].ToString();
 
 
         public static void logOutSession()
@@ -271,9 +277,16 @@ namespace wAppPrometeoV2.Clases
                 otherCompany.DbPassword = DbPassword;
                 otherCompany.UseTrusted = false;
                 otherCompany.language = SAPbobsCOM.BoSuppLangs.ln_English;
-                
+
                 //int iErr;
-                int lRetCode2 = otherCompany.Connect();
+                //int lRetCode2 = otherCompany.Connect();
+
+                int lRetCode2 = 0;
+
+                if (!otherCompany.Connected)
+                {
+                    lRetCode2 = otherCompany.Connect();
+                }
 
                 if (lRetCode2 != 0)
                 {
@@ -430,18 +443,6 @@ namespace wAppPrometeoV2.Clases
             conn.Open();
             GetVariables();
 
-            //string sQuery = string.Empty;
-            //sQuery = string.Concat(sQuery, "Select ");
-            //sQuery = string.Concat(sQuery, '\u0022', "DocEntry", '\u0022', ',', "case");
-            //sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='Y' then 'Autorizado'");
-            //sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='W' then 'Pendiente'");
-            //sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='-' then 'Generado'");
-            //sQuery = string.Concat(sQuery, " when ", '\u0022', "WddStatus", '\u0022', "='N' then 'Rechazado'", " end as Status");
-            //sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
-            //sQuery = string.Concat(sQuery, '\u0022', "ODRF", '\u0022');
-            //sQuery = string.Concat(sQuery, " where ", '\u0022', "DocEntry", '\u0022');
-            //sQuery = string.Concat(sQuery, " in (", docsEntryBorr, ")");
-
             string sQuery = string.Empty;
             sQuery = string.Concat(sQuery, "Select T0.");
             sQuery = string.Concat(sQuery, '\u0022', "DocEntry", '\u0022', ',', "case");
@@ -485,6 +486,13 @@ namespace wAppPrometeoV2.Clases
             sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ',');
             sQuery = string.Concat(sQuery, "a.");
             sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpCod", '\u0022', ',');
+
+            sQuery = string.Concat(sQuery, "IFNULL(a.");
+            sQuery = string.Concat(sQuery, '\u0022', "OrdrMulti", '\u0022', ',', "0) ", '\u0022', "OrdrMulti", '\u0022', ',');
+
+            sQuery = string.Concat(sQuery, "a.");
+            sQuery = string.Concat(sQuery, '\u0022', "U_CODFMLA", '\u0022', ',');
+
             sQuery = string.Concat(sQuery, "b.");
             sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpNam", '\u0022', ',');
             sQuery = string.Concat(sQuery, "c.", '\u0022', "OnHand", '\u0022', ',');
@@ -512,33 +520,7 @@ namespace wAppPrometeoV2.Clases
             {
                 sQuery = string.Concat(sQuery, " and c.", '\u0022', "WhsCode", '\u0022', " = '", WhsCode, "'");
             }
-
-
-            //string sQuery = string.Empty;
-            //sQuery = string.Concat(sQuery, "Select ");
-            //sQuery = string.Concat(sQuery, "a.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "a.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "a.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpCod", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpNam", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "a.",'\u0022', "OnHand", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "a.", '\u0022', "IsCommited", '\u0022', ',', '(');
-            //sQuery = string.Concat(sQuery, "a.", '\u0022', "OnHand", '\u0022', '+');
-            //sQuery = string.Concat(sQuery, "a.", '\u0022', "OnOrder", '\u0022', ')', '-');
-            //sQuery = string.Concat(sQuery, "a.", '\u0022', "IsCommited", '\u0022');
-            //sQuery = string.Concat(sQuery, " as Disp", ',', "a.",'\u0022', "OnOrder", '\u0022');
-            //sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
-            //sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022', " a inner join ");
-            //sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
-            //sQuery = string.Concat(sQuery, '\u0022', "OITB", '\u0022', " b on a.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpCod", '\u0022', " = b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItmsGrpCod", '\u0022');
-            //sQuery = string.Concat(sQuery, " where a.", '\u0022', "ItemCode", '\u0022');
-            //sQuery = string.Concat(sQuery, " ='", itemcode, "'");
-
+        
             HanaCommand cmd = new HanaCommand(sQuery, conn);
             HanaDataAdapter da = new HanaDataAdapter(cmd);
             da.Fill(dtsConsulta);
@@ -663,6 +645,66 @@ namespace wAppPrometeoV2.Clases
             return dtsConsulta;
         }
 
+        public static DataSet GetCostoArticulo (string ItemCode)
+        {
+            DataSet dtsConsulta = new DataSet();
+            string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
+            HanaConnection conn = new HanaConnection(ConnectionStrinHANA);
+            conn.Open();
+            GetVariables();
+
+            string sQuery = string.Empty;
+
+            sQuery = string.Concat(sQuery, "Select T0.");
+            sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', ", T0.");
+            sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ", T0.");
+            sQuery = string.Concat(sQuery, '\u0022', "AvgPrice", '\u0022', ", T0.");
+            sQuery = string.Concat(sQuery, '\u0022', "PrdStdCst", '\u0022' );
+
+            sQuery = string.Concat(sQuery, "From ", '\u0022', CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022', " T0 ");
+            sQuery = string.Concat(sQuery, "  where 1=1 ");
+
+            if (ItemCode != "")
+            {
+                sQuery = string.Concat(sQuery, " and T0.", '\u0022', "ItemCode", '\u0022', " = '", ItemCode, "'");
+            }
+
+            HanaCommand cmd = new HanaCommand(sQuery, conn);
+            HanaDataAdapter da = new HanaDataAdapter(cmd);
+            da.Fill(dtsConsulta);
+
+            conn.Close();
+
+            return dtsConsulta;
+        }
+
+        public static DataSet GetCuentaContable (string AcctCode)
+        {
+            DataSet dtsConsulta = new DataSet();
+            string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
+            HanaConnection conn = new HanaConnection(ConnectionStrinHANA);
+            conn.Open();
+            GetVariables();
+
+            string sQuery = string.Empty;
+            sQuery = string.Concat(sQuery, "Select ");
+            sQuery = string.Concat(sQuery, '\u0022', "AcctCode", '\u0022');
+            sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "OACT", '\u0022');
+            sQuery = string.Concat(sQuery, " where ", '\u0022', "Segment_0", '\u0022');
+            sQuery = string.Concat(sQuery, " like '%", AcctCode, "%'");
+            HanaCommand cmd = new HanaCommand(sQuery, conn);
+            HanaDataAdapter da = new HanaDataAdapter(cmd);
+            da.Fill(dtsConsulta);
+
+            conn.Close();
+
+            return dtsConsulta;
+
+
+        }
+
         public static DataSet GetArticulosPorFam(string familias, string text, string WhsCode)
         {
             DataSet dtsConsulta = new DataSet();
@@ -674,6 +716,9 @@ namespace wAppPrometeoV2.Clases
             string sQuery = string.Empty;
             sQuery = string.Concat(sQuery, "Select a.");
             sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', ", a.");
+
+            sQuery = string.Concat(sQuery, '\u0022', "U_CODFMLA", '\u0022', ", a.");
+
             sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ", b.");
             sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', ", b.");
             sQuery = string.Concat(sQuery, '\u0022', "IsCommited", '\u0022', ',', "(b.");
@@ -704,27 +749,6 @@ namespace wAppPrometeoV2.Clases
             {
                 sQuery = string.Concat(sQuery, " and b.", '\u0022', "WhsCode", '\u0022', " = '", WhsCode, "'");
             }
-
-            //string sQuery = string.Empty;
-            //sQuery = string.Concat(sQuery, "Select ");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, '\u0022', "IsCommited", '\u0022', ',','(');
-            //sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', '+');
-            //sQuery = string.Concat(sQuery, '\u0022', "OnOrder", '\u0022', ')', '-');
-            //sQuery = string.Concat(sQuery, '\u0022', "IsCommited", '\u0022');
-            //sQuery = string.Concat(sQuery, " as Disp", ',', '\u0022', "OnOrder", '\u0022', " From ", '\u0022', CompanyDB, '\u0022', ".");
-            //sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022');
-            //sQuery = string.Concat(sQuery, " where ", '\u0022', "U_CODFMLA", '\u0022');
-            //sQuery = string.Concat(sQuery, " in(", familias, ")");
-            //if (text != "")
-            //{
-            //    sQuery = string.Concat(sQuery, " and (", '\u0022', "ItemCode", '\u0022', " like ");
-            //    sQuery = string.Concat(sQuery, "'%", text , "%'");
-            //    sQuery = string.Concat(sQuery, " or ", '\u0022', "ItemName", '\u0022', " like ");
-            //    sQuery = string.Concat(sQuery, "'%", text, "%')");
-            //}
 
             HanaCommand cmd = new HanaCommand(sQuery, conn);
             HanaDataAdapter da = new HanaDataAdapter(cmd);
@@ -761,23 +785,6 @@ namespace wAppPrometeoV2.Clases
                 sQuery = string.Concat(sQuery, " and ", '\u0022', "WhsCode", '\u0022', " = '", WhsCode, "'");
                 //sQuery = string.Concat(sQuery, " in(", ItemCodes, ")");
             }
-
-
-            //string sQuery = string.Empty;
-            //sQuery = string.Concat(sQuery, "Select ");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, '\u0022', "IsCommited", '\u0022', ',', '(');
-            //sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', '+');
-            //sQuery = string.Concat(sQuery, '\u0022', "OnOrder", '\u0022', ')', '-');
-            //sQuery = string.Concat(sQuery, '\u0022', "IsCommited", '\u0022');
-            //sQuery = string.Concat(sQuery, " as Disp", ',', '\u0022', "OnOrder", '\u0022', " From ", '\u0022', CompanyDB, '\u0022', ".");
-            //sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022');
-            //if (ItemCodes != "")
-            //{
-            //    sQuery = string.Concat(sQuery, " where ", '\u0022', "ItemCode", '\u0022');
-            //    sQuery = string.Concat(sQuery, " in(", ItemCodes, ")");
-            //}
 
             HanaCommand cmd = new HanaCommand(sQuery, conn);
             HanaDataAdapter da = new HanaDataAdapter(cmd);
@@ -867,56 +874,7 @@ namespace wAppPrometeoV2.Clases
                 sQuery = string.Concat(sQuery, " and c.", '\u0022', "U_CODFMLA", '\u0022', " in(", familias, ")");
             }
 
-            sQuery = string.Concat(sQuery, " order by ", '\u0022', "LineNum", '\u0022');
-
-            //string sQuery = string.Empty;
-            //sQuery = string.Concat(sQuery, "Select ");
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "Father", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ChildNum", '\u0022', " ", '\u0022', "LineNum", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "Code", '\u0022', " ", '\u0022', "ItemCode", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "Quantity", '\u0022', " ", '\u0022', "BaseQty", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "Warehouse", '\u0022', " ", '\u0022', "Warehouse", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "c.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "d.");
-            //sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "d.", '\u0022', "IsCommited", '\u0022', ',', '(');
-            //sQuery = string.Concat(sQuery, "d.", '\u0022', "OnHand", '\u0022', '+');
-            //sQuery = string.Concat(sQuery, "d.", '\u0022', "OnOrder", '\u0022', ')', '-');
-            //sQuery = string.Concat(sQuery, "d.", '\u0022', "IsCommited", '\u0022');
-            //sQuery = string.Concat(sQuery, " as Disp", ',');
-            //sQuery = string.Concat(sQuery, "d.", '\u0022', "OnOrder", '\u0022');
-            //sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
-            //sQuery = string.Concat(sQuery, '\u0022', "ITT1", '\u0022', " b inner join ");
-            //sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
-            //sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022', " c on b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "Code", '\u0022', " = c.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', " inner join ");
-
-            //sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
-            //sQuery = string.Concat(sQuery, '\u0022', "OITW", '\u0022', " d on b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "Code", '\u0022', " = d.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022');
-
-            //sQuery = string.Concat(sQuery, " where b.", '\u0022', "Father", '\u0022');
-            //sQuery = string.Concat(sQuery, " in (", itemCode, ")");
-
-            //if (familias != "")
-            //{
-            //    sQuery = string.Concat(sQuery, " and c.", '\u0022', "U_CODFMLA", '\u0022', " in(", familias, ")");
-            //}
-
-            //if (WhsCode != "")
-            //{
-            //    sQuery = string.Concat(sQuery, " and d.", '\u0022', "WhsCode", '\u0022', " = '", WhsCode, "'");
-            //}
-
-            //sQuery = string.Concat(sQuery, " order by ", '\u0022', "LineNum", '\u0022');
+            sQuery = string.Concat(sQuery, " order by ", '\u0022', "LineNum", '\u0022');           
 
             HanaCommand cmd = new HanaCommand(sQuery, conn);
             HanaDataAdapter da = new HanaDataAdapter(cmd);
@@ -933,45 +891,7 @@ namespace wAppPrometeoV2.Clases
             string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
             HanaConnection conn = new HanaConnection(ConnectionStrinHANA);
             conn.Open();
-            GetVariables();
-
-            //string sQuery = string.Empty;
-            //sQuery = string.Concat(sQuery, "Select ");
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "Father", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ChildNum", '\u0022', " ", '\u0022', "LineNum", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "Code", '\u0022', " ", '\u0022', "ItemCode", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "Quantity", '\u0022', " ", '\u0022', "BaseQty", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "Warehouse", '\u0022', " ", '\u0022', "Warehouse", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "c.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemName", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "c.");
-            //sQuery = string.Concat(sQuery, '\u0022', "OnHand", '\u0022', ',');
-            //sQuery = string.Concat(sQuery, "c.", '\u0022', "IsCommited", '\u0022', ',', '(');
-            //sQuery = string.Concat(sQuery, "c.", '\u0022', "OnHand", '\u0022', '+');
-            //sQuery = string.Concat(sQuery, "c.", '\u0022', "OnOrder", '\u0022', ')', '-');
-            //sQuery = string.Concat(sQuery, "c.", '\u0022', "IsCommited", '\u0022');            
-            //sQuery = string.Concat(sQuery, " as Disp", ',');
-            //sQuery = string.Concat(sQuery, "c.", '\u0022', "OnOrder", '\u0022');
-            //sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
-            //sQuery = string.Concat(sQuery, '\u0022', "ITT1", '\u0022', " b inner join ");
-            //sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
-            //sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022', " c on b.");
-            //sQuery = string.Concat(sQuery, '\u0022', "Code", '\u0022', " = c.");
-            //sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022');
-            //sQuery = string.Concat(sQuery, " where b.", '\u0022', "Father", '\u0022');
-            //sQuery = string.Concat(sQuery, " in (", itemCode, ")");
-
-            //if (familias !="")
-            //{
-            //    sQuery = string.Concat(sQuery, " and c.", '\u0022', "U_CODFMLA", '\u0022', " in(", familias, ")");
-            //}            
-
-            //sQuery = string.Concat(sQuery, " order by ", '\u0022', "LineNum", '\u0022');
+            GetVariables();            
 
             string sQuery = string.Empty;
             sQuery = string.Concat(sQuery, "Select ");
@@ -994,7 +914,15 @@ namespace wAppPrometeoV2.Clases
             sQuery = string.Concat(sQuery, "d.", '\u0022', "OnOrder", '\u0022', ')', '-');
             sQuery = string.Concat(sQuery, "d.", '\u0022', "IsCommited", '\u0022');
             sQuery = string.Concat(sQuery, " as Disp", ',');
-            sQuery = string.Concat(sQuery, "d.", '\u0022', "OnOrder", '\u0022');
+            sQuery = string.Concat(sQuery, "d.", '\u0022', "OnOrder", '\u0022', ',');
+
+            sQuery = string.Concat(sQuery, "c.");
+            sQuery = string.Concat(sQuery, '\u0022', "U_PL_APILAMIENTO", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "c.");
+            sQuery = string.Concat(sQuery, '\u0022', "OrdrMulti", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "c.");
+            sQuery = string.Concat(sQuery, '\u0022', "U_CODFMLA", '\u0022');
+
             sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
             sQuery = string.Concat(sQuery, '\u0022', "ITT1", '\u0022', " b inner join ");
             sQuery = string.Concat(sQuery, '\u0022', CompanyDB, '\u0022', ".");
@@ -1070,7 +998,7 @@ namespace wAppPrometeoV2.Clases
 
             return dtsConsulta;
 
-        }
+        }       
 
         public static List<SelectListItem> GetSelectMolde()
         {
@@ -1375,38 +1303,24 @@ namespace wAppPrometeoV2.Clases
             if (ItemCode == null) { ItemCode = ""; }
             DataSet dtsConsulta = new DataSet();
 
-
             string sQuery = string.Empty;
-
 
             sQuery = string.Concat(sQuery, "Select Distinct");
             sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', ",", '\u0022', "ItemName", '\u0022');
             sQuery = string.Concat(sQuery, ", IFNULL(", '\u0022', "U_EXXCODPRO", '\u0022', ",'') ", '\u0022', "CCiProducto", '\u0022');
-            sQuery = string.Concat(sQuery, ", IFNULL(", '\u0022', "U_PLA_CICLO", '\u0022', ",0) ", '\u0022', "U_PLA_CICLO", '\u0022' );
+            sQuery = string.Concat(sQuery, ", IFNULL(", '\u0022', "U_PLA_CICLO", '\u0022', ",0) ", '\u0022', "U_PLA_CICLO", '\u0022');
             sQuery = string.Concat(sQuery, ", IFNULL(", '\u0022', "U_PLA_PESO", '\u0022', ",0) ", '\u0022', "U_PLA_PESO", '\u0022');
             sQuery = string.Concat(sQuery, ", IFNULL(", '\u0022', "U_PL_PESO_BRUTO", '\u0022', ",0) ", '\u0022', "U_PL_PESO_BRUTO", '\u0022');
             sQuery = string.Concat(sQuery, ", IFNULL(", '\u0022', "U_PLA_CAVIDADES", '\u0022', ",0) ", '\u0022', "U_PLA_CAVIDADES", '\u0022');
-            sQuery = string.Concat(sQuery, " From ", '\u0022' , CompanyDB, '\u0022');
+            sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022');
             sQuery = string.Concat(sQuery, ".", '\u0022', "OITM", '\u0022');
             sQuery = string.Concat(sQuery, " where 1=1 ");
 
-            if (!string.IsNullOrEmpty(ItemCode)) {    
+            if (!string.IsNullOrEmpty(ItemCode))
+            {
                 sQuery = string.Concat(sQuery, " and ", '\u0022', "ItemCode", '\u0022', " like '%", ItemCode, "%'");
             }
 
-            //sQuery = @" ";
-            //sQuery = sQuery + '\u0022' + "ItemCode" + '\u0022' + ",";
-            //sQuery = sQuery + '\u0022' + "ItemName" + '\u0022' + ",";
-            //sQuery = sQuery + "iFNULL(" + '\u0022' + "U_PLA_CICLO" + '\u0022' + ",";
-            //sQuery = sQuery + '\u0022' + "U_PLA_PESO" + '\u0022' + ",";
-            //sQuery = sQuery + '\u0022' + "U_PLA_CAVIDADES" + '\u0022' ;
-            //sQuery = sQuery + " From ";
-            //sQuery = sQuery + '\u0022' + oCompany.CompanyDB + '\u0022' + ".";
-            //sQuery = sQuery + '\u0022' + "OITM" + '\u0022';
-            //sQuery = sQuery + " where 1=1 ";
-            //if (!string.IsNullOrEmpty(CCiArticulo)) { sQuery = sQuery + " and " + '\u0022' + "ItemCode" + '\u0022' + " = '" + CCiArticulo + "'";  }
-            
-            
             HanaCommand cmd = new HanaCommand(sQuery, conn);
             // HanaDataReader reader = cmd.ExecuteReader();
             HanaDataAdapter da = new HanaDataAdapter(cmd);
@@ -1418,6 +1332,47 @@ namespace wAppPrometeoV2.Clases
             return dtsConsulta;
 
         }
+
+        public static DataSet GetDetApilItemCode(string ItemCode)
+        {
+            //SAPB1Conect();
+            GetVariables();
+
+            string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
+            HanaConnection conn = new HanaConnection(ConnectionStrinHANA);
+            conn.Open();
+
+            if (ItemCode == null) { ItemCode = ""; }
+            DataSet dtsConsulta = new DataSet();
+
+            string sQuery = string.Empty;
+
+            sQuery = string.Concat(sQuery, "Select Distinct ");
+            sQuery = string.Concat(sQuery, "IFNULL(T0.", '\u0022', "U_PL_APILAMIENTO", '\u0022', ",0) ", '\u0022', "U_PL_APILAMIENTO", '\u0022');
+            sQuery = string.Concat(sQuery, ", IFNULL(T1.", '\u0022', "Name", '\u0022', ",'') ", '\u0022', "Name", '\u0022');
+            sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022');
+            sQuery = string.Concat(sQuery, ".", '\u0022', "OITM", '\u0022');
+            sQuery = string.Concat(sQuery, " T0 left join ", '\u0022', CompanyDB, '\u0022');
+            sQuery = string.Concat(sQuery, ".", '\u0022', "@PL_TIPO_APILAMIENTO", '\u0022');
+            sQuery = string.Concat(sQuery, " T1 on T0.", '\u0022', "U_PL_TIPO_APILAMIENTO", '\u0022', "= T1.", '\u0022', "Code", '\u0022', " where 1=1 ");
+
+            if (!string.IsNullOrEmpty(ItemCode))
+            {
+                sQuery = string.Concat(sQuery, " and T0.", '\u0022', "ItemCode", '\u0022', " in (", ItemCode, ")");
+            }
+
+            HanaCommand cmd = new HanaCommand(sQuery, conn);
+            // HanaDataReader reader = cmd.ExecuteReader();
+            HanaDataAdapter da = new HanaDataAdapter(cmd);
+            da.Fill(dtsConsulta);
+
+            conn.Close();
+
+
+            return dtsConsulta;
+
+        }
+
         internal static string GetLocalIPv4(NetworkInterfaceType _type)
         {  // Checks your IP adress from the local network connected to a gateway. This to avoid issues with double network cards
             string output = "";  // default output
@@ -1627,6 +1582,564 @@ namespace wAppPrometeoV2.Clases
             
         
         }
+
+        public static List<Select2Model> GetOF(string text, bool estado)
+        {
+            string sValue = text;
+
+
+            var ordenesFab = new List<Select2Model>().Select(t => new
+            {
+                id = default(int),
+                DocEntry = default(long?),
+                text = default(string)
+            }).ToList();
+
+
+
+
+            if (string.IsNullOrEmpty(text))
+            {
+                sValue = string.Empty;
+            }
+
+            using (PrometeoEntities dbContext = new PrometeoEntities())
+            {
+                if (estado)
+                {
+                    ordenesFab = (from ofab in dbContext.TblProDetOrdenFabricacion.AsNoTracking()
+                                  where ofab.DocEntry != 0 && (ofab.CCeDetProduccion == "P" || ofab.CCeDetProduccion == "R" || ofab.CCeDetProduccion == "L")
+                                  select new
+                                  {
+                                      id = ofab.NNuIdOF,
+                                      DocEntry = ofab.DocEntry,
+                                      text = ofab.DocNum + " | " + ofab.ItemCode + " - " + ofab.ItemName
+                                  }).ToList();
+
+                    ordenesFab.RemoveAll(item => item == null);
+                }
+                else
+                {
+                    ordenesFab = (from ofab in dbContext.TblProDetOrdenFabricacion.AsNoTracking()
+                                  where ofab.DocEntry != 0 && (ofab.CCeDetProduccion == "P" || ofab.CCeDetProduccion == "R")
+                                  select new
+                                  {
+                                      id = ofab.NNuIdOF
+                                  ,
+                                      DocEntry = ofab.DocEntry
+                                  ,
+                                      text = ofab.DocNum + " | " + ofab.ItemCode + " - " + ofab.ItemName
+                                  }
+                                  ).ToList();
+                    ordenesFab.RemoveAll(item => item == null);
+                }
+            }
+
+            
+
+            string docsentrysap = "";
+
+          
+
+            //Obtengo y concateno los docentry de sap para obtener el dataset con los estados de las of en SAP, solo apareceran los que esten planificadas
+            //o liberadas en SAP
+            foreach (var item in ordenesFab)
+            {
+                docsentrysap = docsentrysap + item.DocEntry.ToString() + ',';
+            }
+
+            //Si hay ofs en la lista, borro la ultima coma para enviar la consulta a sap
+            docsentrysap = docsentrysap != "" ? docsentrysap.Substring(0, docsentrysap.Length - 1) : "";
+
+            //Obtengo las OF con su estado en SAP
+            DataSet dtsStatusOFSap = Globals.GetEstadoOFs(docsentrysap, false);
+            DataTable dt = dtsStatusOFSap.Tables[0];
+
+            var ofsSap = (from row2 in dt.AsEnumerable()
+                          select new
+                          {
+                              DocEntry = row2.Field<int>("DocEntry"),
+                              Status = row2.Field<string>("Status")
+                          }).ToList();
+
+            //Obtengo una lista solo con los docentry de las of de sap planificadas o liberadas
+            //var docEntrys = ofsSap.Where(x => x.Status == "P" || x.Status == "L").Select(x => x.DocEntry).ToList();
+
+            if (estado)
+            {
+                var docEntrys = ofsSap.Where(x => x.Status == "P" || x.Status == "R" || x.Status == "L").Select(x => x.DocEntry).ToList();
+
+                //Considero en la lista final a mostrar solo las of que esten planificadas o liberadas en sap
+                ordenesFab = ordenesFab.Where(x => docEntrys.Contains(Convert.ToInt32(x.DocEntry))).ToList();
+            }
+            else
+            {
+                var docEntrys = ofsSap.Where(x => x.Status == "P" || x.Status == "R").Select(x => x.DocEntry).ToList();
+
+                //Considero en la lista final a mostrar solo las of que esten planificadas o liberadas en sap
+                ordenesFab = ordenesFab.Where(x => docEntrys.Contains(Convert.ToInt32(x.DocEntry))).ToList();
+            }
+
+           
+            ////Considero en la lista final a mostrar solo las of que esten planificadas o liberadas en sap
+            //ordenesFab = ordenesFab.Where(x => docEntrys.Contains(Convert.ToInt32(x.DocEntry))).ToList();
+            List<Select2Model> select2Models = new List<Select2Model>();
+            Select2Model select2Model = new Select2Model();
+
+            var ListOrdenFab = (from deta in ordenesFab
+                                where deta.text.Contains(sValue.ToUpper())
+                                select deta).ToList();
+
+            foreach (var item in ListOrdenFab)
+            {
+                //select2Model.id = item.id;
+                //select2Model.text = item.text;
+                //select2Model.DocEntry = long.Parse(item.DocEntry.ToString());   
+                select2Models.Add(new Select2Model()
+                {
+                    id = item.id,
+                    text = item.text,
+                    DocEntry = long.Parse(item.DocEntry.ToString())
+                });
+            }
+
+          
+            return select2Models;
+        }
+
+
+        public static DataTable CreateEmptyDataTable(Type myType)
+        {
+            DataTable dt = new DataTable();
+
+            foreach (PropertyInfo info in myType.GetProperties())
+            {
+                dt.Columns.Add(new DataColumn(info.Name, Nullable.GetUnderlyingType(info.PropertyType) ?? info.PropertyType));
+            }
+
+            return dt;
+        }
+
+        public static string GenerarOFSap(TblProDetOrdenFabricacion toOrdenFab, string username)
+        {
+
+            string errorcdb = "";
+            string errorOF = "";
+
+            if (otherCompany == null)
+            {
+                PrometeoAdminEntities dbAdmin = new PrometeoAdminEntities();
+                string passwnc = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CTxClaveSAP.ToString();
+                string CCiUserSAP = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CCiUserSAP.ToString();
+
+                string password = passwnc.ToString();
+                errorcdb = Changedb(username, password);
+            }
+            else if(!otherCompany.Connected)
+            {
+                PrometeoAdminEntities dbAdmin = new PrometeoAdminEntities();
+                string passwnc = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CTxClaveSAP.ToString();
+                string CCiUserSAP = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CCiUserSAP.ToString();
+
+                string password = passwnc.ToString();
+                errorcdb = Changedb(username, password);
+            }           
+                       
+            if (errorcdb == "")
+            {
+                
+                int error = 0;
+                string respuesta = "";                  
+                ProductionOrders poOFSap = Globals.otherCompany.GetBusinessObject(BoObjectTypes.oProductionOrders);
+
+                poOFSap.ItemNo = toOrdenFab.ItemCode;
+                poOFSap.PlannedQuantity = Convert.ToDouble(toOrdenFab.NNuCantPlanificada);
+                poOFSap.ProductionOrderStatus = BoProductionOrderStatusEnum.boposPlanned;
+                poOFSap.ProductionOrderType = BoProductionOrderTypeEnum.bopotStandard;
+                poOFSap.Warehouse = "109";
+                poOFSap.PostingDate = Convert.ToDateTime(toOrdenFab.DFxIniProceso);
+                poOFSap.StartDate = Convert.ToDateTime(toOrdenFab.DFxIniProceso);
+                poOFSap.DueDate = Convert.ToDateTime(toOrdenFab.DFxIniProceso);
+
+                ZPLA_LISTA_MATERIALES consLineaLM = db.ZPLA_LISTA_MATERIALES.Where(x => x.Code == toOrdenFab.ItemCode).FirstOrDefault();
+                string linea = consLineaLM != null ? consLineaLM.OcrCode : "";
+                poOFSap.DistributionRule = linea;
+                poOFSap.DistributionRule2 = toOrdenFab.CCiMaquina;
+
+                DataTable dtDetLM = GetDetallesLM("'" + toOrdenFab.ItemCode + "'", "").Tables[0];
+                int i = 0;
+
+                foreach (DataRow row in dtDetLM.Rows)
+                {
+                    if (i > 0) { poOFSap.Lines.Add(); }
+
+                    poOFSap.Lines.ItemNo = row["ItemCode"].ToString();
+                    poOFSap.Lines.BaseQuantity = double.Parse(row["BaseQty"].ToString());
+                    poOFSap.Lines.Warehouse = row["Warehouse"].ToString();
+                    poOFSap.Lines.DistributionRule = linea;
+                    poOFSap.Lines.DistributionRule2 = toOrdenFab.CCiMaquina;
+
+                    i++;
+                }
+
+                error = poOFSap.Add();
+
+                if (error != 0)
+                {
+                    otherCompany.GetLastError(out error, out respuesta);
+                    errorOF = "OF: " + toOrdenFab.NNuIdOF + ". Error: " + respuesta + ". UserName: " + otherCompany.UserName + ".UserSignature" + otherCompany.UserSignature;
+                }
+                else
+                {
+                    //Obtener docentry de sap
+                    errorOF = otherCompany.GetNewObjectKey();                                      
+                }
+            }
+            else
+            {
+                errorOF = errorcdb;
+            }
+
+            return errorOF;            
+        }
+
+        public static List<string> UpdateOFSap(List<TblProDetOrdenFabricacion> toOrdenesFab, string username)
+        {
+
+            List<string> errores = new List<string>();
+            PrometeoAdminEntities dbAdmin = new PrometeoAdminEntities();
+            string passwnc = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CTxClaveSAP.ToString();
+            string CCiUserSAP = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CCiUserSAP.ToString();
+
+            //string password = passwnc.ToString();
+            string errorcdb = Globals.Changedb(username, passwnc);            
+
+            if (errorcdb == "")
+            {
+                foreach (var item in toOrdenesFab)
+                {
+                    Globals.otherCompany.StartTransaction();
+                    OrdenFabricacionController.startTranUpdateOF = true;
+                    int error = 0;
+                    string respuesta = "";
+                    ProductionOrders poOFSap = Globals.otherCompany.GetBusinessObject(BoObjectTypes.oProductionOrders);
+                    poOFSap.GetByKey(Convert.ToInt32(item.DocEntry));
+
+                    poOFSap.PlannedQuantity = Convert.ToDouble(item.NNuCantPlanificada);
+                    poOFSap.DistributionRule2 = item.CCiMaquina;
+
+                    if (item.CCeDetProduccion == "C")
+                    {
+                        poOFSap.ProductionOrderStatus = BoProductionOrderStatusEnum.boposCancelled;
+                    }
+
+                    DataTable dtDetallesSap = GetDetallesOFs(item.DocEntry.ToString()).Tables[0];
+
+                    var res = from row2 in dtDetallesSap.AsEnumerable()
+                              select row2;
+
+                    foreach (var row3 in res)
+                    {
+                        int linenum = int.Parse(row3["LineNum"].ToString());
+                        poOFSap.Lines.SetCurrentLine(int.Parse(row3["LineNum"].ToString()));
+                        poOFSap.Lines.DistributionRule2 = item.CCiMaquina;
+                    }
+
+                    error = poOFSap.Update();
+
+                    if (error != 0)
+                    {
+                        otherCompany.GetLastError(out error, out respuesta);
+                        respuesta = "OF: " + item.NNuIdOF + ". Error: " + respuesta + ". UserName: " + otherCompany.UserName + ".UserSignature" + otherCompany.UserSignature;
+                        errores.Add(respuesta);
+                    }
+                   
+                }
+
+            }
+            else
+            {
+                errores.Add(errorcdb);
+            }
+
+            //DisconnectOtherCompany();
+            return errores;
+        }
+
+
+        public static DataSet GetOpenOF(bool isL)
+        {
+            DataSet dtsConsulta = new DataSet();
+            string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
+            HanaConnection conn = new HanaConnection(ConnectionStrinHANA);
+            conn.Open();
+            GetVariables();
+
+            string sQuery = string.Empty;
+            sQuery = string.Concat(sQuery, "Select ");
+            sQuery = string.Concat(sQuery, '\u0022', "DocEntry", '\u0022', ',');
+            sQuery = string.Concat(sQuery, '\u0022', "DocNum", '\u0022', ',');
+            sQuery = string.Concat(sQuery, '\u0022', "ItemCode", '\u0022', ',');
+            sQuery = string.Concat(sQuery, '\u0022', "ProdName", '\u0022');
+            sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "OWOR", '\u0022');
+            sQuery = string.Concat(sQuery, " where ", '\u0022', "Series", '\u0022');
+            sQuery = string.Concat(sQuery, " = 37 ");
+
+            if (isL)
+            {
+                sQuery = string.Concat(sQuery, " and ", '\u0022', "Status", '\u0022');
+                sQuery = string.Concat(sQuery, " != 'C'");
+            }
+            else
+            {
+                sQuery = string.Concat(sQuery, " and ", '\u0022', "Status", '\u0022');
+                sQuery = string.Concat(sQuery, " not in ('C','L')");
+            }
+
+            HanaCommand cmd = new HanaCommand(sQuery, conn);
+            HanaDataAdapter da = new HanaDataAdapter(cmd);
+            da.Fill(dtsConsulta);
+
+            conn.Close();
+
+            // return Request.CreateResponse(HttpStatusCode.OK, dtsConsulta);
+            return dtsConsulta;
+        }
+
+
+
+        public static ObjRespuesta GeneraReciboProd(/*List<DetalleDevolucion> listDev, string username*/)
+        {
+            string respuesta = string.Empty;
+            string passwnc = string.Empty;
+
+            ObjRespuesta objRespuesta = new ObjRespuesta();
+
+            try
+            {
+
+                using (PrometeoEntities db = new PrometeoEntities())
+                {
+
+                    //int NNuIdOF = listDev.FirstOrDefault().NNuIdOF;
+                    //int NNuIdReciboCorte = listDev.FirstOrDefault().NNuIdReciboCorte;
+                    //string WhsCodeDestino = listDev.FirstOrDefault().WhsCodeDestino;
+
+                    //TblProDetOrdenFabricacion objOF = db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == NNuIdOF).FirstOrDefault();
+                    int error = 0;
+
+                    //Asigno Objeto para las entradas
+                    Documents Recibos = Globals.otherCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oInventoryGenEntry);
+
+                    //var detaOrdenCorte = (from deta in db.TblPrCabReciboCorte
+                    //                          //where deta.NNuIdReciboCorte == objCabDev.NNuIdReciboCorte
+                    //                          //where deta.NNuIdReciboCorte == listDev.FirstOrDefault().NNuIdReciboCorte
+                    //                      where deta.NNuIdReciboCorte == NNuIdReciboCorte
+                    //                      select deta).FirstOrDefault();
+
+                    //var detEntrada = (from deta in db.ZPLA_DETA_DEFINICIONES
+                    //                  where deta.CCiDefinicion.Contains("TPIG")
+                    //                  && deta.CCiDetDefinicion == detaOrdenCorte.CTpPigmento
+                    //                  select deta).FirstOrDefault();
+
+                    ////recupero el Costo del articulo desde sap
+                    //DataSet dtsCosto = Globals.GetCostoArticulo(detEntrada.CTxValor);
+                    //DataSet dtsCuentaCosto = Globals.GetCuentaContable(detEntrada.CTxCuenta);
+
+                    //string sItemCode = string.Empty;
+                    //string sItemName = string.Empty;
+                    //double AvgPrice = 0;
+                    //string AcctCode = string.Empty;
+                    //double NVtDevolucion = 0;
+
+                    //foreach (DataRow dataRow in dtsCosto.Tables[0].Rows)
+                    //{
+                    //    AvgPrice = double.Parse(dataRow["AvgPrice"].ToString());
+                    //    sItemCode = dataRow["ItemCode"].ToString();
+                    //    sItemName = dataRow["ItemName"].ToString();
+                    //}
+
+                    //foreach (DataRow dataRow in dtsCuentaCosto.Tables[0].Rows)
+                    //{
+                    //    AcctCode = dataRow["AcctCode"].ToString();
+                    //}
+
+                    ////foreach (var item in listDet)
+                    //foreach (var item in listDev)
+                    //{
+                    //    NVtDevolucion += Convert.ToDouble(item.NVtDetDevolucion);
+                    //}
+
+                    Recibos.Series = 105;
+                    Recibos.DocDate = DateTime.Now;
+                    //Entradas.UserFields.Fields.Item("U_NUM_ORDEN_FABRICACION").Value = objOF.DocNum.ToString();
+                    //Entradas.UserFields.Fields.Item("U_TRANS_SAP").Value = "NO";
+                    Recibos.Comments = "Recibo generado Prometeo";
+
+                    Recibos.Lines.BaseEntry = 17067;
+                    //Entradas.Lines.ItemCode = "1101C-LAB-TURPA";
+                    //Entradas.Lines.ItemDescription = sItemName;
+
+                    //Entradas.Lines.WarehouseCode = objCabDev.WhsCodeDestino;
+                    //Entradas.Lines.WarehouseCode = listDev.FirstOrDefault().WhsCodeDestino;
+
+                    Recibos.Lines.WarehouseCode = "109";
+                    Recibos.Lines.Quantity = 25;
+                    //Entradas.Lines.Price = AvgPrice;
+                    //Entradas.Lines.AccountCode = AcctCode;
+
+                    error = Recibos.Add();
+
+                    if (error != 0)
+                    {
+                        Globals.otherCompany.GetLastError(out error, out respuesta);
+                        objRespuesta.Mensaje = "Error al grabar el recibo de producción en SAP: " + respuesta;
+                        objRespuesta.CodError = -1;
+                    }
+                    else
+                    {
+                        //objRespuesta.DocEntryEM = int.Parse(otherCompany.GetNewObjectKey());
+                        objRespuesta.DocEntryRP = int.Parse(otherCompany.GetNewObjectKey());
+                        objRespuesta.CodError = 0;
+                    }
+
+                }
+                //}
+                //else
+                //{
+                //    objRespuesta.Mensaje = "Error al grabar la entrada de mercancía en SAP: " + errorcdb;
+                //    objRespuesta.CodError = -7;
+                //}
+
+            }
+            catch (Exception ex)
+            {
+                objRespuesta.CodError = -2;
+                objRespuesta.Mensaje = "Ocurrió un error al grabar la entrada de mercancía en SAP: " + ex.Message;
+            }
+
+            return objRespuesta;
+        }
+
+        public static ObjRespuesta GeneraEmisionProd(/*List<DetalleDevolucion> listDev, string username*/)
+        {
+            string respuesta = string.Empty;
+            string passwnc = string.Empty;
+
+            ObjRespuesta objRespuesta = new ObjRespuesta();
+
+            try
+            {
+
+                using (PrometeoEntities db = new PrometeoEntities())
+                {
+
+                    //int NNuIdOF = listDev.FirstOrDefault().NNuIdOF;
+                    //int NNuIdReciboCorte = listDev.FirstOrDefault().NNuIdReciboCorte;
+                    //string WhsCodeDestino = listDev.FirstOrDefault().WhsCodeDestino;
+
+                    //TblProDetOrdenFabricacion objOF = db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == NNuIdOF).FirstOrDefault();
+                    int error = 0;
+
+                    //Asigno Objeto para las entradas
+                    Documents Entradas = Globals.otherCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oInventoryGenExit);
+
+                    //var detaOrdenCorte = (from deta in db.TblPrCabReciboCorte
+                    //                          //where deta.NNuIdReciboCorte == objCabDev.NNuIdReciboCorte
+                    //                          //where deta.NNuIdReciboCorte == listDev.FirstOrDefault().NNuIdReciboCorte
+                    //                      where deta.NNuIdReciboCorte == NNuIdReciboCorte
+                    //                      select deta).FirstOrDefault();
+
+                    //var detEntrada = (from deta in db.ZPLA_DETA_DEFINICIONES
+                    //                  where deta.CCiDefinicion.Contains("TPIG")
+                    //                  && deta.CCiDetDefinicion == detaOrdenCorte.CTpPigmento
+                    //                  select deta).FirstOrDefault();
+
+                    ////recupero el Costo del articulo desde sap
+                    //DataSet dtsCosto = Globals.GetCostoArticulo(detEntrada.CTxValor);
+                    //DataSet dtsCuentaCosto = Globals.GetCuentaContable(detEntrada.CTxCuenta);
+
+                    //string sItemCode = string.Empty;
+                    //string sItemName = string.Empty;
+                    //double AvgPrice = 0;
+                    //string AcctCode = string.Empty;
+                    //double NVtDevolucion = 0;
+
+                    //foreach (DataRow dataRow in dtsCosto.Tables[0].Rows)
+                    //{
+                    //    AvgPrice = double.Parse(dataRow["AvgPrice"].ToString());
+                    //    sItemCode = dataRow["ItemCode"].ToString();
+                    //    sItemName = dataRow["ItemName"].ToString();
+                    //}
+
+                    //foreach (DataRow dataRow in dtsCuentaCosto.Tables[0].Rows)
+                    //{
+                    //    AcctCode = dataRow["AcctCode"].ToString();
+                    //}
+
+                    ////foreach (var item in listDet)
+                    //foreach (var item in listDev)
+                    //{
+                    //    NVtDevolucion += Convert.ToDouble(item.NVtDetDevolucion);
+                    //}
+
+                    //Entradas.Series = 105;
+                    Entradas.DocDate = DateTime.Now;
+                    //Entradas.UserFields.Fields.Item("U_NUM_ORDEN_FABRICACION").Value = objOF.DocNum.ToString();
+                    //Entradas.UserFields.Fields.Item("U_TRANS_SAP").Value = "NO";
+                    Entradas.Comments = "Emision generada Prometeo";
+
+                    //Entradas.Lines.BaseType = 202;
+                    Entradas.Lines.BaseEntry = 17067; //DocNum 11298
+                    Entradas.Lines.BaseLine = 3;
+                    
+                    //Entradas.Lines.ItemCode = "1101ASA-CA";
+                    //Entradas.Lines.ItemDescription = sItemName;
+
+                    //Entradas.Lines.WarehouseCode = objCabDev.WhsCodeDestino;
+                    //Entradas.Lines.WarehouseCode = listDev.FirstOrDefault().WhsCodeDestino;
+
+                    //Entradas.Lines.WarehouseCode = "109";
+                    Entradas.Lines.Quantity = 10;
+                    //Entradas.Lines.Price = AvgPrice;
+                    //Entradas.Lines.AccountCode = AcctCode;
+
+                    error = Entradas.Add();
+
+                    if (error != 0)
+                    {
+                        Globals.otherCompany.GetLastError(out error, out respuesta);
+                        objRespuesta.Mensaje = "Error al grabar la emision de producción en SAP: " + respuesta;
+                        objRespuesta.CodError = -1;
+                    }
+                    else
+                    {
+                        //objRespuesta.DocEntryEM = int.Parse(otherCompany.GetNewObjectKey());
+                        objRespuesta.DocEntryEP = int.Parse(otherCompany.GetNewObjectKey());
+                        objRespuesta.CodError = 0;
+                    }
+
+                }
+                //}
+                //else
+                //{
+                //    objRespuesta.Mensaje = "Error al grabar la entrada de mercancía en SAP: " + errorcdb;
+                //    objRespuesta.CodError = -7;
+                //}
+
+            }
+            catch (Exception ex)
+            {
+                objRespuesta.CodError = -2;
+                objRespuesta.Mensaje = "Ocurrió un error al grabar la entrada de mercancía en SAP: " + ex.Message;
+            }
+
+            return objRespuesta;
+        }
+
+
+
 
     }
 }

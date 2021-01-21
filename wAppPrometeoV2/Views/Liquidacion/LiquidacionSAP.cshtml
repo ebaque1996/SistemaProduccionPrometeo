@@ -1,0 +1,49 @@
+﻿@using System
+@using System.Web.Helpers
+@using Microsoft.AspNet.Identity
+
+@*@if (!Request.IsAuthenticated)
+    {
+        Response.Redirect("~/Account/Login");
+    }*@
+
+<script src="~/Scripts/GeneraLiquidacionSAP.js"></script>
+<h2> Generá Liquidaciones </h2>
+<p> Este proceso, genera Emisión de Producción</p>
+
+<div class="content">
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Liquidaciones a procesar </h3>
+            </div>
+
+            <div class="box-body">
+                 <div class="form-group">
+                       <div class="table-responsive">
+                           <table id="tblDetLiquidacionSAP" class="display" style="width:100%">
+                               <thead>
+                                   <tr>
+                                       <th>Id Liquidación</th>
+                                       <th>Id OF / DocNum </th>
+                                       <th>Código</th>
+                                       <th>Descripción</th>
+                                       <th>Peso Neto ST </th>
+                                       <th>Peso Bruto Real - Buenas </th>
+                                       <th>% Variacion</th>
+                                       <th></th>
+                                   </tr>
+                               </thead>
+                           </table>
+                       </div>
+                 </div>
+            </div>
+            <div class="box-footer">
+                <div class="form-group">
+                    <input type="button" class="btn btn-primary" id="btnGeneraLiquidacion" 
+                           value="Generar Liquidación" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

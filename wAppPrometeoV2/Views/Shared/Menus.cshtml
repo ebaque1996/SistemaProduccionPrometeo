@@ -1,57 +1,50 @@
-﻿<section class="sidebar" id="mySidebar">
-    <ul class="sidebar-menu">
-        <li class="header"> @ViewBag.DBName</li>
+﻿@using Microsoft.AspNet.Identity
 
+
+<section class="sidebar" id="mySidebar">
+    <ul class="sidebar-menu">
+        <li class="header">@ViewBag.DBName</li>
         <li>
             <a href="@(Url.Action("Index","Home"))">
                 <i class="fa fa-home fa-fw"></i> <span>Inicio</span>
             </a>
         </li>
-
-
         <li class="treeview">
             <a href="#">
-                <span> Mantenimientos </span>
-                <i class="fa fa-angle-left pull-right"></i>
+                <span> Mantenimiento </span>
+                <i class="fa fa-angle-left pull-right"> </i>
             </a>
-            <ul class="treeview-menu">
-                <li> <a href="@(Url.Action("Index","Maquina"))"> <i class="#"></i><span> Máquinas </span></a></li>
-                <li> <a href="@(Url.Action("Index2","MaquinaArticulo"))"> <i class="#"></i><span> Relación Máquina-Artículo </span></a></li>
-
+            <ul class="treeview-menu" name="treeview-menu-lvl-1">
+                <li> <a href="@(Url.Action("Index","Maquina"))"> <i class="#"></i><span> Máquina </span></a></li>
+                <li> <a href="@(Url.Action("Index2","MaquinaArticulo"))"> <i class="#"></i><span> Relación Máquina Molde </span></a></li>
                 <li>
                     <a href="#">
                         <i class="#"></i> Motivos
                         <span class="pull-right-container"> <i class="fa fa-angle-left pull-right"></i> </span>
                     </a>
-                    <ul class="treeview-menu">
-                        <li> <a href="@(Url.Action("DetMotivoParada","MotivoParada"))"> <i class="#"></i><span> Parada Máquina </span></a></li>
-                        <li> <a href="@(Url.Action("RegMotivoDetScraps","MotivoScraps"))"> <i class="#"></i><span> Scraps </span></a></li>
+                    <ul class="treeview-menu" name="treeview-menu-lvl2">
+                        <li> <a href="@(Url.Action("DetMotivoParada","MotivoParada"))"> <i class="fa fa-circle-o"></i><span> Parada Máquina </span></a></li>
+                        <li> <a href="@(Url.Action("RegMotivoDetScraps","MotivoScraps"))"> <i class="fa fa-circle-o"></i><span> Scraps </span></a></li>
                     </ul>
                 </li>
-
-
                 <li>
                     <a href="#">
                         <i class="#"></i> Definiciones
                         <span class="pull-right-container"> <i class="fa fa-angle-left pull-right"></i> </span>
                     </a>
-
-                    <ul class="treeview-menu">
-                        <li><a href="@(Url.Action("Index","CabDefiniciones"))"><i class="fa fa-circle-o"></i> Definiciones Generales</a></li>
-                        <li><a href="@(Url.Action("Index","Definiciones"))"><i class="fa fa-circle-o"></i> Detalle Definiciones </a></li>
+                    <ul class="treeview-menu" name="treeview-menu-lvl2">
+                        <li> <a href="@(Url.Action("Index","CabDefiniciones"))"> <i class="fa fa-circle-o"></i><span> Definciones Generales </span></a></li>
+                        <li> <a href="@(Url.Action("Index","Definiciones"))"> <i class="fa fa-circle-o"></i><span> Detalle Definiciones </span></a></li>
                     </ul>
                 </li>
             </ul>
-
         </li>
-
-        <!-- Transacciones -->
         <li class="treeview">
             <a href="#">
                 <span> Transacciones </span>
-                <i class="fa fa-angle-left pull-right"></i>
+                <i class="fa fa-angle-left pull-right"> </i>
             </a>
-            <ul class="treeview-menu">
+            <ul class="treeview-menu" name="treeview-menu-lvl-1">
                 <li>
                     <a href="#">
                         <i class="#"></i> Ordenes de Fabriación
@@ -69,14 +62,12 @@
                                 <i class="fa fa-circle-o"></i> Planificación Producción
                             </a>
                         </li>
-
-                        <li>
+                        @*<li>
                             <a href="@(Url.Action("Index","Requisicion"))">
                                 <i class="fa fa-circle-o"></i> Requisicion
                             </a>
                         </li>
-
-                        @*<li>
+                        <li>
                             <a href="@(Url.Action("Devolucion", "Requisicion"))">
                                 <i class="fa fa-circle-o"></i> Devolucion
                             </a>
@@ -100,7 +91,13 @@
                                 <i class="fa fa-circle-o"></i> Recibo de Producción
                             </a>
                         </li>
-                       
+
+                        <li>
+                            <a href="@(Url.Action("index","ReciboCorte"))">
+                                <i class="fa fa-circle-o"></i> Recibo de Corte
+                            </a>
+                        </li>
+
 
                     </ul>
                 </li>
@@ -113,10 +110,10 @@
                 <span> Procesos </span>
                 <i class="fa fa-angle-left pull-right"></i>
             </a>
-            <ul class="treeview-menu">
+            <ul class="treeview-menu" name="treeview-menu-lvl-1">
                 <li>
                     <a href="#">
-                        <i class=""></i> Ordenes de Fabriación
+                        <i class="#"></i> Ordenes de Fabricación
                         <span class="pull-right-container"> <i class="fa fa-angle-left pull-right"></i> </span>
                     </a>
 
@@ -133,37 +130,32 @@
                             </a>
                         </li>
                     </ul>
-
                 </li>
             </ul>
         </li>
-
-
         <li class="treeview">
             <a href="#">
                 <span> Consultas / Informes </span>
                 <i class="fa fa-angle-left pull-right"></i>
             </a>
-
-            <ul class="treeview-menu">
+            <ul class="treeview-menu" name="treeview-menu-lvl-1">
                 <li>
                     <a href="#">
-                        <i class="#"></i> Producción
+                        <i class="#"></i> Produccion
                         <span class="pull-right-container"> <i class="fa fa-angle-left pull-right"></i> </span>
                     </a>
 
                     <ul class="treeview-menu">
-                        <li>
+                        <li> 
                             <a href="@(Url.Action("ProgramaDiario","Produccion"))">
                                 <i class="fa fa-circle-o"></i> Programa Diario de Producción
                             </a>
                         </li>
                     </ul>
                 </li>
-                <li>
-                    <a href="@(Url.Action("Index","Nomina"))">
-                        <i class="#"></i><span> Prod. Empleado RRHH </span>
-                    </a>
+                <li> <a href="@(Url.Action("Index","Nomina"))">
+                    <i class="#"></i><span> Prod. Empleado RRHH </span>
+                     </a>
                 </li>
                 <li>
                     <a href="@(Url.Action("Index","RptRequisicion"))">
@@ -171,10 +163,42 @@
                     </a>
                 </li>
             </ul>
-
-
-
         </li>
     </ul>
 </section>
+
+
+<script type="text/javascript">
+
+        $(document).ready(function () {
+            let user = "@User.Identity.GetUserName()";
+            let dbNameSAP = "@ViewBag.DBName";
+
+            // Genero automaticamente el menu desde la base de datos
+            $.ajax({
+                url: "/Home/GetMenuXusuario",
+                type: "POST",
+                data: JSON.stringify({
+                    CCiUsuario: user,
+                    dbNameSAP: dbNameSAP
+                }),
+                contentType: "application/json",
+                dataType: "json", cache: false,
+                success: function (data) {
+                    // console.log(data.items);
+                    //var sCad = data.items;
+                   // var sideMenu = document.getElementById('mySidebar');
+                   // sideMenu.innerHTML = sCad;
+
+                   // $("#mySidebar").append(data.items.toString());
+                    var stringToHTML = data.items;
+
+                    document.getElementById('mySidebar').innerHTML = "";
+                    document.getElementById('mySidebar').innerHTML = stringToHTML;
+
+                }
+            });
+
+        });
+</script>
 

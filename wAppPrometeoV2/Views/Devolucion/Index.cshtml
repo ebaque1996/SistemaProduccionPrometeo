@@ -1,0 +1,424 @@
+﻿@using System
+@using System.Web.Helpers
+@model IEnumerable<Prometeo.TblPrCabDevolucion>
+@using Microsoft.AspNet.Identity
+
+@*@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}*@
+
+<div class="content">
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnNuevo" value="Nuevo" />
+                    <input type="button" class="btn btn-primary" id="btnGenerar" value="Grabar" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default" id="boxConsulta">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Consultar Devoluciones </h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-6">
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">OF SAP / Artículo:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <span class="text-red">
+                                            * Si la consulta no muestra OF, favor revisar Requisiciones
+                                        </span>
+
+                                        <input type="text" id="txtSelectOFArt" disabled />
+                                        <input type="text" id="txtOFArt" hidden />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">Tipo Devolucion:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="text" id="txtSelectTipoDev" disabled />
+                                        <input type="text" id="txtTipoDev" hidden />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-1">
+                                        <label class="form-control no-border" id="lblOFC"><input type="checkbox" id="cboxCons"></label>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-control no-border" id="lblOFC2"> Visualizar OF Cerradas</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6">
+                            <table id="tblDetResumDevolucion" class="table table-striped table-bordered dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>Id Dev</th>
+                                        <th> Tipo Doc </th>
+                                        <th> Id Borr </th>
+                                        <th> DocNum Prod </th>
+                                        <th> Estado </th>
+                                        <th>F. Dev</th>
+                                        <th>F. Cont</th>
+                                        <th>Kg Pigmento</th>
+
+                                        <th></th>
+
+                                    </tr>
+                                </thead>
+                                <tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="txtIdSecuenciaCab" hidden />
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+
+
+
+    <div class="row">
+        <div class="box box-default collapsed-box" id="boxCab">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Datos de Producción </h3>
+                <div class="box-tools pull-right">
+                    <!-- Collapse Button -->
+                    <button type="button" class="btn btn-box-tool" data-widget="collapse" id="btnCollapseCab">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="box-body clsBoxCab">
+                <div class="form-group">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Id Dev:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtIdDev" placeholder="Id Devolucion" disabled />
+                                    <input type="text" id="txtIdDev2" hidden />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">OF SAP:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtOFSAP" placeholder="OF SAP" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <input type="text" id="txtItemCode" hidden />
+                                <input type="text" id="txtDescArt" hidden />
+
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Artículo:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtArticulo" placeholder="Articulo" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Máquina:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtMaquina" placeholder="Maquina" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Fecha Devolución:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="date" class="form-control" id="txtFechaDevolucion" placeholder="Fecha Devolucion" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Fecha Contabilización:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="date" class="form-control" id="txtFechaContab" placeholder="Fecha Contabilización" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">WH Origen:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtWHOrCab" placeholder="WH Origen" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">WH Destino:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtWHDesCab" placeholder="WH Destino" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Comentarios:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    @*<textarea class="form-control" id="txtComentarios" rows="3"></textarea>*@
+                                    <textarea class="form-control" id="txtComentarios" rows="3"
+                                              onKeyUp="count_it()" maxlength="50"></textarea>
+                                    <span id="count" class="counter" style="color:mediumseagreen"> <label for="message_area">No more than 50 characters</label> </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Remarks:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    @*<textarea class="form-control" id="txtRemarks" rows="3"></textarea>*@
+                                    <textarea class="form-control" id="txtRemarks" rows="3"
+                                              onKeyUp="count_it2()" maxlength="254"></textarea>
+                                    <span id="count2" class="counter" style="color:mediumseagreen"> <label for="message_area">No more than 254 characters</label> </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="box box-default collapsed-box" id="boxDetReqCorte">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Detalle de Requisicion - Recibo Corte </h3>
+                <div class="box-tools pull-right">
+                    <!-- Collapse Button -->
+                    <button type="button" class="btn btn-box-tool" data-widget="collapse" id="btnCollapseDetCorteReq">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="box-body  clsBoxDetCorteReq">
+                <div class="row">
+
+                    <div class="col-md-12">
+                        <table id="tblPrDetCorteRequisicion" border="1"
+                               class="table table-striped table-bordered dt-responsive nowrap">
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Id ReciboCorte </th>
+                                    <th>Id Requisicion</th>
+                                    <th>Tipo Pigmento</th>
+                                    <th>Kg Pigmentado</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                            <tfoot>
+                                <tr style="background:#f4f5f4" class="text-center">
+                                    <th colspan="4" class="text-right"></th>
+                                    <th></th>
+                                  
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <br>
+    <div class="row">
+        <div class="col">
+            <div class="box box-default collapsed-box" id="boxDet">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Detalle Devolución </h3>
+                    <div class="box-tools pull-right">
+                        <!-- Collapse Button -->
+                        <button type="button" class="btn btn-box-tool"
+                                data-widget="collapse" id="btnCollapseDet">
+                            <i class="fa fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="box-body clsBoxDet">
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-6 col-md-8">
+                            <div><input type="button" class="btn btn-primary" id="btTblErase" value="Limpiar Datos" /></div>
+                        </div>
+                        <div class="col-xs-6 col-lg-4" style="display: flex; justify-content: space-between;">
+                            <div><input type="button" class="btn btn-primary" id="btnImportDetCorte" value="Importar Detalle Corte" /></div>
+                            <div><input type="button" class="btn btn-primary" id="btnImportDetReq" value="Importar Detalle Requisición" /></div>
+                        </div>
+                    </div>
+                    <br /><br />
+                    <div class="row" style="display:none">
+                        <span> Tipo de Transaccion -> Devolución </span>
+
+                    </div>
+
+                    <div class="row">
+                        <input type="text" id="CTpTransDev" value="" hidden />
+                        <ul>
+                            <li id="DEV_REQ" style="display:none"><span> DEV_REQ => Solo se se va a generar Transferencia </span> </li>
+                            <li id="DEV_RC1" style="display:none"><span> DEV_RC1 => Genera: Transferencia (Detalle de Corte + Material Pigmentado), Entrada (Pigmentado) y Salida (Detalle de Corte) de Mercancia </span> </li>
+                            <li id="DEV_RC2" style="display:none"><span> DEV_RC2 => Genera: Transferencia del detalle registrado por el usuario </span> </li>
+                            <li id="DEV_RC3" style="display:none"><span> DEV_RC3 => Genera: Transferencia (Material Pigmentado), Entrada (Suma Corte) y Salida (Detalle de Corte) de Mercancia </span></li> 
+                        </ul>
+                        <div class="col-md-6">
+                            <input type="number" style="display:none; " class="form-control" id="txtKgSacos" value="0" hidden />
+                            <input type="number" style="display:none" class="form-control" id="txtKgTolvaTornillo" value="0" hidden />
+                            <input type="number" style="display:none" class="form-control" id="txtKgPigmento" hidden />
+                            <input type="number" class="col-md-6"  id="txtNVtDevolucion" value="0" />
+                        </div>
+
+
+                        <div class="col-md-12">
+                            <table id="tblDetDevolucion" border="1"
+                                   class="table table-striped table-bordered dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>Id Requisicion </th>
+                                        <th>No. </th>
+                                        <th>Código</th>
+                                        <th>Descripción</th>
+                                        <th>% Dist </th>
+                                        <th>Cant Distribuida</th>
+                                        <th>Cant. Kg Corte</th>
+                                        <th>TotalLine </th>
+                                        <th>LineNumReqRef</th>
+                                        <th>LineNumReciboCorteRef</th>
+                                        <th>NNuIdReciboCorteRef</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                                <tfoot>
+                                    <tr style="background:#f4f5f4" class="text-center">
+                                        <th colspan="5"></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
+                                    
+                                </tfoot>
+                            </table>
+                        </div>
+
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Footter icons -->
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnGenerar2" value="Grabar" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal fade" id="lista_RequisicionModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title"> Historial Requisiciones </h4>
+            </div>
+            <div class="modal-body table-Requiscion"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="lista_ReciboCorteModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title"> Historial Recibos Corte  / Requisición </h4>
+            </div>
+            <div class="modal-body table-ReciboCorte"></div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script src="~/Scripts/Devolucion.js"></script>

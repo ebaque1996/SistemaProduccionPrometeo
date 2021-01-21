@@ -222,7 +222,8 @@ namespace wAppPrometeoV2.Controllers
                 rd.DataDefinition.FormulaFields["FechaInicio2"].Text = "'" + FechaDesde.ToString("dd/MM/yyyy") + "'";
                 rd.DataDefinition.FormulaFields["FechaFin2"].Text = "'" + FechaHasta.ToString("dd/MM/yyyy") + "'";
                 //rd.
-                rd.SetDataSource(dtsConsulta.Tables[0]);
+                rd.SetDataSource(dtsConsulta.Tables[0]);                
+
                 rd.Refresh();
 
                 Response.Buffer = false;

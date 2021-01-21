@@ -45,6 +45,7 @@ namespace wAppPrometeoV2.Models
         public string CSnReciboProduccionActivo { get; set; }
         public int NNuPrioridad { get; set; }
 
+        public int DocEntry { get; set; }
 
     }
     public class DetOrdenFabricacion

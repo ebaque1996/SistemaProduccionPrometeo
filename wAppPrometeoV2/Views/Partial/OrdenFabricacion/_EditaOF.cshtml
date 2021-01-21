@@ -41,6 +41,8 @@
                         <div class="col-md-8">
                             <input type="text" class="form-control"
                                    id="txtNNuIdOF" placeholder="Id Recibo" disabled value="@Model.NNuIdOF" />
+
+                            <input type="text" id="txtDocEntry" disabled value="@Model.DocEntry" hidden />
                         </div>
                     </div>
                 </div>
@@ -228,7 +230,8 @@
     var txtCDsMaquina = '';
     var txtMaquina = '';
 
-    $(document).on('click', '#SavePartialOF', function (event) {
+    //$(document).on('click', '#SavePartialOF', function (event) {
+    $('#SavePartialOF').click(function () {
         event.preventDefault()
 
 
@@ -243,6 +246,8 @@
 
         var txtFechaIniProd = document.getElementById("txtFechaIniProd").value;
         var txtFechainprod = document.getElementById("txtFechainprod").value;
+
+        var txtDocEntry = document.getElementById("txtDocEntry").value;
 
         var bAnulaOf1 = false;
 
@@ -275,7 +280,8 @@
                 CCiMaquina: txtModalMaquina,
                 NNuCantPlanificada: txtModalNNuCantPlanificada,
                 CTxObservacion: txtModalObservacion,
-                bAnulaOf: bAnulaOf1
+                bAnulaOf: bAnulaOf1,
+                DocEntry: txtDocEntry
 
             }
         }).done(function (response) {

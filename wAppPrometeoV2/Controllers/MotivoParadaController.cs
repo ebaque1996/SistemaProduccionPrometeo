@@ -1,7 +1,14 @@
-﻿using Prometeo;
+﻿using CrystalDecisions.CrystalReports.Engine;
+using CrystalDecisions.Shared;
+using OfficeOpenXml;
+using Prometeo;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
 using System.Data.Entity;
+using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Web;
@@ -25,7 +32,11 @@ namespace wAppPrometeoV2.Controllers
         {
             return View();
         }
+        private void ConnectSQL()
+        {
 
+            GlobalSQL.InitializeSQL("Prometeo");
+        }
 
         public ActionResult DetMotivoParada()
         {
@@ -337,5 +348,173 @@ namespace wAppPrometeoV2.Controllers
             return Json(new { SecMax = iNNuSecuencia }, JsonRequestBehavior.AllowGet);
 
         }
+
+
+        [HttpGet]
+        public ActionResult ExportaPDF(string CCiMotivoParada)
+        {
+            try
+            {
+                if (CCiMotivoParada == "TODAS") { CCiMotivoParada = ""; }
+
+                string RutaRpt = ConfigurationManager.AppSettings["PathRpt"];
+                string NombreReporte = "rptGenDetMotivoParada.rpt";
+                string RutaCompleto = Path.Combine(RutaRpt, NombreReporte);
+
+                if (GlobalSQL.objSQL == null) { ConnectSQL(); }
+                if (GlobalSQL.objSQL.Base.Contains("PrometeoAdmin") ) { ConnectSQL(); }
+
+                ReportDocument rd = new ReportDocument();
+                rd.Load(RutaCompleto);
+
+
+                TableLogOnInfos crtableLogoninfos = new TableLogOnInfos();
+                TableLogOnInfo crtableLogoninfo = new TableLogOnInfo();
+                ConnectionInfo crConnectionInfo = new ConnectionInfo();
+                Tables CrTables;
+
+
+                crConnectionInfo.ServerName = GlobalSQL.Server;
+                crConnectionInfo.DatabaseName = GlobalSQL.dbName;
+                crConnectionInfo.UserID = GlobalSQL.dbUser;
+                crConnectionInfo.Password = GlobalSQL.dbPassword;
+
+                CrTables = rd.Database.Tables;
+
+                foreach (CrystalDecisions.CrystalReports.Engine.Table CrTable in CrTables)
+                {
+                    crtableLogoninfo = CrTable.LogOnInfo;
+                    crtableLogoninfo.ConnectionInfo = crConnectionInfo;
+                    CrTable.ApplyLogOnInfo(crtableLogoninfo);
+                }
+
+                rd.SetDatabaseLogon(GlobalSQL.dbUser, GlobalSQL.dbPassword, GlobalSQL.Server, GlobalSQL.dbName);
+                string parameters = string.Empty;
+                string CCiDetMotivoParada = "";
+
+                string sQuery = "exec sprProMotivosParada ";
+                parameters = string.Concat(parameters, "  @CCiMotivoParada = '", CCiMotivoParada, "'");
+                parameters = string.Concat(parameters, "  , @CCiDetMotivoParada = '' ");
+                sQuery = string.Concat(sQuery, parameters);
+                DataSet dtsConsulta = GlobalSQL.objSQL.TraerDataSetSql(sQuery);
+
+                if (dtsConsulta != null)
+                {
+                    rd.SetParameterValue("@CCiMotivoParada", CCiMotivoParada);
+                    rd.SetParameterValue("@CCiDetMotivoParada", CCiDetMotivoParada);
+                    rd.SetDataSource(dtsConsulta.Tables[0]);
+
+                    rd.Refresh();
+
+                    Response.Buffer = false;
+                    Response.ClearContent();
+                    Response.ClearHeaders();
+
+                    Stream stream1 = rd.ExportToStream(formatType: ExportFormatType.PortableDocFormat);
+                    stream1.Seek(0, SeekOrigin.Begin);
+
+                    rd.Close();
+                    stream1.Flush(); //Always catches me out
+                    stream1.Position = 0; //Not sure if this is required
+
+                    string strDateNow = DateTime.Now.ToString("ddMMyyyy HH:mm:ss").ToString();
+                    strDateNow = strDateNow.Replace(":", "");
+
+
+                    string filName = string.Concat("Detalle Motivos Parada", ".pdf");
+
+                    return File(stream1, "application/pdf", filName);
+                }
+                else
+                {
+                    Stream stream1 = null;
+                    return File(stream1, "application/pdf", "");
+                }
+
+
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+        }
+
+        [HttpGet]
+        public void ExportaExcel(string CCiMotivoParada)
+        {
+
+            if (string.IsNullOrEmpty(CCiMotivoParada)) { CCiMotivoParada = string.Empty; }
+
+
+            ExcelPackage excelPackage = new ExcelPackage();
+            ExcelWorksheet excelWorksheet = excelPackage.Workbook.Worksheets.Add("MotivosParada");
+
+            string sTitle = string.Empty;
+            sTitle = string.Concat(sTitle, "Detallde Motivos Parada");
+
+            excelWorksheet.Cells["A1:AN1"].Merge = true;
+            excelWorksheet.Cells["A1:AN1"].Value = sTitle;
+            excelWorksheet.Cells["A2:AN2"].Style.Font.Bold = true;
+            excelWorksheet.Cells["A2:AN2"].Sort(0, false);
+
+            excelWorksheet.Cells["A2"].Value = "Código ";
+            excelWorksheet.Cells["B2"].Value = "Descripción";
+            excelWorksheet.Cells["C2"].Value = "Tipo Parada Máquina ";
+            excelWorksheet.Cells["D2"].Value = "Código";
+            excelWorksheet.Cells["E2"].Value = "Descripción";
+            excelWorksheet.Cells["F2"].Value = "Afectación";
+            string parameters = string.Empty;
+
+
+            if (GlobalSQL.objSQL.Base.Contains("PrometeoAdmin")) { ConnectSQL(); }
+
+            string sQuery = "exec sprProMotivosParada ";
+            parameters = string.Concat(parameters, "  @CCiMotivoParada = '", CCiMotivoParada, "'");
+            parameters = string.Concat(parameters, "  , @CCiDetMotivoParada = '' ");
+            sQuery = string.Concat(sQuery, parameters);
+            DataSet dtsConsulta = GlobalSQL.objSQL.TraerDataSetSql(sQuery);
+
+            string CCiParadaMaquinaAct = string.Empty;
+            string CCiParadaMaquinaAnt = string.Empty;
+            ColorConverter cc = new ColorConverter();
+            int iRow = 3;
+
+
+            foreach(DataRow data in dtsConsulta.Tables[0].Rows)
+            {
+                CCiParadaMaquinaAct = data["CCiMotivoParada"].ToString();
+
+                if (CCiParadaMaquinaAct != CCiParadaMaquinaAnt)
+                {
+                    excelWorksheet.Cells[string.Format("A{0}:F{0}", iRow)].Merge = true;
+                    excelWorksheet.Row(iRow).Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+                    excelWorksheet.Row(iRow).Style.Fill.BackgroundColor.SetColor(Color.Gray);
+                    excelWorksheet.Cells[string.Format("A{0}", iRow)].Value = data["CDsMotivoParada"].ToString();
+                    iRow++;
+                }
+                excelWorksheet.Cells[string.Format("A{0}", iRow)].Value = data["CCiMotivoParada"].ToString();
+                excelWorksheet.Cells[string.Format("B{0}", iRow)].Value = data["CDsMotivoParada"].ToString();
+                excelWorksheet.Cells[string.Format("C{0}", iRow)].Value = data["CTxTpMotivoParada"].ToString();
+                excelWorksheet.Cells[string.Format("D{0}", iRow)].Value = data["CCiDetMotivoParada"].ToString();
+                excelWorksheet.Cells[string.Format("E{0}", iRow)].Value = data["CDsDetMotivoParada"].ToString();
+                excelWorksheet.Cells[string.Format("F{0}", iRow)].Value = data["CTxTpDetAfectaMotivo"].ToString();
+
+                CCiParadaMaquinaAnt = CCiParadaMaquinaAct;
+                iRow++;
+            }
+
+            excelWorksheet.Cells["A:AZ"].AutoFitColumns();
+
+
+            Response.ClearContent();
+            Response.ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            Response.AddHeader("content-disposition", "attachment;  filename=MotivosParada.xlsx");
+            Response.BinaryWrite(excelPackage.GetAsByteArray());
+
+        }
+
+
+
     }
 }

@@ -91,32 +91,7 @@ namespace wAppPrometeoV2.Controllers
             tblAdUsuario usuario = new tblAdUsuario();
             usuario = db.tblAdUsuario.AsNoTracking().Where(x => x.CCiUsuario == username).FirstOrDefault();
 
-            //var userId = User.Identity.GetUserId();
-            //var model = new IndexViewModel
-            //{
-            //    HasPassword = HasPassword(),
-            //    PhoneNumber = await UserManager.GetPhoneNumberAsync(userId),
-            //    TwoFactor = await UserManager.GetTwoFactorEnabledAsync(userId),
-            //    Logins = await UserManager.GetLoginsAsync(userId),
-            //    BrowserRemembered = await AuthenticationManager.TwoFactorBrowserRememberedAsync(userId)
-            //};
-
-            //tblAdUsuario model = new tblAdUsuario();
-
-            //if (usuario != null)
-            //{
-
-            //    model.
-            //    //var model = new IndexViewModel
-            //    //{
-            //    //    HasPassword = HasPassword(),
-            //    //    PhoneNumber = await UserManager.GetPhoneNumberAsync(userId),
-            //    //    TwoFactor = await UserManager.GetTwoFactorEnabledAsync(userId),
-            //    //    Logins = await UserManager.GetLoginsAsync(userId),
-            //    //    BrowserRemembered = await AuthenticationManager.TwoFactorBrowserRememberedAsync(userId)
-            //    //};
-            //}
-            // return View(model);
+            
             return View(usuario);
         }
 

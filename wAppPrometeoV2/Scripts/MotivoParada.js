@@ -6,7 +6,22 @@ var data;
 $(document).ready(function () {
    
     var button = document.getElementById("btnEditCabMtvParada");
+
+    let CTpMotivoParada = document.getElementById('CTpMotivoParada');
+
+    $("#optProgramadasModal").prop('checked', false);
+    $("#optNoProgramadasModal").prop('checked', false);
+    $("#optEventualesModal").prop('checked', false);
+
     button.disabled = !button.disabled;
+
+   
+    switch (CTpMotivoParada) {
+        case "PP": console.log("asdasd"); $("#optProgramadasModal").prop('checked', true); break;
+        case "NP": $("#optNoProgramadasModal").prop('checked', true); break;
+        case "EV": $("#optEventualesModal").prop('checked', true); break;
+    }
+
 
     $("#txtSelectMotivoParada").on("select2-selecting", function (e) {
         if (e.val == "NEW") {
@@ -44,6 +59,19 @@ $(document).ready(function () {
     });
 
 })
+
+$('#ExportaPdf').click(function () { ExportaPDF() });
+$('#ExportaExcel').click(function () {
+    let baseurl = '/MotivoParada/ExportaExcel'
+    let txtCCiMtvParada = document.getElementById('txtCCiMtvParada').value;
+    let url = baseurl + '?CCiMotivoParada=' + txtCCiMtvParada;
+    // url = url + "&CTpReporte=" + sCTpReporte;
+
+    location.href = url;
+});
+
+
+
 
 $('#btnAddDetMotivo').on('click', function () {
 
@@ -101,7 +129,7 @@ $('#btnEditCabMtvParada').on('click', function () {
     $.ajax({
         type: 'GET',
         url: "/MotivoParada/EditCabMtvoParada",
-        data: jsonCad,
+        data: { CCiMotivoParada: txtCCiMtvParada },
         dataType: 'html',
         error: function (xhr, result, status) {
             alert('pilas ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
@@ -133,18 +161,14 @@ $('#btnEditCabMtvParada').click(function () {
     $.ajax({
         type: 'GET',
         url: "/MotivoParada/EditCabMtvoParada",
-        data: jsonCad,
+        data: { CCiMotivoParada: txtCCiMtvParada },
         dataType: 'html',
-        error: function (xhr, result, status) {
-            alert('pilas ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
-        }
     }).done(function (response) {
-        $('.table-placeholder2').html(data);
+        $('.CabMotivoParada').html(response);
         $('#UpdateMotivoParada').modal('show');
     });
 
 });
-
 
 $('#btnBusqueda').click(function () {
 
@@ -274,7 +298,15 @@ $('#UpdateDetMotivoParada').on('hidden.bs.modal', function (event) {
     GeneraDetConsulta(CCiMotivoParada);
 });
 
+function ExportaPDF() {
+    // var baseurl = '@Url.Action("ExportaPDF","MotivoParada")';
+    let baseurl = '/MotivoParada/ExportaPDF'
+    let txtCCiMtvParada = document.getElementById('txtCCiMtvParada').value;
+    let url = baseurl + '?CCiMotivoParada=' + txtCCiMtvParada;
+    // url = url + "&CTpReporte=" + sCTpReporte;
 
+    location.href = url;
+}
 
 function GeneraDetConsulta(txtCCiMtvParada)
 {
@@ -324,11 +356,26 @@ function GeneraDetConsulta(txtCCiMtvParada)
             select: { style: 'single' },
 
             "data": result.items,
-
+            dom: 'B<"clear">lfrtip',
             "language": {
                 "decimal": ".",
                 "thousands": ","
             },
+
+            //buttons: [
+            //    {
+            //        extend: 'excel',
+            //        text: 'Exportar Excel',
+            //        class: 'exportExcel',
+            //        filename: filename,
+            //        title: titleName,
+            //        exportOptions: {
+            //            columns: [1, 2, 3, 4],
+            //            modifier: { page: 'all' }
+            //        }
+            //    }
+            //],
+
             responsive: true,
             "columns": [
                 {
@@ -372,7 +419,7 @@ function GeneraDetConsulta(txtCCiMtvParada)
 
             , "columnDefs": [
                 { "width": "10%", "targets": 0 },
-                { "width": "10%", "targets": 1 },
+                { "width": "10%", "targets": 1, "visible": false },
                 { "width": "10%", "targets": 2 },
                 { "width": "5%", "targets": 3 },
                 { "width": "5%", "targets": 4 }
@@ -511,11 +558,7 @@ function GrabaRegistrosCabModal(CTpRegistro) {
             } else {
                 toastr.error(msg.Message, 'Plapasa - Prometeo');
             }
-            
-
-            
-
-            });
+           });
 
 
     });

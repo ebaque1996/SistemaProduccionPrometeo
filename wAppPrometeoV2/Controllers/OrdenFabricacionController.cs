@@ -26,6 +26,9 @@ namespace wAppPrometeoV2.Controllers
         private static string ComputerName =string.Empty;
         private static string ip3 = Globals.GetLocalIPv4(NetworkInterfaceType.Ethernet);
         private static string ip4 = Globals.GetLocalIPAddress2();
+        public static bool startTranUpdateOF = false;
+        //public static bool startTranCreateOF = false;
+        private string error = string.Empty;
 
         private void ConnectSQL()
         {
@@ -432,7 +435,8 @@ namespace wAppPrometeoV2.Controllers
                              deta.DocNum,
                              deta.CTxDetObservacion,
                              deta.DFxIniProceso,
-                             deta.DFxFinProceso
+                             deta.DFxFinProceso,
+                             deta.DocEntry
                          }).ToList().FirstOrDefault();
 
             string PartialUrl = "~/Views/Partial/OrdenFabricacion/_EditaOF.cshtml";
@@ -469,8 +473,8 @@ namespace wAppPrometeoV2.Controllers
                 }
                 detOFModal.CSnReciboProduccionActivo = CSnRecibosActivos;
                 detOFModal.NNuCantRecibosProduccion = NNuRecibosActivos;
-                
 
+                detOFModal.DocEntry = Convert.ToInt32(model.DocEntry);
 
             }
             catch (Exception)
@@ -506,7 +510,7 @@ namespace wAppPrometeoV2.Controllers
 
                 sCad = string.Concat("Exec spcProDatosProduccion ");
                 sCad = string.Concat(sCad, " @NNuIdOF = ", NNuIdOF);
-                dtsConsulta = GlobalSQL.objSQL.TraerDataSetSql(sCad);
+                dtsConsulta = GlobalSQL.objSQL.TraerDataSetSql(sCad);                
 
                 if (dtsConsulta != null)
                 {
@@ -822,90 +826,129 @@ namespace wAppPrometeoV2.Controllers
         }
 
         public JsonResult EditaOrdenFabricacion(string NNuIdOF, string CCiMaquina
-          , int NNuCantPlanificada, string CTxObservacion, bool bAnulaOf
+          , int NNuCantPlanificada, string CTxObservacion, bool bAnulaOf, int DocEntry
             )
         {
-
-            bool bResult = false;
-            string strResult = string.Empty;
-
-
-            string sQuery = string.Empty;
-            DataSet dtsResultado = new DataSet();
-            string sResultado = string.Empty;
-
-            var ip = Globals.GetIpAddressClient();
-            var ComputerName = ip.ComputerName;
-            string[] ip2 = Globals.GetAllLocalIPv4(NetworkInterfaceType.Ethernet);
-            string ip3 = Globals.GetLocalIPv4(NetworkInterfaceType.Ethernet);
-            string ip4 = Globals.GetLocalIPAddress2();
-
-
-
-
-            sQuery = string.Concat("Exec sppActualizaDetalleOF");
-            sQuery = string.Concat(sQuery, " @NNuIdOF = ", NNuIdOF);
-            sQuery = string.Concat(sQuery, " , @CCiMaquinaDest = '", CCiMaquina, "'");
-            sQuery = string.Concat(sQuery, " , @NNuCantPlantificada = ", NNuCantPlanificada);
-
-            string sAnulaOF = "N";
-            if (bAnulaOf) { sAnulaOF = "S"; }
-            sQuery = string.Concat(sQuery, " , @CSnAnularOF = ", sAnulaOF);
-
-            //string userName = System.Security.Principal.WindowsIdentity.GetCurrent().Name;
-            string userName = Request.Cookies["UserCode"].Value;
-            string var1;
-            var1 = Globals.LocalIPAddress().ToString();
-
- 
-            sQuery = string.Concat(sQuery, " , @CTxObservacion = '", CTxObservacion.Trim(), "'");
-            sQuery = string.Concat(sQuery, " , @DFxModificacion = '", DateTime.Now.ToString("yyyyMMdd hh:mm:ss"), "'");
-            sQuery = string.Concat(sQuery, " , @CCiUsuarioModifica = '", userName, "'");
-            sQuery = string.Concat(sQuery, " , @CTxEstacionModifica = '", IpAddress, "/", Globals.GetIpAddressClient().ComputerName, "'");
-
-            int idOf = int.Parse(NNuIdOF);
-            TblProDetOrdenFabricacion consOf = db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == idOf).FirstOrDefault();
-
-            dtsResultado = GlobalSQL.objSQL.TraerDataSetSql(sQuery);
-
-            if (sAnulaOF == "S")
+           
+            try
             {
+                string userName = Request.Cookies["UserCode"].Value;
+                string sAnulaOF = "N";
+                if (bAnulaOf) { sAnulaOF = "S"; }
 
-                try
+                
+                
+                List<TblProDetOrdenFabricacion> listOf = new List<TblProDetOrdenFabricacion>();
+
+                TblProDetOrdenFabricacion objOF = new TblProDetOrdenFabricacion();
+                objOF.CCiMaquina = CCiMaquina;
+                objOF.NNuCantPlanificada = NNuCantPlanificada;
+                objOF.DocEntry = DocEntry;
+
+                if (sAnulaOF == "S")
                 {
-                    GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + CCiMaquina + "'");
+                    objOF.CCeDetProduccion = "C";
                 }
-                catch (Exception ex)
+
+                listOf.Add(objOF);
+
+                //startTran = true;
+                List<string> listErrores = Globals.UpdateOFSap(listOf, userName);
+
+                if (listErrores.Count() > 0)
                 {
-                    var data2 = new { bResultado = false, strResultado = "Ocurrió un error al actualizar la prioridad: " + ex.Message };
+                    var data2 = new { bResultado = false, strResultado = "Ocurrió un error al actualizar la OF: " + listErrores.FirstOrDefault() };
                     return Json(data2, JsonRequestBehavior.AllowGet);
                 }
 
+                bool bResult = false;
+                string strResult = string.Empty;
+
+                string sQuery = string.Empty;
+                DataSet dtsResultado = new DataSet();
+                string sResultado = string.Empty;
+
+                var ip = Globals.GetIpAddressClient();
+                var ComputerName = ip.ComputerName;
+                string[] ip2 = Globals.GetAllLocalIPv4(NetworkInterfaceType.Ethernet);
+                string ip3 = Globals.GetLocalIPv4(NetworkInterfaceType.Ethernet);
+                string ip4 = Globals.GetLocalIPAddress2();
+
+                sQuery = string.Concat("Exec sppActualizaDetalleOF");
+                sQuery = string.Concat(sQuery, " @NNuIdOF = ", NNuIdOF);
+                sQuery = string.Concat(sQuery, " , @CCiMaquinaDest = '", CCiMaquina, "'");
+                sQuery = string.Concat(sQuery, " , @NNuCantPlantificada = ", NNuCantPlanificada);
+
+                //string sAnulaOF = "N";
+                //if (bAnulaOf) { sAnulaOF = "S"; }
+                sQuery = string.Concat(sQuery, " , @CSnAnularOF = ", sAnulaOF);
+
+                //string userName = System.Security.Principal.WindowsIdentity.GetCurrent().Name;
+                //string userName = Request.Cookies["UserCode"].Value;
+                string var1;
+                var1 = Globals.LocalIPAddress().ToString();
+
+                sQuery = string.Concat(sQuery, " , @CTxObservacion = '", CTxObservacion.Trim(), "'");
+                sQuery = string.Concat(sQuery, " , @DFxModificacion = '", DateTime.Now.ToString("yyyyMMdd hh:mm:ss"), "'");
+                sQuery = string.Concat(sQuery, " , @CCiUsuarioModifica = '", userName, "'");
+                sQuery = string.Concat(sQuery, " , @CTxEstacionModifica = '", IpAddress, "/", Globals.GetIpAddressClient().ComputerName, "'");
+
+                int idOf = int.Parse(NNuIdOF);
+                TblProDetOrdenFabricacion consOf = db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == idOf).FirstOrDefault();
+
+                dtsResultado = GlobalSQL.objSQL.TraerDataSetSql(sQuery);
+
+                if (sAnulaOF == "S")
+                {
+
+                    try
+                    {
+                        GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + CCiMaquina + "'");
+                    }
+                    catch (Exception ex)
+                    {
+                        var data2 = new { bResultado = false, strResultado = "Ocurrió un error al actualizar la prioridad: " + ex.Message };
+                        //Globals.otherCompany.EndTransaction(BoWfTransOpt.wf_RollBack);
+                        return Json(data2, JsonRequestBehavior.AllowGet);
+                    }
+
+                }
+
+                if (CCiMaquina != consOf.CCiMaquina)
+                {
+                    try
+                    {
+                        GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + consOf.CCiMaquina + "'");
+                    }
+                    catch (Exception ex)
+                    {
+                        var data2 = new { bResultado = false, strResultado = "Ocurrió un error al actualizar la prioridad: " + ex.Message };
+                        //Globals.otherCompany.EndTransaction(BoWfTransOpt.wf_RollBack);
+                        return Json(data2, JsonRequestBehavior.AllowGet);
+                    }
+                }
+
+                foreach (DataRow row in dtsResultado.Tables[0].Rows)
+                {
+                    if (row["NNuError"].ToString() == "-1")
+                    {
+                        bResult = true;
+                        strResult = "Datos Grabados Correctamente";
+                    }
+                }
+                var data = new { bResultado = bResult, strResultado = strResult };
+                Globals.otherCompany.EndTransaction(BoWfTransOpt.wf_Commit);
+                Globals.DisconnectOtherCompany();
+                return Json(data, JsonRequestBehavior.AllowGet);
+            }
+            catch (Exception ex)
+            {
+                var data2 = new { bResultado = false, strResultado = "Ocurrió un error al actualizar la OF: " + ex.Message };
+                if (startTranUpdateOF) { Globals.otherCompany.EndTransaction(BoWfTransOpt.wf_RollBack); }
+                return Json(data2, JsonRequestBehavior.AllowGet);
             }
 
-            if (CCiMaquina != consOf.CCiMaquina)
-            {
-                try
-                {
-                    GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + consOf.CCiMaquina + "'");
-                }
-                catch (Exception ex)
-                {
-                    var data2 = new { bResultado = false, strResultado = "Ocurrió un error al actualizar la prioridad: " + ex.Message };
-                    return Json(data2, JsonRequestBehavior.AllowGet);
-                }
-            }
-
-            foreach (DataRow row in dtsResultado.Tables[0].Rows)
-            {
-                if (row["NNuError"].ToString() == "-1")
-                {
-                    bResult = true;
-                    strResult = "Datos Grabados Correctamente";
-                }
-            }
-            var data = new { bResultado = bResult, strResultado = strResult };
-            return Json(data, JsonRequestBehavior.AllowGet);
+           
         }
 
 
@@ -1275,9 +1318,10 @@ namespace wAppPrometeoV2.Controllers
         public ActionResult GenerarOrdenFabricacion(List<OrdenFabricacion> detOrdenFabricacion, string CCiMaquina)
         {
             string strResult = string.Empty;
-            bool bResult = false;
-
+            bool bResult = false;            
             bResult = false; strResult = string.Empty;
+            List<string> errores = new List<string>();
+
             try
             {
 
@@ -1289,8 +1333,6 @@ namespace wAppPrometeoV2.Controllers
 
                 string username = Request.Cookies["UserCode"].Value;
                 
-
-
                 if (detOrdenFabricacion == null)
                 {
                     strResult = "No existen datos selccionados para grabar";
@@ -1301,51 +1343,84 @@ namespace wAppPrometeoV2.Controllers
                 int iUltimaPrioridad = RecuperaSecuencia("OF_PR", CCiMaquina);
                 int iCont = detOrdenFabricacion.Count();
 
-
                 List<Prometeo.TblProDetOrdenFabricacion> listaOF = new List<Prometeo.TblProDetOrdenFabricacion>();
                 int iPrioridad = iUltimaSecuencia;
-
             
                 using (var productDB = new Prometeo.PrometeoEntities())
-                {
-                    for (int i = 0; i < iCont; i++)
+                {                   
+
+                    foreach (var of in detOrdenFabricacion)
                     {
-                        if (detOrdenFabricacion[i].NNuCantidad != 0)
+                        if (esValidoOf(long.Parse(of.NNuCantidad.ToString()), CCiMaquina, of.ItemCode))
                         {
-                            productDB.TblProDetOrdenFabricacion.Add(new TblProDetOrdenFabricacion()
+                            TblProDetOrdenFabricacion objOf = new TblProDetOrdenFabricacion();
+
+                            try
                             {
-                                NNuIdOF = iUltimaSecuencia,
-                                ItemCode = detOrdenFabricacion[i].ItemCode,
-                                ItemName = detOrdenFabricacion[i].ItemName,
-                                CCiMaquina = CCiMaquina,
-                                NNuCantPlanificada = long.Parse(detOrdenFabricacion[i].NNuCantidad.ToString()),
-                                CCeDetProduccion = "P", // Planificada
-                                CTxDetObservacion = "",
-                                DocEntry = 0,
-                                DocNum = 0,
-                                StatusSAP = "",
-                                DFxIniProceso = detOrdenFabricacion[i].DFxOrdenFabricacion,
-                                DFxFinProceso = DateTime.Parse("1900-01-01"),
-                                DFxRegistro = DateTime.Now,
-                                CCiUsuarioRegistro = username,
-                                CTxEstacionRegistro = string.Concat(IpAddress, "/", Globals.GetIpAddressClient().ComputerName),
-                                NNuPrioridad = iUltimaPrioridad++
-                            });
-                            iUltimaSecuencia++;
-                            productDB.SaveChanges();
+                                //TblProDetOrdenFabricacion objOf = new TblProDetOrdenFabricacion();
+                                objOf.NNuIdOF = iUltimaSecuencia;
+                                objOf.ItemCode = of.ItemCode;
+                                objOf.ItemName = of.ItemName;
+                                objOf.CCiMaquina = CCiMaquina;
+                                objOf.NNuCantPlanificada = long.Parse(of.NNuCantidad.ToString());
+                                objOf.CCeDetProduccion = "P"; // Planificada
+                                objOf.CTxDetObservacion = "";
+                                objOf.DFxIniProceso = of.DFxOrdenFabricacion;
+                                objOf.DFxFinProceso = DateTime.Parse("1900-01-01");
+                                objOf.DFxRegistro = DateTime.Now;
+                                objOf.CCiUsuarioRegistro = username;
+                                objOf.CTxEstacionRegistro = string.Concat(IpAddress, "/", Globals.GetIpAddressClient().ComputerName);
+                                objOf.NNuPrioridad = iUltimaPrioridad++;
+
+                                string respuesta = Globals.GenerarOFSap(objOf, username);
+
+                                if (!respuesta.Contains("Error"))
+                                {
+
+                                    objOf.StatusSAP = "P";
+                                    objOf.DocEntry = int.Parse(respuesta);
+
+                                    DataSet dtsNumDocSap = Globals.GetNumDocSap(int.Parse(respuesta), "OWOR");
+                                    objOf.DocNum = int.Parse(dtsNumDocSap.Tables[0].Rows[0]["DocNum"].ToString());
+
+                                    productDB.TblProDetOrdenFabricacion.Add(objOf);
+                                    productDB.SaveChanges();
+                                    iUltimaSecuencia++;
+
+                                }
+                                else
+                                {
+                                    errores.Add(respuesta);
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                errores.Add("eeeeeee" + objOf.ItemCode + ex.Message);
+                                continue;
+                            }
                         }
                         else
                         {
-                            bResult = false;
-                            strResult = "Cantidad planificada, no puede ser CERO";
-                            return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
-
+                            errores.Add(error);
                         }
                     }
                 }
 
-                bResult = true;
-                strResult = "Datos Grabados Correctamente";
+                if (errores.Count() <= 0)
+                {
+                    bResult = true;
+                    strResult = "Datos Grabados Correctamente";
+                }
+                else
+                {
+                    bResult = false;
+                    strResult = "Error al grabar registro(s)";
+
+                    foreach (var item in errores)
+                    {
+                        strResult = strResult + "\n" + item;
+                    }
+                }
 
             }
             catch (Exception ex)
@@ -1358,7 +1433,32 @@ namespace wAppPrometeoV2.Controllers
         }
 
         #endregion
+        public bool esValidoOf(long NNuCantPlanificada, string CCiMaquina, string ItemCode)
+        {
+            if (NNuCantPlanificada <= 0)
+            {
+                error = "Error al crear la OF del artículo: " + ItemCode + ". La cantidad planificada debe ser mayor a cero";
+                return false;
+            }
 
+            //Consulto si la relacion maquina - molde es correcta
+            var relaprodart = (from relaProdArt in db.ZPLA_RELA_PRODUCTO_ARTICULOS
+                               join relaMaqMol in db.TblProRelaMaquinaMolde.AsNoTracking() on relaProdArt.CCiProducto equals relaMaqMol.ItemCode
+                               where relaProdArt.ItemCode == ItemCode && relaMaqMol.CCiMaquina == CCiMaquina && relaMaqMol.CCeRelaMaquinaMolde == "A"
+                               select new { relaProdArt.CCiProducto }
+                               )
+                               //.FirstOrDefault()
+                               .ToList();
+                               ;
+
+            if (relaprodart.Count()==0)
+            {
+                error = "Error al crear la OF del artículo: " + ItemCode + ". No es posible crear este producto en la máquina: " + CCiMaquina;
+                return false;
+            }
+
+            return true;
+        }
 
 
         [HttpPost]
@@ -2094,9 +2194,6 @@ namespace wAppPrometeoV2.Controllers
             string passwnc = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CTxClaveSAP.ToString();
             string CCiUserSAP = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CCiUserSAP.ToString();
 
-            //string password = Helper.DecodePassword2(passwnc).ToString();
-            //password = password.ToString().Substring(password.LastIndexOf("Text") + 6);
-     
             string password = passwnc.ToString();
             string errorcdb = Globals.Changedb(username, password);
 
@@ -2114,9 +2211,6 @@ namespace wAppPrometeoV2.Controllers
                     poOFSap.ProductionOrderStatus = BoProductionOrderStatusEnum.boposPlanned;
                     poOFSap.ProductionOrderType = BoProductionOrderTypeEnum.bopotStandard;
                     poOFSap.Warehouse = "109";
-                    //poOFSap.PostingDate = DateTime.Now;
-                    //poOFSap.StartDate = DateTime.Now;
-                    //poOFSap.DueDate = DateTime.Now;
                     poOFSap.PostingDate = Convert.ToDateTime(db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == item.NNuIdOF).FirstOrDefault().DFxIniProceso);
                     poOFSap.StartDate = Convert.ToDateTime(db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == item.NNuIdOF).FirstOrDefault().DFxIniProceso);
                     poOFSap.DueDate = Convert.ToDateTime(db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == item.NNuIdOF).FirstOrDefault().DFxIniProceso);

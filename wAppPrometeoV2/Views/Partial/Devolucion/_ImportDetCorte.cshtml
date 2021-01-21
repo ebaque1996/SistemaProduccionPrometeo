@@ -1,0 +1,482 @@
+﻿
+<style>
+
+    td.details-control {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
+
+    tr.shown td.details-control {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_close.png') no-repeat center center;
+    }
+
+    td.details-DetRequisicion {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
+
+
+    tr.shown td.details-DetRequisicion {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_close.png') no-repeat center center;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="form-group">
+            <div class="col-md-3">
+                <label class="form-control no-border">Cod Art: </label>
+            </div>
+            <div class="col-md-9">
+                <input type="text" class="form-control no-border" id="lblItemCodeRC" disabled />
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="form-group">
+            <div class="col-md-3">
+                <label class="form-control no-border">Nom Art: </label>
+            </div>
+            <div class="col-md-9">
+                <input type="text" class="form-control no-border" id="lblItemNameRC" disabled />
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<hr />
+<h3 class="my-md-5 text-center text-bold">Detalle de Corte</h3>
+<div class="table-responsive">
+    <table id="TblDetReciboCorte" class="display" style="width:100%">
+        <thead>
+            <tr>
+                <th></th>
+                <th>Id RC</th>
+                <th>DocNum</th>
+                <th>Fecha Doc</th>
+                <th>Fecha Contab</th>
+                <th>Kg Pigmentado</th>
+                <th>Kg Tolva</th>
+                <th>Kg RC</th>
+                <th></th>
+            </tr>
+        </thead>
+    </table>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary" id="btnGenerarCorte">Procesar</button>
+</div>s
+
+
+<script>
+  
+    function format_corte(d) {
+        // `d` is the original data object for the row
+
+        var jsonCad = '';
+
+        jsonCad = '<table cellpadding="5" cellspacing="0" border="0" style="padding-left:50px;">';
+
+        jsonCad = jsonCad + '<thead>';
+        jsonCad = jsonCad + '<tr>';
+        jsonCad = jsonCad + '<th>ItemCode</th>';
+        jsonCad = jsonCad + '<th>ItemName</th>';
+        jsonCad = jsonCad + '<th>Kg</th>';
+        jsonCad = jsonCad + '</tr>';
+        jsonCad = jsonCad + '</thead>';
+
+        jsonCad = jsonCad + '<tbody>';
+
+       //console.log(d);
+
+        $.each(d.ListDetRC, function (index, value) {
+            jsonCad = jsonCad + '<tr>';
+            jsonCad = jsonCad + '<td>' + value.CodArt + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NomArt + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuKgCorte + '</td>';
+            jsonCad = jsonCad + '</tr>';
+        });
+
+        jsonCad = jsonCad + '</tbody>';
+        jsonCad = jsonCad + '</table>';
+        return jsonCad;
+
+    }
+    
+    $(document).ready(function () {
+        $('#TblDetReciboCorte').DataTable().destroy();
+       
+        let NNuIdOF = @ViewBag.NNuIdOf;
+
+        $.ajax({
+            type: "GET",
+            url: "/Devolucion/GetDetReciboCorteModal/",
+            data: { NNuIdOF: NNuIdOF },
+            dataType: "json",
+            success: function (data11) {
+
+                $("#lblItemCodeRC").val(data11.ItemCode);
+                $("#lblItemNameRC").val(data11.ItemName);
+                let IdCorte = 0;
+                if (data11.list.length > 0) {
+                    IdCorte = data11.list[0].NNuIdReciboCorte;
+                }
+                $('#txtIdCorte').val(IdCorte);
+
+                
+                $('#TblDetReciboCorte').DataTable({
+                    orderable: false,
+                    paging: false,
+                    select: { style: 'single' },
+
+                    "data": data11.list,
+                    "columns": [
+                        {
+                            "className": 'details-control',
+                            "orderable": false,
+                            "data": null,
+                            "defaultContent": ''
+                        },
+                        { "data": "NNuIdReciboCorte", "className": 'NNuIdReciboCorte', "title": "Id RC", "orderable": false },
+                        { "data": "DocNum", "className": 'DocNum', "title": "OF Sap", "orderable": false },
+                        {
+                            "render": function (data, type, row) {
+                                return moment(row.DFxDocumento).format('YYYY-MM-DD');
+                            }
+                            , orderable: false, "width": "10%"
+                        },
+                        {
+                            "render": function (data, type, row) {
+                                return moment(row.DFxContabilizacion).format('YYYY-MM-DD');
+                            }
+                            , orderable: false, "width": "10%"
+                        },
+                        { "data": "NVtKgPigmentado", "className": 'NVtKgPigmentado', "title": "Total Kg Pigmentado", "orderable": false },
+                        { "data": "NVtKgTolva", "className": 'NVtKgTolva', "title": "Total Kg Tolva", "orderable": false },
+                       
+                        { "data": "NVtKgReciboCorte", "className": 'NVtKgReciboCorte', "title": "Total Kg RC", "orderable": false },
+
+                    ],
+                     "columnDefs": [
+                        { targets: [6,7], visible: false }
+                    ],
+                });
+            }
+        });
+
+        $('#TblDetReciboCorte tbody').on('click', 'td.details-control', function () {
+            var tr = $(this).closest('tr');
+
+            var row = $('#TblDetReciboCorte').DataTable().row(tr);
+
+            if (row.child.isShown()) {
+                // This row is already open - close it
+                row.child.hide();
+                tr.removeClass('shown');
+            }
+            else {
+                // Open this row
+                row.child(format_corte(row.data())).show();
+                tr.addClass('shown');
+            }
+        });
+       
+        //$(document).on('click', '#btnGenerarCorte', function (event) {
+        $('#btnGenerarCorte').click(function () {
+            var DetReciboCorte = $('#TblDetReciboCorte').DataTable();
+            let NNuIdReciboCorte = 0; 
+            let NNuIdRequisicion = 0;
+            let CTpDevolucion = "";
+
+            if ($('#TblDetReciboCorte').DataTable().rows('.selected').data().length == 0)
+            {
+                
+                swal("Cancelled", "No ha elegido un Corte", "error");
+                return;
+            }
+
+            NNuIdReciboCorte = DetReciboCorte.rows('.selected').data()[0].NNuIdReciboCorte;
+            NNuIdRequisicion = $('#txtIdRequisicion').val();          
+            CTpDevolucion = document.getElementById('txtTipoDev').value;
+          
+
+            $.ajax({
+                type: "GET",
+                url: "/Devolucion/ImportReciboCorteRequisicion",
+                data: {
+                    NNuIdReciboCorte: NNuIdReciboCorte,
+                    NNuIdRequisicion: NNuIdRequisicion,
+                    NNuIdOF: NNuIdOF,
+                    CTpDevolucion: CTpDevolucion,
+                    CTpRegistro: "DEV-RCORTE"
+                },
+                dataType: "json",
+                success: function (data) {
+                    var table = $('#tblDetDevolucion').DataTable();
+
+                    if (data.bResultado)
+                    {
+             
+                        let CTxPigmento = data.detallerecibocorte.CTpPigmento + ' - ' + data.detallerecibocorte.CDsPigmento;
+
+                        $('#txtIdCorte').val(NNuIdReciboCorte);
+                        $('#txtIdRequisicion').val(data.detallerecibocorte.NNuIdRequisicion);
+                        $('#txtCTxPigmento').val(CTxPigmento);
+                        $('#txtKgPigmento').val(data.detallerecibocorte.NVtPigmentado);
+                        $('#txtKgSacos').val(data.detallerecibocorte.NVtSacos);
+                        $('#txtKgTolvaTornillo').val(data.detallerecibocorte.NVtTolva);
+                        $('#txtWHOrCab').val(data.detallerecibocorte.WhsOrigen);
+                        $('#txtWHDesCab').val(data.detallerecibocorte.WhsDestino);
+
+                        let CTpTransDev = '';
+
+                    
+                        $("#DEV_REQ").css("display", "none");
+                        $("#DEV_RC1").css("display", "none");
+                        $("#DEV_RC2").css("display", "none");
+                        $("#DEV_RC3").css("display", "none");
+
+                        console.log("CTpTransDev");
+
+                        if (data.detallerecibocorte.NVtSacos > 0 && data.detallerecibocorte.NVtPigmentado > 0) {
+                            CTpTransDev = 'DEV_RC1'; $("#DEV_RC1").css("display", "");
+                        }
+                        else if (data.detallerecibocorte.NVtSacos > 0 && data.detallerecibocorte.NVtPigmentado == 0) {
+                            CTpTransDev = 'DEV_RC2'; $("#DEV_RC2").css("display", "");
+                        }                  
+                        else if (data.detallerecibocorte.NVtSacos == 0 && data.detallerecibocorte.NVtPigmentado > 0)
+                        {
+                            CTpTransDev = 'DEV_RC3'; $("#DEV_RC3").css("display", "");
+                        }
+                       
+                         $('#CTpTransDev').val(CTpTransDev); 
+
+                        $('#tblPrDetCorteRequisicion').DataTable().destroy();
+
+
+                        if (data.listCabDetCorte.length > 0) {
+                            $('#tblPrDetCorteRequisicion').DataTable({
+                                "autoWidth": false,
+                                "orderable": false,
+                                "rowReorder": false,
+                                "paging": false,
+                                "data": data.listCabDetCorte,
+                                "columns": [
+                                    { "data": "NNuSecuencia", "className": 'NNuSecuencia', "title": "No. Pos CorteReq" },
+                                    { "data": "NNuIdReciboCorte", "className": 'NNuIdReciboCorte', "title": "Id. ReciboCorte" },
+                                    { "data": "NNuIdRequisicion", "className": 'NNuIdRequisicion', "title": "Id. Requisicion" },
+                                    { "data": "CTpPigmento", "className": 'CTpPigmento  th.dt-center, td.dt-center', "title": "Tipo Pigmento" },
+                                    {
+                                        //"data": "NVtPigmentado", "className": 'NVtKgPigmentado', "title": "Kg Pigmentado"
+                                        "data": "NVtKgPigmentado", "className": 'NVtKgPigmentado', "title": "Kg Pigmentado"
+                                        , "render": function (data, type, row) {
+                                            $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+                                            $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+                                            return '<input type="text" id="NVtKgPigmentado" class="form-control trackInputDetCorteReq decimal" name="NVtKgPigmentado" value = "' +
+                                                //row.NVtPigmentado + '" style="max-width: 50;" autocomplete="off" />';
+                                                row.NVtKgPigmentado + '" style="max-width: 50;" autocomplete="off" />';
+                                        }
+                                    }
+                                ]
+                                , "drawCallback": function (row, data) {
+                                    $(".trackInputDetCorteReq").on("change", function (row, data) {
+                                        let NNuIdRequisicion = 0;
+                                        var $row = $(this).parents("tr");
+                                        var rowData = $('#tblPrDetCorteRequisicion').DataTable().row($row).data();
+                                        let NvtPigmento = 0.0;
+
+                                        if (rowData != undefined) {
+                                            rowData.NVtKgPigmentado = $(this).val();
+                                            NNuIdRequisicion = rowData.NNuIdRequisicion;
+
+                                            //RecalculaDetalleDevolucion(NNuIdRequisicion, rowData.NVtPigmentado);
+                                            RecalculaDetalleDevolucion(NNuIdRequisicion, rowData.NVtKgPigmentado);
+
+                                            var index = $('#tblPrDetCorteRequisicion').DataTable().row($row).index();
+                                            $('#tblPrDetCorteRequisicion').DataTable().row(index).data(rowData).draw();
+                                        }
+                                    });
+                                }
+
+                                , "footerCallback": function (row, data, start, end, display) {
+                                    var api = this.api(), data;
+
+                                    // Remove the formatting to get integer data for summation
+                                    var intVal = function (i) {
+
+                                        return typeof i === 'string' ?
+                                            i.replace(/[\$,]/g, '') * 1 :
+                                            typeof i === 'number' ?
+                                                i : 0;
+                                    };
+
+                                    // Total over all pages
+                                    totalPig = api.column(4).data().reduce(function (a, b) {
+                                        return intVal(a) + intVal(b);
+                                    }, 0);
+
+                                    let sCad1 = "Total Pigmenado (kg): " + (totalPig).toFixed(2);
+                                  
+                                    $('#txtKgPigmento').val(totalPig);
+                                 
+
+                                    // Update footer
+                                    $(api.column(4).footer()).html(sCad1);
+                                  
+                                }
+
+                            });
+                        }
+
+
+                        if (data.detsOF.length > 0)
+                        {
+                          
+                            $('#tblDetDevolucion').DataTable().destroy();
+
+
+                            $('#tblDetDevolucion').DataTable({
+                                "autoWidth": false,
+                                "orderable": false,
+                                "rowReorder": false,
+                                "paging": false,
+                                "data": data.detsOF,
+                                "columns": [
+                                    { "data": "NNuIdRequisicion", "className": 'NNuIdRequisicion', "title": "Id Requisicion" },
+                                    { "data": "NNuSecuencia", "className": 'NNuSecuencia', "title": "No. " },
+                                    { "data": "ItemCode", "className": 'ItemCode', "title": "ItemCode" },
+                                    { "data": "ItemName", "className": 'ItemName', "title": "ItemName" },
+                                    {
+                                        "data": "NNuPorDistribucion", "className": "NNuPorDist", "title": "% Dist"
+                                        , "render": function (data, type, row) {
+                                            return row.NNuPorDistribucion;
+                                        }
+                                    },
+                                    // { "data": "Kg", "className": "CantDev", "title": "Cant. Dev (Kg)" },
+
+                                    { "data": "NNuCantDevolucion", "className": 'NNuCantDevolucion', "title": "Cant Distribuida" },
+
+                                    {
+                                        "data": "NNuKgCorte", "className": 'NNuKgCorte', "title": "Cant. Kg Corte"
+                                        , "render": function (data, type, row) {
+                                            $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+                                            $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+                                            var sCad = '';
+                                            sCad = sCad + '<input type="number" id="NNuKgCorte" ';
+                                            sCad = sCad + '  class="form-control trackInput decimal" name="NNuKgCorte" value = "' + row.NNuKgCorte + '" style="max-width: 50;" />';
+                                            return sCad;
+                                        }
+
+                                    },
+
+                                    {
+                                        "data": "NVtCantDevolucion", "className": "NVtCantDevolucion", "title": "TotalLine (Kg)"
+                                        , render: function (data, type, row) {
+                                            $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+                                            $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+                                            var TotalLine = parseFloat(row.NNuKgCorte) + parseFloat(row.NNuCantDevolucion);
+                                            return TotalLine;
+                                        }
+                                    },
+                                    { "data": "LineNumReqRef", "class": "LineNumReqRef", "title": "LineNumReqRef" },
+                                    { "data": "LineNumReciboCorteRef", "class": "LineNumReciboCorteRef", "title": "LineNumReciboCorteRef" },
+                                    { "data": "NNuIdReciboCorteRef", "class": "NNuIdReciboCorteRef", "title": "NNuIdReciboCorteRef" }
+                                    
+                                ],
+                               
+                                "drawCallback": function (row, data) {
+                                    $(".trackInput").on("change", function (row, data) {
+
+                                        var $row = $(this).parents("tr");
+                                        var rowData = $('#tblDetDevolucion').DataTable().row($row).data();
+                                        let NNuKgCorte = 0;
+                                        let NNuCantDevolucion = 0;
+
+                                        if (rowData != undefined) {
+                                            if (rowData.NNuKgCorte != undefined) {
+                                                rowData.NNuKgCorte = $(this).val();
+
+                                                NNuKgCorte = parseFloat(rowData.NNuKgCorte).toFixed(4);
+                                                NNuCantDevolucion = parseFloat(rowData.NNuCantDevolucion).toFixed(4);
+
+                                                rowData.NVtCantDevolucion = parseFloat(NNuKgCorte) + parseFloat(NNuCantDevolucion);
+                                            }
+
+                                            // TotalLine = rowData.Kg;
+                                            var index = $('#tblDetDevolucion').DataTable().row($row).index();
+                                            $('#tblDetDevolucion').DataTable().row(index).data(rowData).draw();
+
+                                        }
+                                    });
+                                }, "footerCallback": function (row, data, start, end, display) {
+                                    var api = this.api(), data;
+
+                                    // Remove the formatting to get integer data for summation
+                                    var intVal = function (i) {
+
+                                        return typeof i === 'string' ?
+                                            i.replace(/[\$,]/g, '') * 1 :
+                                            typeof i === 'number' ?
+                                                i : 0;
+                                    };
+
+                                    let iRowCantDistribucion = 5;
+                                    let iRowCantCorte = 6;
+                                    let iRowTotalLine = 7;
+
+                                    let NVtCantDistribucion = 0;
+                                    let NVtCantCorte = 0;
+                                    let TotalLine = 0;
+
+
+                                    NVtCantDistribucion = api.column(iRowCantDistribucion).data().reduce(function (a, b) {
+                                        return intVal(a) + intVal(b);
+                                    }, 0);
+                                    let sCad1 = "Total Distribución (kg): " + (NVtCantDistribucion).toFixed(2);
+                                    $(api.column(iRowCantDistribucion).footer()).html(sCad1);
+
+
+                                    NVtCantCorte = api.column(iRowCantCorte).data().reduce(function (a, b) {
+                                        return intVal(a) + intVal(b);
+                                    }, 0);
+
+                                    let sCad2 = "Total Dev (kg): " + (NVtCantCorte).toFixed(2);
+                                    $(api.column(iRowCantCorte).footer()).html("Total Dev (kg): " + (NVtCantCorte).toFixed(2));
+
+
+                                    TotalLine = api.column(iRowTotalLine).data().reduce(function (a, b) {
+                                        return intVal(a) + intVal(b);
+                                    }, 0);
+
+
+                                    $('#txtNVtDevolucion').val(TotalLine.toFixed(2));
+
+                                    let sCad3 = "TotalLine  (kg): " + (TotalLine).toFixed(2);
+                                    $(api.column(iRowTotalLine).footer()).html("TotalLine (kg): " + (TotalLine).toFixed(2));
+
+                                }
+
+                            }).draw();
+                        }
+                        
+
+                        $('#lista_ReciboCorteModal').modal('hide');
+                    }
+                   
+                }
+            });
+
+          
+
+        });
+    });
+   
+   
+</script>

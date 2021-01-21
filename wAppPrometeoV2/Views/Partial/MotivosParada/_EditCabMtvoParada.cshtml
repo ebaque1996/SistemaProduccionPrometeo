@@ -4,14 +4,15 @@
     <div class="box-body">
         <div class="form-group">
             <label class="control-label">Código</label>
-            <input name="txtCCiMtvParadaModal" id="txtCCiMtvParadaModal" class="form-control" disabled
+            <input type="text" name="txtCCiMtvParadaModal" id="txtCCiMtvParadaModal" class="form-control" disabled
                    value="@Model.CCiMotivoParada" />
         </div>
         <div class="form-group">
             <label class="control-label">Descripción </label>
 
-            <input name="txtCDsMotivoParadaModal" id="txtCDsMotivoParadaModal"class="form-control"
-                   value="@Model.CDsMotivoParada">
+            <input type="text" id="txtCDsMotivoParadaModal" class="form-control" value="@Model.CDsMotivoParada" />
+            <input type="text" id="CDsMotivoParada" hidden value="@Model.CDsMotivoParada" />
+            
 
         </div>
         <div class="form-group">
@@ -20,9 +21,11 @@
             </div>
             <div class="col-md-4">
                 <div class="form-group">
+                    <input id="CTpMotivoParada" value="@Model.CTpMotivoParada" hidden />
+
                     <div class="custom-control custom-radio">
                         <input type="radio" class="custom-control-input" id="optProgramadasModal" name="CTpParadaModal1" value="PP">
-                        <label class="custom-control-label" >Programadas</label>
+                        <label class="custom-control-label">Programadas</label>
                     </div>
                     <div class="custom-control custom-radio">
                         <input type="radio" class="custom-control-input" id="optNoProgramadasModal" name="CTpParadaModal1" value="NP">
@@ -41,16 +44,17 @@
             <div class="col-md-4">
                 <label class="control-label">Estado </label>
                 <label class="radio">
+                    <input type="text" value="@Model.CCeMotivoParada" id= "CCeMotivoParada" hidden />
                     <input type="checkbox" id="chkEstadoModal1" name="chkEstadoModal1"> Activo <br>
                 </label>
             </div>
-           
+
         </div>
     </div>
 
     <div class="modal-footer">
         <button type="button" class="btn btn-primary"
-                id="UpdateCabMtvoParada"
+                id="SaveParaMaquina"
                 style="font-size:30px;">
             <i class="fa fa-save"> </i>
         </button>
@@ -64,80 +68,91 @@
 </section>
 
 
+
 <script type="text/javascript">
-    var txtCDsDetMotivoScrap = "";
-    var txtCCeEstado = "";
-    var CCeMotivoParada = "";
-    var CDsCCeMotivoParada = "";
-
-    $(document).ready(function () {
-        var CCiMotivoParada = "@Model.CCiMotivoParada";
-        var CTpMotivoParada = "@Model.CTpMotivoParada";
-        CDsCCeMotivoParada = "@Model.CCeMotivoParada";
-
-        $('input[name="CTpParadaModal1"][value="' + CTpMotivoParada + '"]').prop('checked', true);
-        $('input[name="chkEstadoModal1"]').prop('checked', false);
-        $('input[type="checkbox"]').prop('checked', false);
-     
-        if (CDsCCeMotivoParada == "A") {
-            $('input[name="chkEstadoModal1"]').prop('checked', true);
-            $('input[type="checkbox"]').prop('checked', true);
-        }
-
-    });
-
-    $('input[type="checkbox"]').on('change', function (e) {
-        CDsCCeMotivoParada = "I";
-        if (e.target.checked) {
-            CDsCCeMotivoParada = "A"
-        }
-    });
+   
+    let CTpMotivoParada = document.getElementById('CTpMotivoParada').value;
+    let CCeParadaMaquina = document.getElementById('CCeMotivoParada').value;
 
 
-    $(document).on('click', '#UpdateCabMtvoParada', function (event) {
+    $("#optProgramadasModal").prop('checked', false);
+    $("#optNoProgramadasModal").prop('checked', false);
+    $("#optEventualesModal").prop('checked', false);
+    $("#chkEstadoModal1").prop('checked', false);
+
+    switch (CTpMotivoParada) {
+        case "PP": $("#optProgramadasModal").prop('checked', true); break;
+        case "NP": $("#optNoProgramadasModal").prop('checked', true); break;
+        case "EV": $("#optEventualesModal").prop('checked', true); break;
+    }
+
+    if (CCeParadaMaquina == "A") {
+        $("#chkEstadoModal1").prop('checked', true);
+        $("#chkEstadoModal1").attr('checked', 'checked');
+    }
+
+
+    $(document).on('click', '#SaveParaMaquina', function (event) {
         event.preventDefault()
-        var txtCCiMtvParada = document.getElementsByName("txtCCiMtvParadaModal")[0].value;
-        var txtCDsMotivoParada = document.getElementsByName("txtCDsMotivoParadaModal")[0].value;
-        // CCeMotivoParada = $('input[name="chkEstadoModal1"]').is(':checked')
-    
-      
-        var Opt = document.getElementsByName('CTpParadaModal1');
+
+        var txtCCiMotivoScrapModal = document.getElementById("txtCCiMtvParadaModal").value;
+        let txtModalCDsMotivoScrap = $("#CDsMotivoParada").val();
+
+        var CCeMotivoParada = $("input[id='chkEstadoModal']").prop("checked");
+        var CDsCCeMotivoParada = "A";
         var txtCTpMotivoParada = "";
-        for (var i = 0, length = Opt.length; i < length; i++) {
-            if (Opt[i].checked) {
-                txtCTpMotivoParada = Opt[i].value;
-                break;
-            }
+
+
+        if (CCeMotivoParada == false) {
+            CDsCCeMotivoParada = "I";
         }
-        var CTpRegistro = "U";
+
+        var radioValue = $("input[name='CTpParadaModal1']:checked").val();
+        console.log(radioValue);
+        txtCTpMotivoParada = radioValue;
+
+       
+        console.log(txtCCiMotivoScrapModal, txtModalCDsMotivoScrap, txtCTpMotivoParada);
+        
         $.ajax({
-            url: '/MotivoParada/GrabaRegistrosCab/',
+            url: "/MotivoParada/GrabaRegistrosCab/",
             type: 'POST',
             dataType: 'json',
             data: {
-                CTpRegistro : CTpRegistro,
-                CCiMotivoParada: txtCCiMtvParada,
-                CDsMotivoParada: txtCDsMotivoParada,
+                CTpRegistro: "U",
+                CCiMotivoParada: txtCCiMotivoScrapModal,
+                CDsMotivoParada: txtModalCDsMotivoScrap,
                 CTpMotivoParada: txtCTpMotivoParada,
                 CCeMotivoParada: CDsCCeMotivoParada
             }
-        }).done(function (msg) {
+        }).done(function (response) {
 
-            if (msg.bResultado) {
+            console.log(response);
+
+            if (response.bResultado) {
+                toastr.success(response.Message, 'Plapasa - Prometeo');
+
+                document.getElementById("txtCCiMotivoParadaModal").value = null;
+                document.getElementById("txtCDsMotivoParadaModal").value = null;
+
                 $('#UpdateMotivoParada').modal('hide');
 
-                document.getElementById("txtCCiMtvParada").value = txtCCiMtvParada;
-                document.getElementById("txtCDsMotivoParada").value = txtCDsMotivoParada;
-                document.getElementById("txtCCiMotivoParada").value = txtCCiMtvParada;
-                $('#txtSelectMotivoParada').select2('data', { id: txtCCiMtvParada, text: txtCDsMotivoParada });
+                $('#txtSelectMotivoParada').select2('data', { id: txtCCiMotivoScrapModal, text: txtModalCDsMotivoScrap });
+                document.getElementById('txtCCiMtvParada').value = txtCCiMotivoScrapModal;
+                document.getElementById('txtCDsMotivoParada').value = txtModalCDsMotivoScrap;
+
+                //if (CTpRegistro == "I") {
+                //    document.getElementById('NNuSecuencia').value = 1;
+                //}
+
+
             } else {
                 toastr.error(msg.Message, 'Plapasa - Prometeo');
-                
             }
+
+           
         });
 
 
     });
-
-
 </script>
