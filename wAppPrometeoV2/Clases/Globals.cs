@@ -42,7 +42,6 @@ namespace wAppPrometeoV2.Clases
         private static string[] ip2 = GetAllLocalIPv4(NetworkInterfaceType.Ethernet);
         private static string IpAddress = ip2[0].ToString();
 
-
         public static void logOutSession()
         {
             
@@ -1867,6 +1866,55 @@ namespace wAppPrometeoV2.Clases
         }
 
 
+
+        public static string CloseOFSap(int DocEntryOF,int DocNum)
+        {
+
+            string strError = "";
+            //PrometeoAdminEntities dbAdmin = new PrometeoAdminEntities();
+            //string passwnc = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CTxClaveSAP.ToString();
+            //string CCiUserSAP = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CCiUserSAP.ToString();
+
+            ////string password = passwnc.ToString();
+            //string errorcdb = Globals.Changedb(username, passwnc);
+
+            //if (errorcdb == "")
+            //{
+                //foreach (var item in toOrdenesFab)
+                //{
+                    //Globals.otherCompany.StartTransaction();
+                    OrdenFabricacionController.startTranUpdateOF = true;
+                    int error = 0;
+                    //string respuesta = "";
+                    ProductionOrders poOFSap = Globals.otherCompany.GetBusinessObject(BoObjectTypes.oProductionOrders);
+                    poOFSap.GetByKey(Convert.ToInt32(DocEntryOF));
+
+                    poOFSap.ProductionOrderStatus = BoProductionOrderStatusEnum.boposClosed;
+              
+                    error = poOFSap.Update();
+
+                    if (error != 0)
+                    {
+                        otherCompany.GetLastError(out error, out strError);
+                        strError = "OF: " + DocNum.ToString() + ". Error: " + strError + ". UserName: " + otherCompany.UserName + ".UserSignature" + otherCompany.UserSignature;
+                        //errores.Add(respuesta);
+                    }
+
+                //}
+
+            //}
+            //else
+            //{
+            //    errores.Add(errorcdb);
+            //}
+
+            //DisconnectOtherCompany();
+            return strError;
+        }
+
+
+
+
         public static DataSet GetOpenOF(bool isL)
         {
             DataSet dtsConsulta = new DataSet();
@@ -1909,7 +1957,236 @@ namespace wAppPrometeoV2.Clases
 
 
 
-        public static ObjRespuesta GeneraReciboProd(/*List<DetalleDevolucion> listDev, string username*/)
+
+
+        public static DataSet GetDetOF(int DocEntry)
+        {
+            DataSet dtsConsulta = new DataSet();
+            string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
+            HanaConnection conn = new HanaConnection(ConnectionStrinHANA);
+            conn.Open();
+            GetVariables();
+
+            string sQuery = string.Empty;
+            sQuery = string.Concat(sQuery, "Select T0.");
+            sQuery = string.Concat(sQuery, '\u0022', "DocEntry", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "T0.", '\u0022', "OcrCode", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "T0.", '\u0022', "OcrCode2", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "T1.", '\u0022', "LineNum", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "T1.", '\u0022', "ItemCode", '\u0022', ',');
+            sQuery = string.Concat(sQuery, "T1.", '\u0022', "PlannedQty", '\u0022');
+            sQuery = string.Concat(sQuery, " From ", '\u0022', CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "OWOR", '\u0022', " T0");
+
+            sQuery = string.Concat(sQuery, " inner join ", '\u0022', CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, '\u0022', "WOR1", '\u0022', " T1 on T0.");
+            sQuery = string.Concat(sQuery, '\u0022', "DocEntry", '\u0022', " = T1.");
+            sQuery = string.Concat(sQuery, '\u0022', "DocEntry", '\u0022');
+
+            sQuery = string.Concat(sQuery, " where T0.", '\u0022', "DocEntry", '\u0022');
+            sQuery = string.Concat(sQuery, " = ", DocEntry.ToString());
+         
+            HanaCommand cmd = new HanaCommand(sQuery, conn);
+            HanaDataAdapter da = new HanaDataAdapter(cmd);
+            da.Fill(dtsConsulta);
+
+            conn.Close();
+
+            // return Request.CreateResponse(HttpStatusCode.OK, dtsConsulta);
+            return dtsConsulta;
+        }
+
+
+
+
+
+        public static ObjRespuesta UpdOFSap(dynamic listDetUp, int DocEntryOF, int countDetSap/*, List<string> ItemCodesListMat*/, ref List<string> NewItemCodes)
+        {
+            string respuesta = string.Empty;
+            string passwnc = string.Empty;
+            //decimal cif = 0;
+
+            ObjRespuesta objRespuesta = new ObjRespuesta();
+
+            try
+            {
+
+                using (PrometeoEntities db = new PrometeoEntities())
+                {
+                    int error = 0;
+
+                    ProductionOrders objOF = Globals.otherCompany.GetBusinessObject(BoObjectTypes.oProductionOrders);
+                    objOF.GetByKey(Convert.ToInt32(DocEntryOF));
+
+                    objOF.ProductionOrderStatus = BoProductionOrderStatusEnum.boposReleased;
+
+                    long? NNuIdOF = db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.DocEntry == DocEntryOF).FirstOrDefault().NNuIdOF;
+
+                    //Actualizo cantidades de materiales que ya existen
+                    foreach (var row3 in listDetUp)
+                    {
+
+                        //Si el articulo a actualizar es parte de la LM, no lo actualiza (porque ya se calculo al crear la OF)
+                        //if (!ItemCodesListMat.Contains(row3.ItemCode))
+                        //{
+                            int linenum = row3.LineNum;
+                            if (linenum > 0 || row3.ItemCode.Contains("MOD00"))
+                            {
+                                objOF.Lines.SetCurrentLine(row3.LineNum);
+
+                                //En el caso de que el material a actualizar no se encuentre en la LM, se procede a sumar la cantidad de kg que ya estaba junto con el de las liquidaciones
+                                //ingresadas de esta OF, pero en el caso que si se encuentre en la LM, se procede a verificar si hay una EP en SAP generada con ese material, si la hay, realizo
+                                //el calculo del proceso anterior pero si no, reseteo la cantidad de ese material de acuerdo a lo ingresado en las liquidaciones
+                                
+                                string ItemCodeMat = row3.ItemCode;
+
+
+                            //if (!ItemCodesListMat.Contains(row3.ItemCode))
+                            //{
+                            //    objOF.Lines.PlannedQuantity = Convert.ToDouble(row3.NNuKgOF + row3.NNuKgLiq);
+                            //}
+                            //else
+                            //{
+                            //    int countEP = (from cabLiq in db.TblPrCabLiquidacion.AsNoTracking()
+                            //                   join detLiq in db.TblPrDetLiquidacion.AsNoTracking() on cabLiq.NNuIdLiquidacion equals detLiq.NNuIdLiquidacion
+                            //                   where cabLiq.NNuIdOF == NNuIdOF && detLiq.ItemCode == ItemCodeMat && cabLiq.DocEntryEP > 0 && cabLiq.CCeLiquidacion == "A"
+                            //                   select new
+                            //                   {
+                            //                       cabLiq.NNuIdLiquidacion
+                            //                   }
+                            //                   ).Count();
+
+                            //    if (countEP > 0)
+                            //    {
+                            //        objOF.Lines.PlannedQuantity = Convert.ToDouble(row3.NNuKgOF + row3.NNuKgLiq);
+                            //    }
+                            //    else
+                            //    {
+                            //        objOF.Lines.PlannedQuantity = Convert.ToDouble(row3.NNuKgLiq);
+                            //    }
+
+                            //}
+
+                            decimal NNuKgReq = 0;
+
+                            if (row3.TipoMat == "LIQ_MAT")
+                            {
+                                NNuKgReq = db.ZPLA_DETALLE_REQ_DEV_LIQ.AsNoTracking().Where(x => x.NNuIdOF == NNuIdOF && x.ItemCode == ItemCodeMat).Sum(y => y.NNuKgRequisicion);
+                                objOF.Lines.PlannedQuantity = Convert.ToDouble(NNuKgReq);
+                                //cif = cif + NNuKgReq;
+                            }
+
+                            if (row3.TipoMat == "LIQ_COM")
+                            {
+                                NNuKgReq = db.ZPLA_DETALLE_REQ_DEV_LIQ_COM.AsNoTracking().Where(x => x.NNuIdOF == NNuIdOF && x.ItemCode == ItemCodeMat).Sum(y => y.NNuUnidRequisicion);
+                                objOF.Lines.PlannedQuantity = Convert.ToDouble(NNuKgReq);
+                            }
+
+                            //Para actualizar MOD y CIF
+                            if (row3.TipoMat == "OTROS")
+                            {
+                                NNuKgReq = row3.NNuKgLiq;
+                                if (ItemCodeMat.Contains("CIF00"))
+                                {
+                                    //NNuKgReq = row3.NNuKgLiq;
+                                    objOF.Lines.PlannedQuantity = Convert.ToDouble(NNuKgReq);
+                                }
+                                else
+                                {
+                                    //NNuKgReq = row3.NNuKgLiq;
+                                    objOF.Lines.BaseQuantity = Convert.ToDouble(NNuKgReq);
+                                }
+                                
+                            }
+
+                            
+
+                            //decimal NNuKgReq = db.ZPLA_DETALLE_REQ_DEV_LIQ.AsNoTracking().Where(x => x.NNuIdOF == NNuIdOF && x.ItemCode == ItemCodeMat).Sum(y => y.NNuKgRequisicion);
+                            //objOF.Lines.PlannedQuantity = Convert.ToDouble(NNuKgReq);
+
+                        }
+                    }
+
+                    //Me ubico en el ultimo linenum de la OF para despues añadir las nuevas lineas
+                    //objOF.Lines.SetCurrentLine(6);
+                    countDetSap = countDetSap - 1;
+                    objOF.Lines.SetCurrentLine(countDetSap);
+                    objOF.Lines.Add();
+
+                    //Agrego materiales que no existen con sus cantidades, les coloco por default la bodega 108
+                    int i = 0;
+
+                    foreach (var row3 in listDetUp)
+                    {
+                        int linenum = row3.LineNum;
+                        if (linenum == 0 && !row3.ItemCode.Contains("MOD00"))
+                        {
+                            string ItemCodeMat = row3.ItemCode;
+
+                            if (i > 0) { objOF.Lines.Add(); }
+                            objOF.Lines.ItemNo = row3.ItemCode;
+                            objOF.Lines.Warehouse = "108";
+                            //objOF.Lines.PlannedQuantity = Convert.ToDouble(row3.NNuKgLiq);
+
+                            //decimal NNuKgReq = db.ZPLA_DETALLE_REQ_DEV_LIQ.AsNoTracking().Where(x => /*x.NNuIdRequisicion == NNuIdOF &&*/ x.ItemCode == ItemCodeMat).Sum(y => y.NNuKgRequisicion);
+                            //objOF.Lines.PlannedQuantity = Convert.ToDouble(NNuKgReq);
+
+                            decimal NNuKgReq = 0;
+
+                            if (row3.TipoMat == "LIQ_MAT")
+                            {
+                                NNuKgReq = db.ZPLA_DETALLE_REQ_DEV_LIQ.AsNoTracking().Where(x => x.NNuIdOF == NNuIdOF && x.ItemCode == ItemCodeMat).Sum(y => y.NNuKgRequisicion);
+                                //cif = cif + NNuKgReq;
+                            }
+
+                            if (row3.TipoMat == "LIQ_COM")
+                            {
+                                NNuKgReq = db.ZPLA_DETALLE_REQ_DEV_LIQ_COM.AsNoTracking().Where(x => x.NNuIdOF == NNuIdOF && x.ItemCode == ItemCodeMat).Sum(y => y.NNuUnidRequisicion);
+                            }
+
+                            objOF.Lines.PlannedQuantity = Convert.ToDouble(NNuKgReq);
+
+                            objOF.Lines.DistributionRule = row3.OcrCode;
+                            objOF.Lines.DistributionRule2 = row3.OcrCode2;
+
+                            NewItemCodes.Add((countDetSap + 1).ToString() + "," + row3.ItemCode + "," + row3.NNuKgLiq);
+                            countDetSap++;
+                            i++;
+
+                        }
+                    }
+
+                    error = objOF.Update();
+             
+                    if (error != 0)
+                    {
+                        Globals.otherCompany.GetLastError(out error, out respuesta);
+                        objRespuesta.Mensaje = "Error al actualizar la orden de fabricación en SAP: " + respuesta;
+                        objRespuesta.CodError = -1;
+                    }
+                    else
+                    {
+                        objRespuesta.DocEntryOF = int.Parse(otherCompany.GetNewObjectKey());
+                        objRespuesta.CodError = 0;
+                    }
+
+                }
+          
+            }
+            catch (Exception ex)
+            {
+                objRespuesta.CodError = -2;
+                objRespuesta.Mensaje = "Ocurrió un error al actualizar la orden de fabricación en SAP: " + ex.Message;
+            }
+
+            return objRespuesta;
+        }
+
+
+
+
+
+        public static ObjRespuesta GeneraReciboProd(dynamic listDetRec)
         {
             string respuesta = string.Empty;
             string passwnc = string.Empty;
@@ -1977,7 +2254,7 @@ namespace wAppPrometeoV2.Clases
                     //Entradas.UserFields.Fields.Item("U_TRANS_SAP").Value = "NO";
                     Recibos.Comments = "Recibo generado Prometeo";
 
-                    Recibos.Lines.BaseEntry = 17067;
+                    Recibos.Lines.BaseEntry = listDetRec.DocEntryOF;
                     //Entradas.Lines.ItemCode = "1101C-LAB-TURPA";
                     //Entradas.Lines.ItemDescription = sItemName;
 
@@ -1985,7 +2262,7 @@ namespace wAppPrometeoV2.Clases
                     //Entradas.Lines.WarehouseCode = listDev.FirstOrDefault().WhsCodeDestino;
 
                     Recibos.Lines.WarehouseCode = "109";
-                    Recibos.Lines.Quantity = 25;
+                    Recibos.Lines.Quantity = Convert.ToDouble(listDetRec.NNuUnBuenas);
                     //Entradas.Lines.Price = AvgPrice;
                     //Entradas.Lines.AccountCode = AcctCode;
 
@@ -2022,7 +2299,7 @@ namespace wAppPrometeoV2.Clases
             return objRespuesta;
         }
 
-        public static ObjRespuesta GeneraEmisionProd(/*List<DetalleDevolucion> listDev, string username*/)
+        public static ObjRespuesta GeneraEmisionProd(dynamic listDetUp)
         {
             string respuesta = string.Empty;
             string passwnc = string.Empty;
@@ -2035,75 +2312,26 @@ namespace wAppPrometeoV2.Clases
                 using (PrometeoEntities db = new PrometeoEntities())
                 {
 
-                    //int NNuIdOF = listDev.FirstOrDefault().NNuIdOF;
-                    //int NNuIdReciboCorte = listDev.FirstOrDefault().NNuIdReciboCorte;
-                    //string WhsCodeDestino = listDev.FirstOrDefault().WhsCodeDestino;
-
-                    //TblProDetOrdenFabricacion objOF = db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == NNuIdOF).FirstOrDefault();
                     int error = 0;
 
-                    //Asigno Objeto para las entradas
+                    //Asigno Objeto para las emisiones
                     Documents Entradas = Globals.otherCompany.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oInventoryGenExit);
-
-                    //var detaOrdenCorte = (from deta in db.TblPrCabReciboCorte
-                    //                          //where deta.NNuIdReciboCorte == objCabDev.NNuIdReciboCorte
-                    //                          //where deta.NNuIdReciboCorte == listDev.FirstOrDefault().NNuIdReciboCorte
-                    //                      where deta.NNuIdReciboCorte == NNuIdReciboCorte
-                    //                      select deta).FirstOrDefault();
-
-                    //var detEntrada = (from deta in db.ZPLA_DETA_DEFINICIONES
-                    //                  where deta.CCiDefinicion.Contains("TPIG")
-                    //                  && deta.CCiDetDefinicion == detaOrdenCorte.CTpPigmento
-                    //                  select deta).FirstOrDefault();
-
-                    ////recupero el Costo del articulo desde sap
-                    //DataSet dtsCosto = Globals.GetCostoArticulo(detEntrada.CTxValor);
-                    //DataSet dtsCuentaCosto = Globals.GetCuentaContable(detEntrada.CTxCuenta);
-
-                    //string sItemCode = string.Empty;
-                    //string sItemName = string.Empty;
-                    //double AvgPrice = 0;
-                    //string AcctCode = string.Empty;
-                    //double NVtDevolucion = 0;
-
-                    //foreach (DataRow dataRow in dtsCosto.Tables[0].Rows)
-                    //{
-                    //    AvgPrice = double.Parse(dataRow["AvgPrice"].ToString());
-                    //    sItemCode = dataRow["ItemCode"].ToString();
-                    //    sItemName = dataRow["ItemName"].ToString();
-                    //}
-
-                    //foreach (DataRow dataRow in dtsCuentaCosto.Tables[0].Rows)
-                    //{
-                    //    AcctCode = dataRow["AcctCode"].ToString();
-                    //}
-
-                    ////foreach (var item in listDet)
-                    //foreach (var item in listDev)
-                    //{
-                    //    NVtDevolucion += Convert.ToDouble(item.NVtDetDevolucion);
-                    //}
-
-                    //Entradas.Series = 105;
+                  
                     Entradas.DocDate = DateTime.Now;
-                    //Entradas.UserFields.Fields.Item("U_NUM_ORDEN_FABRICACION").Value = objOF.DocNum.ToString();
-                    //Entradas.UserFields.Fields.Item("U_TRANS_SAP").Value = "NO";
                     Entradas.Comments = "Emision generada Prometeo";
 
-                    //Entradas.Lines.BaseType = 202;
-                    Entradas.Lines.BaseEntry = 17067; //DocNum 11298
-                    Entradas.Lines.BaseLine = 3;
-                    
-                    //Entradas.Lines.ItemCode = "1101ASA-CA";
-                    //Entradas.Lines.ItemDescription = sItemName;
+                    int i = 0;
 
-                    //Entradas.Lines.WarehouseCode = objCabDev.WhsCodeDestino;
-                    //Entradas.Lines.WarehouseCode = listDev.FirstOrDefault().WhsCodeDestino;
+                    foreach (var row3 in listDetUp)
+                    {
 
-                    //Entradas.Lines.WarehouseCode = "109";
-                    Entradas.Lines.Quantity = 10;
-                    //Entradas.Lines.Price = AvgPrice;
-                    //Entradas.Lines.AccountCode = AcctCode;
+                        if (i > 0) { Entradas.Lines.Add(); }
+                        Entradas.Lines.BaseEntry = Convert.ToInt32(row3.DocEntryOF); //DocNum 11298
+                        Entradas.Lines.BaseLine = row3.BaseLine;
+                        Entradas.Lines.Quantity = Convert.ToDouble(row3.NNuKgLiquidacion);
+                        Entradas.Lines.BaseType = 202;
+                        i++;
+                    }
 
                     error = Entradas.Add();
 
@@ -2111,27 +2339,20 @@ namespace wAppPrometeoV2.Clases
                     {
                         Globals.otherCompany.GetLastError(out error, out respuesta);
                         objRespuesta.Mensaje = "Error al grabar la emision de producción en SAP: " + respuesta;
-                        objRespuesta.CodError = -1;
+                        objRespuesta.CodError = -3;
                     }
                     else
                     {
-                        //objRespuesta.DocEntryEM = int.Parse(otherCompany.GetNewObjectKey());
                         objRespuesta.DocEntryEP = int.Parse(otherCompany.GetNewObjectKey());
                         objRespuesta.CodError = 0;
                     }
 
                 }
-                //}
-                //else
-                //{
-                //    objRespuesta.Mensaje = "Error al grabar la entrada de mercancía en SAP: " + errorcdb;
-                //    objRespuesta.CodError = -7;
-                //}
 
             }
             catch (Exception ex)
             {
-                objRespuesta.CodError = -2;
+                objRespuesta.CodError = -4;
                 objRespuesta.Mensaje = "Ocurrió un error al grabar la entrada de mercancía en SAP: " + ex.Message;
             }
 

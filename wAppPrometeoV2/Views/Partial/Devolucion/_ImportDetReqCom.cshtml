@@ -1,0 +1,221 @@
+﻿
+<style>
+
+    td.details-control {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
+
+    tr.shown td.details-control {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_close.png') no-repeat center center;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="form-group">
+            <div class="col-md-3">
+                <label class="form-control no-border">Cod Art: </label>
+            </div>
+            <div class="col-md-9">
+                <input type="text" class="form-control no-border" id="lblItemCodeCom" disabled />
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <div class="form-group">
+            <div class="col-md-3">
+                <label class="form-control no-border">Nom Art: </label>
+            </div>
+            <div class="col-md-9">
+                <input type="text" class="form-control no-border" id="lblItemNameCom" disabled />
+            </div>
+        </div>
+    </div>
+</div>
+<div class="table-responsive">
+    <h3 class="my-md-5 text-center text-bold">Detalle de Requisición</h3>
+    <table id="TblDetModalReqCom" class="display" style="width:100%">
+        <thead>
+            <tr>
+                <th></th>
+                <th>NNuIdRequisicion</th>
+                <th>DocNum</th>
+                <th>Fecha Doc</th>
+                <th>TotUn</th>
+            </tr>
+        </thead>
+    </table>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary" id="btnProcesarCom">Procesar</button>
+</div>
+
+
+<script>
+    function format_Requisicion(d) {
+        // `d` is the original data object for the row
+
+        var jsonCad = '';
+
+        jsonCad = '<table cellpadding="5" cellspacing="0" border="0" style="padding-left:50px;">';
+
+        jsonCad = jsonCad + '<thead>';
+        jsonCad = jsonCad + '<tr>';
+        //jsonCad = jsonCad + '<th>Par</th>';
+        jsonCad = jsonCad + '<th>ItemCode</th>';
+        jsonCad = jsonCad + '<th>ItemName</th>';
+        jsonCad = jsonCad + '<th>Cant Req</th>';
+        jsonCad = jsonCad + '<th>Cant Dev</th>';
+
+        jsonCad = jsonCad + '<th>Cant Liq</th>';
+
+        jsonCad = jsonCad + '<th>Disp</th>';
+        jsonCad = jsonCad + '</tr>';
+        jsonCad = jsonCad + '</thead>';
+
+        jsonCad = jsonCad + '<tbody>';
+
+        console.log(d.ListDetReq);
+
+        $.each(d.ListDetReqCom, function (index, value) {
+            jsonCad = jsonCad + '<tr>';
+            //jsonCad = jsonCad + '<td>' + value.NNuParada + '</td>';
+            jsonCad = jsonCad + '<td>' + value.CodArt + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NomArt + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuUnidRequisicion + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuUnidDevolucion + '</td>';
+
+            jsonCad = jsonCad + '<td>' + value.NNuUnidLiquidacion + '</td>';
+
+            jsonCad = jsonCad + '<td>' + value.NNuDisp + '</td>';
+            jsonCad = jsonCad + '</tr>';
+        });
+
+        jsonCad = jsonCad + '</tbody>';
+        jsonCad = jsonCad + '</table>';
+        return jsonCad;
+
+    }
+
+    $(document).ready(function () {
+        $('#TblDetModalReqCom').DataTable().destroy();
+        let NNuIdOf = @ViewBag.NNuIdOfCom;
+
+        console.log(NNuIdOf);
+
+        $.ajax({
+            type: "GET",
+            url: "/Devolucion/GetRequisicionesComModal/",
+            data: { NNuIdOF: NNuIdOf },
+            dataType: "json",
+            success: function (data11) {
+
+                console.log(data11.list);
+
+                $("#lblItemCodeCom").val(data11.ItemCode);
+                $("#lblItemNameCom").val(data11.ItemName);
+
+
+                $('#TblDetModalReqCom').DataTable({
+                    //table({
+                    orderable: false,
+                    paging: false,
+                    select: { style: 'single' },
+                    "data": data11.list,
+                    "columns": [
+                        {
+                            "className": 'details-control',
+                            "orderable": false,
+                            "data": null,
+                            "defaultContent": ''
+                        },
+                        { "data": "NNuIdRequisicion", "className": 'NNuIdRequisicion', "title": "Id Req", "orderable": false },
+                        { "data": "DocNum", "className": 'DocNum', "title": "OF Sap", "orderable": false },
+                        {
+                            "render": function (data, type, row) {
+                                return moment(row.DFxDcoumento).format('YYYY-MM-DD');
+                            }
+                            , orderable: false, "width": "10%"
+
+                        },
+
+                        { "data": "NVtTotUni", "className": 'NVtTotUni', "title": "Tot Uni", "orderable": false },
+                        //{ "data": "TotKgPed", "className": 'TotKgPed', "title": "Tot Kg Ped", "orderable": false }
+                    ],
+                });
+
+
+
+            }
+        });
+
+        $('#TblDetModalReqCom tbody').on('click', 'td.details-control', function () {
+            var tr = $(this).closest('tr');
+
+            var row = $('#TblDetModalReqCom').DataTable().row(tr);
+            TblDetModalReqCom
+            if (row.child.isShown()) {
+                // This row is already open - close it
+                row.child.hide();
+                tr.removeClass('shown');
+            }
+            else {
+                // Open this row
+                row.child(format_Requisicion(row.data())).show();
+                tr.addClass('shown');
+            }
+        });
+
+        $('#btnProcesarCom').click(function () {
+            var table = $('#TblDetModalReqCom').DataTable();
+            var dataSelected = table.rows(".selected").data().toArray();
+            var strReq = "";
+
+            if ($('#TblDetModalReqCom').DataTable().rows('.selected').data().length == 0) {
+
+                swal("Cancelled", "Debe seleccionar al menos una requisición", "error");
+                return;
+            }
+
+            $.each(dataSelected, function (index, value) {
+                strReq = strReq + value.NNuIdRequisicion + ",";
+            });
+
+            $.ajax(
+                {
+                    type: 'GET',
+                    url: "/Devolucion/ImportReqCom",
+                    data: { strReq: strReq },
+                    dataType: 'json',
+                }).done(function (data) {
+
+                    var table = $('#tblDetDevolucionCom').DataTable();
+                    table.clear().draw();
+
+                    var count = 1;
+
+                    $.each(data.tblReqCom, function (index, value) {
+                        table.row.add({
+                            "LineNum": count++,
+                            "NNuIdRequisicion": value.NNuIdRequisicion,
+                            "LineNumIdReq": value.LineNumIdReq,
+                            "ItemCode": value.ItemCode,
+                            "Articulo": value.Articulo,
+                            "NNuUnidDev": value.NNuTotal,
+                            "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                        }).draw(false);
+
+                    });
+
+                    $('#lista_RequisicionComModal').modal('hide');
+                }).fail(function () {
+                    alert("error");
+                });
+        })
+
+    });
+</script>

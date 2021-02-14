@@ -13,5 +13,7 @@ namespace wAppPrometeoV2.Models
         public int NNuSecuencia { get; set; }
         public decimal? NNuUnBuenas { get; set; }
         public decimal? NNuUnMalas { get; set; }
+
+        public decimal? NNuKgMalas { get; set; }
     }
 }

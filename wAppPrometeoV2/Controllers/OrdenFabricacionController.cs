@@ -523,11 +523,16 @@ namespace wAppPrometeoV2.Controllers
                         detOFModal.CCiMolde = CCiArticulo;
                         detOFModal.CDsMolde = row["CDsArticulo"].ToString();
 
-                        dtsMolde = Globals.GetDataMolde(CCiArticulo);
+                        /*dtsMolde  = Globals.GetDataMolde(CCiArticulo); */ 
+                        //detOFModal.NNuCicloSt = double.Parse(dtsMolde.Tables[0].Rows[0]["NNuCiclo"].ToString());
+                        //detOFModal.NVtPesoBrutoSt = double.Parse(dtsMolde.Tables[0].Rows[0]["NNuPesoBruto"].ToString());
+                        //detOFModal.NVtPesoNetoSt = double.Parse(dtsMolde.Tables[0].Rows[0]["NNuPesoNeto"].ToString());
 
-                        detOFModal.NNuCicloSt = double.Parse(dtsMolde.Tables[0].Rows[0]["NNuCiclo"].ToString());
-                        detOFModal.NVtPesoBrutoSt = double.Parse(dtsMolde.Tables[0].Rows[0]["NNuPesoBruto"].ToString());
-                        detOFModal.NVtPesoNetoSt = double.Parse(dtsMolde.Tables[0].Rows[0]["NNuPesoNeto"].ToString());
+                        detOFModal.NNuCicloSt = double.Parse(row["NNuCicloSt"].ToString());
+                        detOFModal.NVtPesoBrutoSt = double.Parse(row["NVtPesoBrutoSt"].ToString());
+                        detOFModal.NVtPesoNetoSt = double.Parse(row["NVtPesoNetoSt"].ToString());
+
+
 
                         var NNucavidades = row["NNuCavidades"].ToString();
                         detOFModal.NNuCavidades = int.Parse(NNucavidades);
@@ -881,7 +886,7 @@ namespace wAppPrometeoV2.Controllers
 
                 //string sAnulaOF = "N";
                 //if (bAnulaOf) { sAnulaOF = "S"; }
-                sQuery = string.Concat(sQuery, " , @CSnAnularOF = ", sAnulaOF);
+                sQuery = string.Concat(sQuery, " , @CSnAnularOF = '", sAnulaOF, "'" );
 
                 //string userName = System.Security.Principal.WindowsIdentity.GetCurrent().Name;
                 //string userName = Request.Cookies["UserCode"].Value;

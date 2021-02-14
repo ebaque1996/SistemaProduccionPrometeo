@@ -95,7 +95,8 @@ namespace wAppPrometeoV2.Controllers
                            {
                                id = maq.CCiDetDefinicion
                                        ,
-                               text = maq.CDsDetDefinicion == "COMPLEMENTARIOS" ? maq.CDsDetDefinicion + " (105 - 103)" : maq.CDsDetDefinicion + " (108 - 101)"
+                               //text = maq.CDsDetDefinicion == "COMPLEMENTARIOS" ? maq.CDsDetDefinicion + " (105 - 103)" : maq.CDsDetDefinicion + " (108 - 101)"
+                               text = maq.CDsDetDefinicion + " (108 - 101)"
                                        ,
                                sec = maq.NNuSecuencia
                            }
@@ -156,6 +157,9 @@ namespace wAppPrometeoV2.Controllers
                                                deta.DocNumTransReqRq,
                                                // deta.CDsPigmento,
                                                deta.CTpTransDev,
+                                               deta.DocEntryTrans,
+                                               deta.DocEntryEM,
+                                               deta.DocEntrySM
                                            }
                                            ).ToList().FirstOrDefault();
 
@@ -171,11 +175,14 @@ namespace wAppPrometeoV2.Controllers
 
 
             var dets = GetDynDetsOF();
-            
+
+            int? docEntryBorr = (cabdev.CTpTransDev == "DEV_RC1" || cabdev.CTpTransDev == "DEV_RC3") ? cabdev.DocEntrySM : cabdev.DocEntryTrans;
+
             return Json( new {
                 cabdev, 
                 detDev,
-                DetCorteReq
+                DetCorteReq,
+                docEntryBorr
             }, JsonRequestBehavior.AllowGet);
 
         }
@@ -318,24 +325,79 @@ namespace wAppPrometeoV2.Controllers
                             ).Distinct().ToList();
 
             //detalle del corte - Requisicion
-            var DetCorteReq = (from deta in db.ZPLA_DETA_CORTE_REQUISICION
-                               where deta.NNuIdOF == NNuIdOF && deta.NNuIdReciboCorte == IdReciboCorte
-                               select deta).ToList();
+            //var DetCorteReq = (from deta in db.ZPLA_DETA_CORTE_REQUISICION
+            //                   where deta.NNuIdOF == NNuIdOF && deta.NNuIdReciboCorte == IdReciboCorte
+            //                   select deta).ToList();
+
+            var DetCorteReq2 = (from deta in db.ZPLA_DETA_CORTE_REQUISICION
+                                where deta.NNuIdOF == NNuIdOF && deta.NNuIdReciboCorte == IdReciboCorte
+                                select deta).ToList();
+
+            var SaldosCor = (from salPig in db.ZPLA_DET_COR_DEV_PIG
+                             where salPig.NNuIdReciboCorte == IdReciboCorte
+                             group salPig by new
+                             {
+                                 salPig.NNuIdReciboCorte,
+                                 salPig.NNuIdRequisicion
+                             }
+                            into grp
+                             select new
+                             {
+                                 grp.Key.NNuIdReciboCorte,
+                                 grp.Key.NNuIdRequisicion,
+                                 SaldoPig = grp.Sum(x => x.NNuTotal)
+                             }
+                            ).Distinct().ToList();
+
+            var DetCorteReq = (from deta in DetCorteReq2
+                               join salCor in SaldosCor
+                               on new { X1 = deta.NNuIdReciboCorte, X2 = deta.NNuIdRequisicion } equals new { X1 = salCor.NNuIdReciboCorte, X2 = Convert.ToInt32(salCor.NNuIdRequisicion) }
+                               select new
+                               {
+                                   deta.NNuIdReciboCorte,
+                                   deta.NNuSecuencia,
+                                   deta.NNuIdOF,
+                                   deta.NNuIdRequisicion,
+                                   deta.CTpPigmento,
+                                   NVtKgPigmentado = salCor.SaldoPig,
+                                   deta.NVtKgTolva,
+                                   deta.NVtKgReciboCorte,
+                                   deta.NNuIdDevolucion,
+                                   deta.NVtDevPigmentado,
+                                   deta.DocNum,
+                                   deta.ItemCode,
+                                   deta.ItemName,
+                                   deta.CCeDetProduccion,
+                                   deta.CCiMaquina,
+                                   deta.CDsDefinicion,
+                                   deta.CDsDetDefinicion
+
+                               }
+                            //on deta.NNuIdReciboCorte equals salCor.NNuIdReciboCorte && deta.NNuIdReciboCorte equals salCor.NNuIdReciboCorte
+
+                            ).ToList();
 
             //Recupero la cabecera de las devoluciones
             var resumdevoluciones = (from cab in db.ZPLA_DET_RESUM_DEVOLUCIONES.AsNoTracking()
-                                     where cab.NNuIdOF == NNuIdOF
+                                     where cab.CTpDevolucion == "TDEVMAT" && cab.NNuIdOF == NNuIdOF
                                      //select cab
                                      select new
                                      {
                                          cab.NNuIdDevolucion,
-                                         cab.DocType,
-                                         cab.DocEntryBorr,
+                                         cab.DocBorrSM,
+                                         cab.DocNumSM,
+                                         cab.EstadoSM,
+                                         cab.DocNumEM,
+                                         cab.DocBorrTS,
+                                         cab.DocNumTS,
+                                         cab.EstadoTS,
+                                         //cab.DocType,
+                                         //cab.DocEntryBorr,
                                          cab.DFxDevolucion,
                                          cab.NVtDevolucion,
                                          cab.DFxContabilizacion,
-                                         cab.Estado,
-                                         cab.DocNumProd
+                                         //cab.Estado,
+                                         //cab.DocNumProd
                                      }
                                      
                                      ).Distinct().ToList();
@@ -355,8 +417,61 @@ namespace wAppPrometeoV2.Controllers
                 Message = ""
             }, JsonRequestBehavior.AllowGet);
         }
-        
-     #region "PartialView Modals de Recibos Corte Y Requisiciones"
+
+        [HttpGet]
+        public JsonResult GetDataDevCom(int NNuIdOF/*, int NNuIdRequisicion, string CTpDevolucion, string CTpRegistro*/)
+        {
+            var detalleOF = (from of in db.TblProDetOrdenFabricacion.AsNoTracking()
+                             where of.NNuIdOF == NNuIdOF
+                             select new
+                             {
+                                 of.DocNum,
+                                 of.ItemCode,
+                                 of.ItemName,
+                                 of.CCiMaquina
+                             }).ToList();
+
+            var resumdevoluciones = (from cab in db.ZPLA_DET_RESUM_DEVOLUCIONES.AsNoTracking()
+                                     where cab.CTpDevolucion == "TDEVCOM" && cab.NNuIdOF == NNuIdOF
+                                     //select cab
+                                     select new
+                                     {
+                                         cab.NNuIdDevolucion,
+                                         cab.DocBorrSM,
+                                         cab.DocNumSM,
+                                         cab.EstadoSM,
+                                         cab.DocNumEM,
+                                         cab.DocBorrTS,
+                                         cab.DocNumTS,
+                                         cab.EstadoTS,
+                                         //cab.DocType,
+                                         //cab.DocEntryBorr,
+                                         cab.DFxDevolucion,
+                                         cab.NVtDevolucion,
+                                         cab.DFxContabilizacion,
+                                         //cab.Estado,
+                                         //cab.DocNumProd
+                                     }
+
+                                     ).Distinct().ToList();
+
+            long iSecDevolucion = GetSecuencia();
+
+            return Json(new
+            {
+                detalleOF,
+                iSecDevolucion,
+                WhsOrigen = "108",
+                WhsDestino = "101",
+                devoluciones = resumdevoluciones,
+                bResultado = true,
+                Message = ""
+            }, JsonRequestBehavior.AllowGet);
+
+
+        }
+
+        #region "PartialView Modals de Recibos Corte Y Requisiciones"
 
         [HttpGet]
         public PartialViewResult GetReciboCorteModal(int NNuIdOF)
@@ -375,6 +490,17 @@ namespace wAppPrometeoV2.Controllers
 
             string PartialUrl = "~/Views/Partial/Devolucion/_ImportDetReq.cshtml";
             ViewBag.NNuIdOf = NNuIdOF;
+
+            return PartialView(PartialUrl);
+
+        }
+
+        [HttpGet]
+        public PartialViewResult GetReqModalCom(int NNuIdOF)
+        {
+
+            string PartialUrl = "~/Views/Partial/Devolucion/_ImportDetReqCom.cshtml";
+            ViewBag.NNuIdOfCom = NNuIdOF;
 
             return PartialView(PartialUrl);
 
@@ -434,8 +560,11 @@ namespace wAppPrometeoV2.Controllers
 
             var list = (from of in db.TblProDetOrdenFabricacion.AsNoTracking()
                         join cab in db.TblPrCabRequisicion.AsNoTracking() on of.NNuIdOF equals cab.NNuIdOF
+
+                        join borr in db.ZPLA_TRANS_BORR.AsNoTracking() on cab.DocEntryBorrador equals borr.DocEntry
+
                         join det in db.TblPrDetRequisicion.AsNoTracking() on cab.NNuIdRequisicion equals det.NNuIdRequisicion
-                        where of.ItemCode == ItemCode && cab.CCeRequisicion == "A"
+                        where of.ItemCode == ItemCode && cab.CCeRequisicion == "A" && borr.DocNumProd > 0
                         && cab.CTpRequisicion == "TREQMA"
                         group det by new
                         {
@@ -472,6 +601,93 @@ namespace wAppPrometeoV2.Controllers
 
         }
 
+
+
+        [HttpGet]
+        public JsonResult GetRequisicionesComModal(int? NNuIdOF)
+        {
+            var detalleOF = (from of in db.TblProDetOrdenFabricacion.AsNoTracking()
+                             where of.NNuIdOF == NNuIdOF
+                             select new
+                             {
+                                 of.DocNum,
+                                 of.ItemCode,
+                                 of.ItemName,
+                             }).ToList();
+
+
+
+            string ItemCode = detalleOF.Count() > 0 && detalleOF != null ? detalleOF.FirstOrDefault().ItemCode : "";
+            string ItemName = detalleOF.Count() > 0 && detalleOF != null ? detalleOF.FirstOrDefault().ItemName : "";
+
+            var list = (from of in db.TblProDetOrdenFabricacion.AsNoTracking()
+                        join cab in db.TblPrCabRequisicion.AsNoTracking() on of.NNuIdOF equals cab.NNuIdOF
+
+                        join borr in db.ZPLA_TRANS_BORR.AsNoTracking() on cab.DocEntryBorrador equals borr.DocEntry
+
+                        join det in db.TblPrDetRequisicion.AsNoTracking() on cab.NNuIdRequisicion equals det.NNuIdRequisicion
+                        where of.ItemCode == ItemCode && cab.CCeRequisicion == "A" && borr.DocNumProd > 0
+                        && cab.CTpRequisicion == "TREQCOM"
+                        group det by new
+                        {
+                            cab.NNuIdRequisicion,
+                            of.DocNum,
+                            cab.DFxDcoumento,
+                            //cab.NVtKgParada,
+                        }
+                      into grp
+                        select new
+                        {
+                            grp.Key.NNuIdRequisicion,
+                            grp.Key.DocNum,
+                            grp.Key.DFxDcoumento,
+                            //grp.Key.NVtKgParada,
+                            TotUni = grp.Sum(x => x.NNuCantRequerida)
+                        }
+                      ).Distinct().ToList();
+
+            var list2 = (from pad in list
+                         orderby pad.NNuIdRequisicion descending
+                         select new
+                         {
+                             pad.NNuIdRequisicion,
+                             pad.DocNum,
+                             pad.DFxDcoumento,
+                             //pad.NVtKgParada,
+                             NVtTotUni = pad.TotUni,
+                             ListDetReqCom = GetDetRequisicionCom(pad.NNuIdRequisicion)
+                         }
+                         ).ToList();
+
+            return Json(new { list = list2, ItemCode, ItemName }, JsonRequestBehavior.AllowGet);
+
+        }
+
+        [HttpGet]
+        public JsonResult ImportReqCom(string strReq)
+        {
+
+            string strReqs = strReq != "" ? strReq.Substring(0, strReq.Length - 1) : "";
+            var listReq = strReqs.Split(',').Select(Int32.Parse).ToList();
+
+            using (PrometeoEntities db = new PrometeoEntities())
+            {
+                var tblReqCom = (from det in db.ZPLA_DETALLE_REQ_DEV_LIQ_COM.AsNoTracking()
+                              where listReq.Contains(det.NNuIdRequisicion) && det.NNuTotal > 0
+                              orderby det.NNuIdRequisicion, det.LineNum
+                              select new
+                              {
+                                  det.NNuIdRequisicion,
+                                  LineNumIdReq = det.LineNum,
+                                  det.ItemCode,
+                                  Articulo = det.ItemName,
+                                  det.NNuTotal
+                              }
+                              ).ToList();
+
+                return Json(new { tblReqCom }, JsonRequestBehavior.AllowGet);
+            }
+        }
 
         private dynamic GeneraDetDevolucion(int? NNuIdReciboCorte
             , int? NNuIdRequisicion, int? NNuIdOF, string CTpDevolucion
@@ -515,6 +731,9 @@ namespace wAppPrometeoV2.Controllers
                     NNuPorDistribucion = double.Parse(data["NNuPorDist"].ToString()),
                     NNuCantDevolucion = double.Parse(data["NNuDevolucion"].ToString()),
                     NVtCantDevolucion = double.Parse(data["NVtDevolucion"].ToString()),
+                    NVtRequisicion = double.Parse(data["NVtRequisicion"].ToString()),
+                    NVtDevolucion = double.Parse(data["NVtDevolucion"].ToString()),
+                    NVtSaldoDevolucion = double.Parse(data["NVtSaldoDevolucion"].ToString())
                 });
 
 
@@ -600,6 +819,10 @@ namespace wAppPrometeoV2.Controllers
 
    
             var detsReq = (from det in db.ZPLA_DETA_REQUISICION.AsNoTracking()
+                           join sal in db.ZPLA_DETALLE_REQ_DEV_LIQ.AsNoTracking()
+
+                           on new { X1 = det.IdReq, X2 = det.LineNumDet } equals new { X1 = sal.NNuIdRequisicion, X2 = sal.LineNum }
+
                            where det.IdReq == NNuIdRequisicion
                             && det.CTpRequisicion == "TREQMA"
                            orderby det.LineNumDet
@@ -610,12 +833,15 @@ namespace wAppPrometeoV2.Controllers
                                ItemCode = det.ItemCodeDet,
                                ItemName = det.ItemNameDet,
                                NNuCantBase = det.CantBase,
-                               NNuCantRequerida = det.CantReq,
+                               //NNuCantRequerida = det.CantReq,
+                               NNuCantRequerida = sal.NNuTotal,
                                CantDist = 0,
                                NNuPorDistribucion = 0,
                                NNuCantDevolucion = 0,
-                               NNuKgCorte = det.CantReq,
-                               NVtCantDevolucion = det.CantReq,
+                               //NNuKgCorte = det.CantReq,
+                               //NVtCantDevolucion = det.CantReq,
+                               NNuKgCorte = sal.NNuTotal,
+                               NVtCantDevolucion = sal.NNuTotal,
                                CantDevPigTolva = 0,
                                LineNumReqRef = det.LineNumDet,
                                LineNumReciboCorteRef = 0 ,
@@ -858,11 +1084,28 @@ namespace wAppPrometeoV2.Controllers
                     }
                 }
 
+                string ItemNameOF = db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == cabDevolucion.NNuIdOF).FirstOrDefault().ItemName;
+
+                var lstTotRemarks = (from det in detDevolucion
+                                     group det by new
+                                     {
+                                         det.NNuIdDevolucion
+                                     }
+                                     into grp
+                                     select new
+                                     {
+                                         NVtKgPig = grp.Sum(x => x.NVtCantDevolucion),
+                                         NVtKgSinPig = grp.Sum(x => x.NVtKgCorteDev),
+                                         NVtTotalLine = grp.Sum(x => x.NVtTotalLine)
+                                     }
+                                    ).FirstOrDefault();
+
                 long iSecDevolucion = GetSecuencia();
 
                 switch (CTpTransDev)
                 {
                     case "DEV_REQ":
+                    case "DEV_COM":
                         //Genera Transferencia
                         if (GenerarTransSap(cabDevolucion, detDevolucion, username))
                         {
@@ -900,7 +1143,7 @@ namespace wAppPrometeoV2.Controllers
                     case "DEV_RC1":
                     case "DEV_RC3":
 
-                        if (GeneraSalidaMercancia(cabDevolucion, detDevolucion, username))
+                        if (GeneraSalidaMercancia(cabDevolucion, detDevolucion, username, ItemNameOF, lstTotRemarks))
                         {
                             cabDevolucion.DocEntryEM = 0;
                             cabDevolucion.DocEntryTrans = 0;
@@ -920,7 +1163,8 @@ namespace wAppPrometeoV2.Controllers
                 if (string.IsNullOrEmpty(strResult))
                 {
                     cabDevolucion.CTxComentarios = cabDevolucion.CTxComentarios != null ? cabDevolucion.CTxComentarios : "";
-                    cabDevolucion.Remarks = cabDevolucion.Remarks ?? "";
+                    //cabDevolucion.Remarks = cabDevolucion.Remarks ?? "";
+                    cabDevolucion.Remarks = cabDevolucion.Remarks + "; Artículo OF: " + ItemNameOF + "; Total Kg Pigmentado: " + Math.Round(lstTotRemarks.NVtKgPig, 2).ToString() + "; Total Kg No Pigmentado: " + Math.Round(lstTotRemarks.NVtKgSinPig, 2).ToString() + "; Total Devolución: " + Math.Round(lstTotRemarks.NVtTotalLine, 2).ToString();
 
                     if (cabDevolucion.NNuIdDevolucion == 0)
                     {
@@ -975,14 +1219,23 @@ namespace wAppPrometeoV2.Controllers
                         string sQuery = string.Empty;
 
                         sQuery = string.Concat("Declare @valor varchar(300) ");
-
                         sQuery = string.Concat(sQuery, "exec sptPrDevolucion ");
                         sQuery = string.Concat(sQuery, "   @TblPrCabDevolucion ");
                         sQuery = string.Concat(sQuery, " , @TblPrDetDevolucion ");
                         sQuery = string.Concat(sQuery, " , @TblPrDetCorteRequisicion ");
-
                         sQuery = string.Concat(sQuery, " , @Result = @valor OUTPUT ");
                         sQuery = string.Concat(sQuery, " select @valor ");
+
+                        //decimal f = detDevolucion.Sum(x => x.NVtKgCorteDev);
+
+                        var KgPig = (from det in detDevolucion
+                                     select new
+                                     {
+                                         KgPig = Math.Round(det.NVtCantDevolucion,2),
+                                         KgNoPig = Math.Round(det.NVtKgCorteDev,2)
+                                     }
+                                     ).ToList();
+                                    
 
                         using (SqlCommand cmd = new SqlCommand(sQuery, con))
                         {
@@ -994,6 +1247,10 @@ namespace wAppPrometeoV2.Controllers
                                 cabDevolucion.CTpTransDev = CTpTransDev,
                                 cabDevolucion.WhsCodeOrigen,
                                 cabDevolucion.WhsCodeDestino,
+
+                                KgPig.Sum(x => x.KgPig),
+                                KgPig.Sum(x => x.KgNoPig),
+
                                 cabDevolucion.NVtDevolucion,
                                 cabDevolucion.DFxDevolucion,
                                 cabDevolucion.DFxContabilizacion,
@@ -1025,20 +1282,22 @@ namespace wAppPrometeoV2.Controllers
                                 DetDevolucion.Rows.Add(
                                     cabDevolucion.NNuIdDevolucion,
                                     iRow, 
-                                    item.CTpRegistro, 
-                                    item.ItemCode, 
-                                    item.ItemName, 
-                                    item.NNuCantBase, 
+                                    item.CTpRegistro,
+                                    item.ItemCode,
+                                    item.ItemName,
+                                    item.NNuCantUnDevolucion,
+                                    item.NNuCantBase,
                                     item.NNuCantRequerida,
                                     item.NNuPorDevolucion,
                                     item.NVtCantDevolucion,
                                     item.NVtKgCorteDev,
                                     item.NVtTotalLine,
                                     item.CCeDetDevolucion,
-                                    item.LineNumReqRef, 
+                                    item.LineNumReqRef,
                                     item.NNuIdReqRef,
                                     item.LineNumReciboCorteRef,
-                                    item.NNuIdReciboCorteRef );
+                                    item.NNuIdReciboCorteRef
+                                    );
 
                                 iRow++;
                             }
@@ -1127,6 +1386,9 @@ namespace wAppPrometeoV2.Controllers
                     }
                     else
                     {
+                        if (Globals.otherCompany.InTransaction == true) {
+                            Globals.otherCompany.EndTransaction(BoWfTransOpt.wf_RollBack);
+                        }
                         bResult = false;
                         strResult = resultProc;
                     }
@@ -1166,7 +1428,7 @@ namespace wAppPrometeoV2.Controllers
 
         }
 
-        public bool GeneraSalidaMercancia(TblPrCabDevolucion objCabDev, List<TblPrDetDevolucion> listDet, string username)
+        public bool GeneraSalidaMercancia(TblPrCabDevolucion objCabDev, List<TblPrDetDevolucion> listDet, string username, string ItemNameOF, dynamic lstTotRemarks)
         {
             //PrometeoAdminEntities dbAdmin = new PrometeoAdminEntities();
             //string passwnc = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CTxClaveSAP;
@@ -1184,9 +1446,27 @@ namespace wAppPrometeoV2.Controllers
                 Documents opSalidas = Globals.otherCompany.GetBusinessObject(BoObjectTypes.oInventoryGenExit);
                 //opSalidas.Series = 26;
 
+                //var lstTotRemarks = (from det in listDet
+                //                     group det by new
+                //                     {
+                //                         det.NNuIdDevolucion
+                //                     }
+                //                     into grp
+                //                     select new
+                //                     {
+                //                         NVtKgPig = grp.Sum(x => x.NVtCantDevolucion),
+                //                         NVtKgSinPig = grp.Sum(x => x.NVtKgCorteDev),
+                //                         NVtTotalLine = grp.Sum(x => x.NVtTotalLine)
+                //                     }
+                //                    ).FirstOrDefault();
+
                 opSalidas.DocDate = DateTime.Parse(objCabDev.DFxDevolucion.ToString());
                 opSalidas.TaxDate = DateTime.Parse(objCabDev.DFxContabilizacion.ToString());
-                opSalidas.Comments = objCabDev.Remarks;
+
+                //opSalidas.Comments = objCabDev.Remarks;
+                //string a = objCabDev.Remarks + ". Artículo OF: " + ItemNameOF + ". Total Kg Pigmentado: " + Math.Round(lstTotRemarks.NVtKgPig, 2).ToString() + ". Total Kg No Pigmentado: " + Math.Round(lstTotRemarks.NVtKgSinPig, 2).ToString() + ". Total Devolución: " + Math.Round(lstTotRemarks.NVtTotalLine, 2).ToString();
+                opSalidas.Comments = objCabDev.Remarks + "; Artículo OF: " + ItemNameOF + "; Total Kg Pigmentado: " + Math.Round(lstTotRemarks.NVtKgPig,2).ToString() + "; Total Kg No Pigmentado: " + Math.Round(lstTotRemarks.NVtKgSinPig, 2).ToString() + "; Total Devolución: " + Math.Round(lstTotRemarks.NVtTotalLine, 2).ToString();
+
                 opSalidas.UserFields.Fields.Item("U_NUM_ORDEN_FABRICACION").Value = objOF.DocNum.ToString();
                 opSalidas.UserFields.Fields.Item("U_TRANS_SAP").Value = "NO";
 
@@ -1196,7 +1476,8 @@ namespace wAppPrometeoV2.Controllers
                     if (i > 0) { opSalidas.Lines.Add(); }
                     opSalidas.Lines.ItemCode = item.ItemCode;
                     opSalidas.Lines.ItemDescription = item.ItemName;
-                    opSalidas.Lines.WarehouseCode = objCabDev.WhsCodeDestino;
+                    //opSalidas.Lines.WarehouseCode = objCabDev.WhsCodeDestino;
+                    opSalidas.Lines.WarehouseCode = objCabDev.WhsCodeOrigen;
 
                     if (item.NVtTotalLine > 0) {
                         opSalidas.Lines.Quantity = Convert.ToDouble(item.NVtTotalLine);
@@ -1210,8 +1491,9 @@ namespace wAppPrometeoV2.Controllers
                 opSalidas.Document_ApprovalRequests.SetCurrentLine(0);
 
                 string RemarkApproval = string.Empty;
-     
-                RemarkApproval = string.Concat("Enviado desde Prometeo: ", objCabDev.Remarks);
+
+                //RemarkApproval = string.Concat("Salida generada por Prometeo: ", objCabDev.Remarks);
+                RemarkApproval = opSalidas.Comments;
                 opSalidas.Document_ApprovalRequests.Remarks = RemarkApproval;
 
                 int error = 0;
@@ -1643,17 +1925,62 @@ namespace wAppPrometeoV2.Controllers
     private dynamic GetDetRequisicion(int NNuIdRequisicion)
     {
 
-        var ListDetReq = (from det in db.TblPrDetRequisicion.AsNoTracking()
+            //var ListDetReq = (from det in db.TblPrDetRequisicion.AsNoTracking()
+            //                    where det.NNuIdRequisicion == NNuIdRequisicion
+            //                    orderby det.LineNum
+            //                    select new
+            //                    {
+            //                        CodArt = det.ItemCode,
+            //                        NomArt = det.ItemName,
+            //                        det.NNuParada,
+            //                        det.NNuCantBase,
+            //                        det.NNuSacos,
+            //                        det.NNuCantRequerida
+            //                    }
+            //                    ).ToList();
+
+            var ListDetReq = (from det in db.TblPrDetRequisicion.AsNoTracking()
+                              join sal in db.ZPLA_DETALLE_REQ_DEV_LIQ.AsNoTracking()
+                              on new { X1 = det.NNuIdRequisicion, X2 = det.LineNum } equals new { X1 = sal.NNuIdRequisicion, X2 = sal.LineNum }
+                              where det.NNuIdRequisicion == NNuIdRequisicion
+                              orderby det.LineNum
+                              select new
+                              {
+                                  CodArt = det.ItemCode,
+                                  NomArt = det.ItemName,
+                                  det.NNuParada,
+                                  det.NNuCantBase,
+                                  det.NNuSacos,
+                                  det.NNuCantRequerida,
+                                  sal.NNuKgDevolucion,
+                                  sal.NNuKgTotCorte,
+                                  sal.NNuKgLiquidacion,
+                                  Total = sal.NNuTotal
+
+                              }
+                            ).ToList();
+
+            return ListDetReq;
+    }
+
+    private dynamic GetDetRequisicionCom(int NNuIdRequisicion)
+    {
+
+        var ListDetReq = (from det in db.ZPLA_DETALLE_REQ_DEV_LIQ_COM.AsNoTracking()
                             where det.NNuIdRequisicion == NNuIdRequisicion
                             orderby det.LineNum
                             select new
                             {
                                 CodArt = det.ItemCode,
                                 NomArt = det.ItemName,
-                                det.NNuParada,
-                                det.NNuCantBase,
-                                det.NNuSacos,
-                                det.NNuCantRequerida
+                                //det.NNuParada,
+                                //det.NNuCantBase,
+                                //det.NNuSacos,
+                                det.NNuUnidRequisicion,
+                                det.NNuUnidDevolucion,
+                                det.NNuUnidLiquidacion,
+                                //NNuDisp = det.NNuUnidRequisicion - det.NNuUnidDevolucion
+                                NNuDisp = det.NNuTotal
                             }
                             ).ToList();
 

@@ -46,6 +46,10 @@ namespace wAppPrometeoV2.Models
         public int LineNumReciboCorteRef { get; set; }
         public int NNuIdReciboCorteRef { get; set; }
 
+        public double NVtRequisicion { get; set; }
+        public double NVtDevolucion { get; set; }
+        public double NVtSaldoDevolucion { get; set; }
+
         public TblPrCabDevolucion tblPrCabDevolucion { get; set; }
         public TblPrDetDevolucion TblPrDetDevolucion { get; set; }
 

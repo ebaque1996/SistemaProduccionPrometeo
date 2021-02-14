@@ -101,7 +101,7 @@
     <Reference Include="PresentationCore" />
     <Reference Include="Prometeo, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>G:\Mi unidad\Desarrollo\componentes\Prometeo.dll</HintPath>
+      <HintPath>C:\Users\ebaque\Downloads\Prometeo.dll</HintPath>
     </Reference>
     <Reference Include="Sap.Data.Hana.v4.5, Version=1.0.120.0, Culture=neutral, PublicKeyToken=0326b8ea63db4bc4, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -295,6 +295,7 @@
     </Compile>
     <Compile Include="Models\AccountViewModels.cs" />
     <Compile Include="Models\ActiviadesProduccion.cs" />
+    <Compile Include="Models\DetMatCompLiquidacionModel.cs" />
     <Compile Include="Models\DevolucionModel.cs" />
     <Compile Include="Models\EmpleadoProduccion.cs" />
     <Compile Include="Models\HtmlResponseModel.cs" />
@@ -753,6 +754,7 @@
     <Content Include="Scripts\ActProduccion_Mant.js" />
     <Content Include="Scripts\DefinicionesGenerales.js" />
     <Content Include="Scripts\Devolucion.js" />
+    <Content Include="Scripts\GeneraLiquidacionSAP.js" />
     <Content Include="Scripts\GetIp.js" />
     <Content Include="Scripts\jquery.inputmask.bundle.js" />
     <Content Include="Scripts\jquery.mask.js" />
@@ -1120,6 +1122,9 @@
     <Content Include="Views\Partial\Liquidacion\_ImportRec.cshtml" />
     <Content Include="Views\Devolucion\Index.cshtml" />
     <Content Include="Views\Liquidacion\LiquidacionSAP.cshtml" />
+    <Content Include="Views\Partial\Devolucion\_ImportDetReqCom.cshtml" />
+    <Content Include="Views\Partial\Liquidacion\_ImportMatCom.cshtml" />
+    <Content Include="Views\Partial\ReciboCorte\_ImportDetReq.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

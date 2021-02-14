@@ -221,7 +221,7 @@
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" id="txtIdCorte" placeholder="Id Corte" disabled />
                                     <input type="text" id="txtIdRC2" hidden />
-                                    <input type="text" id="txtPant" hidden />
+                                    @*<input type="text" id="txtPant" hidden />*@
                                 </div>
                             </div>
                         </div>
@@ -363,6 +363,8 @@
                             <table id="tblDetCor" class="display" style="width:100%">
                                 <thead>
                                     <tr>
+                                        <th>Id Req</th>
+                                        <th>LineNum Req</th>
                                         <th>ItemCode</th>
                                         <th>ItemName</th>
                                         <th>Kg.</th>
@@ -372,7 +374,7 @@
 
                                 <tfoot>
                                     <tr>
-                                        <th colspan="2" style="text-align:right">Total:</th>
+                                        <th colspan="4" style="text-align:right">Total:</th>
                                         <th></th>
                                     </tr>
                                 </tfoot>
@@ -430,8 +432,8 @@
 
 <script>
     $(document).ready(function () {
-        $('#txtPant').val('Corte');
-
+        //$('#txtPant').val('Corte');
+        loadDetsCor();
         $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
         $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true, 'min': 0 });
 
@@ -543,6 +545,9 @@
 
         var temp = $('#tblConsOF').DataTable().row($(this).parents('tr')).data();
 
+        var tableDetCor = $('#tblDetCor').DataTable();
+        tableDetCor.clear().draw();
+
         $.ajax({
             type: "GET",
             url: "/ReciboCorte/GetCortesAndReq",
@@ -571,7 +576,7 @@
                 $('#txtSelectPigm').select2('data', null);
                 $('#txtPigm').val(null);
 
-                loadDetsCor(data.detallesReq);
+                //loadDetsCor(data.detallesReq);
 
                 $('.clsBoxCortes, .clsBoxDet, .clsBoxDetPig').show(100);
 
@@ -611,7 +616,28 @@
                 var fechaContab = moment(data.cabCor.DFxContabilizacion).format('YYYY-MM-DD');
                 document.getElementById('txtFechaContab').value = fechaContab;
 
-                loadDetsCor(data.detsCor);
+                //loadDetsCor(data.detsCor);
+
+
+
+                var tableDetReq = $('#tblDetCor').DataTable();
+                //var tableDetCor = $('#tblDetCor').DataTable();
+                tableDetReq.clear().draw();
+
+                $.each(data.detsCor, function (index, value) {
+                    tableDetReq.row.add({
+                        "NNuIdRequisicion": value.NNuIdRequisicion,
+                        "LineNumIdReq": value.LineNumIdReq,
+                        "ItemCode": value.ItemCode,
+                        "ItemName": value.ItemName,
+                        "Kg": value.Kg
+                    }).draw(false);
+
+                });
+
+
+
+
                 loadDetPig(data.detsPig);
 
             }
@@ -646,7 +672,16 @@
                             if (data.bResultado) {
                                 swal("Saved", data.Message, "success");
                                 loadCortes(data.cortes);
-                                loadDetsCor(data.detallesReq);
+                                //loadDetsCor(/*data.detallesReq*/);
+
+                                var tblDetPig = $('#tblDetPig').DataTable();
+                                tblDetPig.clear().draw();
+
+                                var tableDetCor = $('#tblDetCor').DataTable();
+                                tableDetCor.clear().draw();
+
+                                //var tableDetCor = $('#tblDetCor').DataTable();
+                                //tableDetCor.clear().draw();
 
                                 $("#txtIdCorte").val(data.idCorte);
                                 $('#txtIdRC2').val(0);
@@ -706,7 +741,7 @@
 
         $.ajax({
             type: 'GET',
-            url: "/Requisicion/GetReqModal",
+            url: "/ReciboCorte/GetReqModal",
             data: { NNuIdOF: document.getElementById("txtNNuIdOf").value/*, CDsOrigen: 'Corte'*/ },
             dataType: 'html',
 
@@ -741,13 +776,15 @@
             return;
         }
 
-        if (document.getElementById('txtKgPig').value <= 0) {
-            msg = 'Debe ingresar un valor de Kg pigmentado mayor a cero';
-            toastr.error(msg, 'Recibo de Corte');
-            return;
-        }
-
+        //if (document.getElementById('txtKgPig').value <= 0) {
+        //    msg = 'Debe ingresar un valor de Kg pigmentado mayor a cero';
+        //    toastr.error(msg, 'Recibo de Corte');
+        //    return;
+        //}
+        
         var table = $('#tblDetPig').DataTable();
+        //var dataPig = table.rows().data();
+
 
         var counter2 = table.rows().count();
         counter2 = counter2 + 1;
@@ -759,11 +796,72 @@
             "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
         }).draw(false);
 
+
+
+
+        $.ajax({
+            type: "GET",
+            url: "/ReciboCorte/GetDetReq",
+            dataType: "json",
+            data: { NNuIdRequisicion: $('#txtIdReq').val() },
+            success: function (data) {
+
+                var tableDetReq = $('#tblDetCor').DataTable();
+                //var countDetReq = tableDetReq.rows().count();
+                //countDetReq = countDetReq + 1;
+
+                $.each(data.detallesReq, function (index, value) {
+                    tableDetReq.row.add({
+                        "NNuIdRequisicion": value.NNuIdRequisicion,
+                        "LineNumIdReq": value.LineNum,
+                        "ItemCode": value.ItemCode,
+                        "ItemName": value.ItemName,
+                        "Kg": value.Kg
+                    }).draw(false);
+
+                });
+
+                
+                
+                //loadDetsCor(data.detallesReq);
+
+
+            }
+        });
+
+
+
+
         resetDetPig();
+        
+
     });
 
     //remover fila Det Pig
     $('#tblDetPig').on('click', 'button', function () {
+
+        
+        var tableDetCor = $('#tblDetCor').DataTable();
+        var temp = $('#tblDetPig').DataTable().row($(this).parents('tr')).data();
+        var dataDetCor = tableDetCor.rows().data();
+
+        tableDetCor.clear().draw();
+
+        dataDetCor.each(function (value, index) {
+            if (value.NNuIdRequisicion != temp.IdReq) {
+                tableDetCor.row.add({
+                    "NNuIdRequisicion": value.NNuIdRequisicion,
+                    "LineNumIdReq": value.LineNumIdReq,
+                    "ItemCode": value.ItemCode,
+                    "ItemName": value.ItemName,
+                    "Kg": value.Kg
+                }).draw(false);
+            }
+            
+        });
+        
+
+
         var table = $('#tblDetPig').DataTable();
         var row = $(this).parents('tr');
 
@@ -812,8 +910,15 @@
                 value.Kg = 0;
             }
 
+            //{ "data": "NNuIdRequisicion", "className": 'NNuIdRequisicion', "title": "Id Req" },
+            //{ "data": "LineNumIdReq", "className": 'LineNumIdReq', "title": "LineNum Req" },
+
             var objDet = {};
             objDet.NNuIdReciboCorte = $('#txtIdRC2').val();
+
+            objDet.NNuIdRequisicion = value.NNuIdRequisicion;
+            objDet.NNuLineNumReq = value.LineNumIdReq;
+
             objDet.ItemCode = value.ItemCode;
             objDet.ItemName = value.ItemName;
             objDet.NNuKgCorte = value.Kg;
@@ -925,20 +1030,24 @@
         });
     }
 
-    function loadDetsCor(detsCor) {
+    function loadDetsCor(/*detsCor*/) {
 
         $('#tblDetCor').DataTable().destroy();
 
         $('#tblDetCor').DataTable({
-            "order": [[1, "asc"]],
+            "order": [[0, "asc"], [1, "asc"]],
             orderable: false,
             retrieve: true,
             searching: true,
             scrollCollapse: false,
             fixedColumns: true,
             paging: false,
-            "data": detsCor,
+            //"data": detsCor,
             "columns": [
+
+                { "data": "NNuIdRequisicion", "className": 'NNuIdRequisicion', "title": "Id Req" },
+                { "data": "LineNumIdReq", "className": 'LineNumIdReq', "title": "LineNum Req" },
+
                 { "data": "ItemCode", "className": 'ItemCode', "title": "ItemCode" },
                 { "data": "ItemName", "className": 'ItemName', "title": "ItemName" },
                 {
@@ -980,11 +1089,11 @@
                 };
 
                 // Total over all pages
-                total2 = api.column(2).data().reduce(function (a, b) {
+                total2 = api.column(4).data().reduce(function (a, b) {
                     return intVal(a) + intVal(b);
                 }, 0);
 
-                $(api.column(2).footer()).html((total2).toFixed(2));
+                $(api.column(4).footer()).html((total2).toFixed(2));
                 $("#txtTotalDet").val(total2);
 
                 //var KgPig = ($("#txtKgPig").val()).split(',').join('') != '' ? parseFloat(($("#txtKgPig").val()).split(',').join('')) : 0;

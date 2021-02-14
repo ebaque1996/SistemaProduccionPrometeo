@@ -31,15 +31,25 @@
                             <th></th>
                         </tr>
                     </thead>
+
+                    <tbody>
+
+                    <tfoot>
+                        <tr>
+                            @*<th colspan="4" style="text-align:right">Total:</th>*@
+                            <th></th>
+                        </tr>
+                    </tfoot>
+
                 </table>
             </div>
         </div>
     </div>
 
-    <div class="row">
+    @*<div class="row">
         <label>Total: </label>
         <label id="lblTotal"></label>
-    </div>
+    </div>*@
 
     <div class="row">
         <input type="button" class="btn btn-primary" id="btnGrabarModal" value="Grabar" />
@@ -55,17 +65,20 @@
     $(document).ready(function () {
         var model = '@Html.Raw(Json.Encode(Model))';
         var data = JSON.parse(model);
+        loadDetCom();
         var table = $('#example6').DataTable();
 
         $.each(data, function (index, value) {           
-            table.row.add([
-                value.NNuKgRep,
-                '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria-hidden="true"></i></button>'
-            ]).draw(false);
+            table.row.add({
+                //value.NNuKgRep,
+                //'<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria-hidden="true"></i></button>'
+                "KgBase": value.NNuKgRep,
+                "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria-hidden="true"></i></button>'
+            }).draw(false);
             total = total + value.NNuKgRep;
         });
 
-        $("#lblTotal").text(total)
+        //$("#lblTotal").text(total)
     });
 
     $('#btnAgregar').on('click', function () {
@@ -81,13 +94,14 @@
         if (esvalido) {
             var table = $('#example6').DataTable();
 
-            table.row.add([
-                $('#txtKgRepModal').val(),
-                '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria-hidden="true"></i></button>'
-            ]).draw(false);
+            table.row.add({
+                "KgBase": $('#txtKgRepModal').val(),
+                "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria-hidden="true"></i></button>'
+            }).draw(false);
 
-            total = total + parseInt($('#txtKgRepModal').val());
-            $("#lblTotal").text(total)
+            //total = total + parseInt($('#txtKgRepModal').val());
+            //total = total + parseFloat($('#txtKgRepModal').val());
+            //$("#lblTotal").text(total)
 
             $('#txtKgRepModal').val("");
             
@@ -114,8 +128,8 @@
                 .draw();
         }
 
-        total = total - parseInt(temp[0]);
-        $("#lblTotal").text(total)
+        //total = total - parseInt(temp[0]);
+        //$("#lblTotal").text(total)
 
     });
 
@@ -129,7 +143,8 @@
             var recib = {};
             recib.NNuIdRecibo = $('#lblNNuIdRecibo').text();
             recib.NNuIdOF = $('#lblNNuIdOF').text();
-            recib.NNuKgRep = value[0];
+            //recib.NNuKgRep = value[0];
+            recib.NNuKgRep = value.KgBase;
             data.push(recib);
         });
 
@@ -166,5 +181,58 @@
         });
 
     });
+
+
+
+
+
+    function loadDetCom(/*dets*/) {
+        $('#example6').DataTable().destroy();
+
+        $('#example6').DataTable({
+            "autoWidth": false,
+            "orderable": false,
+            "rowReorder": false,
+            "searching": false,
+            "paging": false,
+            //"width": "100%",
+            //"data": dets,
+            "columns": [
+                { "data": "KgBase", "className": 'KgBase', "title": "Kg", "orderable": false },
+
+                {
+                    "data": "btnElim", "className": 'btnElim', "title": "", "width": "5%", "orderable": false
+                    , "render": function (data, type, row) {
+                        return '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>';
+                    }
+                }
+            ],
+
+            "footerCallback": function (row, data, start, end, display) {
+                var api = this.api(), data;
+
+                // Remove the formatting to get integer data for summation
+                var intVal = function (i) {
+                    return typeof i === 'string' ?
+                        i.replace(/[\$,]/g, '') * 1 :
+                        typeof i === 'number' ?
+                            i : 0;
+                };
+
+                // Total over all pages
+                totalCant = api.column(0).data().reduce(function (a, b) {
+                    return intVal(a) + intVal(b);
+                }, 0);
+
+                // Update footer
+                $(api.column(0).footer()).html((totalCant).toFixed(2));
+            }
+           
+        });
+    }
+
+
+
+
 
 </script>

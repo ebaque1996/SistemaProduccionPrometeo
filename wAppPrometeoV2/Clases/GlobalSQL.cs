@@ -256,6 +256,38 @@ namespace wAppPrometeoV2.Clases
 
         }
 
+
+        public static void /*static*/ /*DataSet*/ UpdateLiq(int NNuIdLiquidacion, int DocEntryEP, int DocEntryRP, int DocNumEP, int DocNumRP)
+        {
+            DataSet dtsConsulta = new DataSet();
+            string ConnectionStringSQL = ConfigurationManager.ConnectionStrings["Prometeo"].ConnectionString;
+            SqlConnection conn = new SqlConnection(ConnectionStringSQL);
+            conn.Open();
+            InitializeSQL();
+
+            string sQuery = string.Empty;
+            sQuery = "update TblPrCabLiquidacion";
+            sQuery = sQuery + " set DocEntryEP = " + DocEntryEP.ToString();
+            sQuery = sQuery + ", DocEntryRP = " + DocEntryRP.ToString();
+            sQuery = sQuery + ", DocNumEP = " + DocNumEP.ToString();
+            sQuery = sQuery + ", DocNumRP = " + DocNumRP.ToString();
+
+            sQuery = sQuery + " where NNuIdLiquidacion = " + NNuIdLiquidacion.ToString();
+            //sQuery = sQuery + " AND T0.CCeRequisicion = 'A'";
+
+            GlobalSQL.objSQL.TraerValorEscalarSql(sQuery);
+
+            //SqlCommand cmd = new SqlCommand(sQuery, conn);
+            //SqlDataAdapter da = new SqlDataAdapter(cmd);
+            //da.Fill(dtsConsulta);
+
+            conn.Close();
+
+            //return dtsConsulta;
+
+        }
+
+
         public static dynamic GetDetRequisicionesOF(int NNuIdOF)
         {
             var detallesReq = (from cab in db.TblPrCabRequisicion.AsNoTracking()

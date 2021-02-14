@@ -2,14 +2,14 @@
 @using System.Web.Helpers
 @using Microsoft.AspNet.Identity
 
-@*@if (!Request.IsAuthenticated)
+@if (!Request.IsAuthenticated)
     {
         Response.Redirect("~/Account/Login");
-    }*@
+    }
 
 <script src="~/Scripts/GeneraLiquidacionSAP.js"></script>
-<h2> Generá Liquidaciones </h2>
-<p> Este proceso, genera Emisión de Producción</p>
+<h2> Generar Liquidaciones </h2>
+<p> Este proceso actualiza orden de fabricación y genera Emisión y Recibo de Producción</p>
 
 <div class="content">
     <div class="row">

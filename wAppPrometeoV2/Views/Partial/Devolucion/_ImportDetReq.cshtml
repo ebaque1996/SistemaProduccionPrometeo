@@ -46,6 +46,10 @@
                 <th>Fecha Doc</th>
                 <th>NVtKgParada</th>
                 <th>TotKgPed</th>
+                @*<th>Kg Dev</th>
+                <th>Kg Cor</th>
+                <th>Kg Liq</th>
+                <th>Tot</th>*@
             </tr>
         </thead>
     </table>
@@ -72,6 +76,12 @@
         jsonCad = jsonCad + '<th>Cant Base</th>';
         jsonCad = jsonCad + '<th>Sacos</th>';
         jsonCad = jsonCad + '<th>Cant Req</th>';
+
+        jsonCad = jsonCad + '<th>Kg Dev</th>';
+        jsonCad = jsonCad + '<th>Kg Cor</th>';
+        jsonCad = jsonCad + '<th>Kg Liq</th>';
+        jsonCad = jsonCad + '<th>Tot</th>';
+
         jsonCad = jsonCad + '</tr>';
         jsonCad = jsonCad + '</thead>';
 
@@ -87,6 +97,12 @@
             jsonCad = jsonCad + '<td>' + value.NNuCantBase + '</td>';
             jsonCad = jsonCad + '<td>' + value.NNuSacos + '</td>';
             jsonCad = jsonCad + '<td>' + value.NNuCantRequerida + '</td>';
+
+            jsonCad = jsonCad + '<td>' + value.NNuKgDevolucion + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuKgTotCorte + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuKgLiquidacion + '</td>';
+            jsonCad = jsonCad + '<td>' + value.Total + '</td>';
+
             jsonCad = jsonCad + '</tr>';
         });
 
@@ -140,10 +156,13 @@
 
                         { "data": "NVtKgParada", "className": 'NVtKgParada', "title": "Tot Kg Par", "orderable": false },
                         { "data": "TotKgPed", "className": 'TotKgPed', "title": "Tot Kg Ped", "orderable": false }
+
+                        //{ "data": "NNuKgDevolucion", "className": 'NNuKgDevolucion', "title": "Kg Dev", "orderable": false }
+                        //{ "data": "NNuKgTotCorte", "className": 'NNuKgTotCorte', "title": "Kg Cor", "orderable": false }
+                        //{ "data": "NNuKgLiquidacion", "className": 'NNuKgLiquidacion', "title": "Kg Liq", "orderable": false }
+                        //{ "data": "Total", "className": 'Total', "title": "Tot", "orderable": false }
                     ],
                 });
-
-
 
             }
         });
@@ -281,6 +300,12 @@
                                     }
                                 },
                                 //8
+                                {
+                                    "data": "null", "class": "NVtSaldoDevolucion", "title": "Saldo Devolución",
+                                    "render": function (data, type, row) {
+                                        return "0.00";
+                                    }
+                                },
                                 { "data": "LineNumReqRef", "class": "LineNumReqRef", "title": "LineNumReqRef" },
                                 //9
                                 { "data": "LineNumReciboCorteRef", "class": "LineNumReciboCorteRef", "title": "LineNumReciboCorteRef" },
@@ -288,7 +313,7 @@
                                 { "data": "NNuIdReciboCorteRef", "class": "NNuIdReciboCorteRef", "title": "NNuIdReciboCorteRef" }
 
                             ]
-                            , "columnDefs": [{ targets: [4,5,8,9,10] , visible: false }]
+                            , "columnDefs": [{ targets: [4,5,8,9,10,11] , visible: false }]
                             , "drawCallback": function (row, data) {
                                 $(".trackInput").on("change", function (row, data) {
 

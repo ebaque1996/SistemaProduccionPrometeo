@@ -45,6 +45,7 @@
                 <th>FechaContab</th>
                 <th>Turno</th>
                 <th>Unid Malas</th>
+                <th>Kg Malas</th>
                 <th>Unid Buenas</th>
                 <th>Unid Liq</th>
                 <th>Tot a Liq</th>
@@ -92,6 +93,7 @@
                         },
                         { "data": "CCiTurno", "className": 'CCiTurno', "title": "Turno", "orderable": false },
                         { "data": "NNuMalas", "className": 'NNuMalas', "title": "Unid Malas", "orderable": false },
+                        { "data": "NNuKilosUMalas", "className": 'NNuKilosUMalas', "title": "Kg Malas", "orderable": false },
                         { "data": "NNuBuenas", "className": 'NNuBuenas', "title": "Unid Buenas", "orderable": false },
                         { "data": "NNuUniLiq", "className": 'NNuUniLiq', "title": "Unid Liq", "orderable": false },
                         { "data": "NNuTotal", "className": 'NNuTotal', "title": "Tot a Liq", "orderable": false },
@@ -145,12 +147,17 @@
                         "DFxContabiliza": value.DFxContabiliza,
                         "CCiTurno": value.CCiTurno,
                         "UnidLiq": value.UnidLiq,
+
+                        "NNuUnMalas": value.NNuUnMalas,
+                        "NNuKilosUMalas": value.NNuKilosUMalas,
+                        
                         "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
                     }).draw(false);
 
                 });
 
                 $('#lista_productosModal2').modal('hide');
+                calcPesos();
             }).fail(function () {
                 alert("error");
             });

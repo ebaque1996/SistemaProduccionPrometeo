@@ -232,28 +232,27 @@
                         $('#txtWHOrCab').val(data.detallerecibocorte.WhsOrigen);
                         $('#txtWHDesCab').val(data.detallerecibocorte.WhsDestino);
 
-                        let CTpTransDev = '';
-
+                        //let CTpTransDev = '';
                     
-                        $("#DEV_REQ").css("display", "none");
-                        $("#DEV_RC1").css("display", "none");
-                        $("#DEV_RC2").css("display", "none");
-                        $("#DEV_RC3").css("display", "none");
+                        //$("#DEV_REQ").css("display", "none");
+                        //$("#DEV_RC1").css("display", "none");
+                        //$("#DEV_RC2").css("display", "none");
+                        //$("#DEV_RC3").css("display", "none");
 
-                        console.log("CTpTransDev");
+                        //console.log("CTpTransDev");
 
-                        if (data.detallerecibocorte.NVtSacos > 0 && data.detallerecibocorte.NVtPigmentado > 0) {
-                            CTpTransDev = 'DEV_RC1'; $("#DEV_RC1").css("display", "");
-                        }
-                        else if (data.detallerecibocorte.NVtSacos > 0 && data.detallerecibocorte.NVtPigmentado == 0) {
-                            CTpTransDev = 'DEV_RC2'; $("#DEV_RC2").css("display", "");
-                        }                  
-                        else if (data.detallerecibocorte.NVtSacos == 0 && data.detallerecibocorte.NVtPigmentado > 0)
-                        {
-                            CTpTransDev = 'DEV_RC3'; $("#DEV_RC3").css("display", "");
-                        }
+                        //if (data.detallerecibocorte.NVtSacos > 0 && data.detallerecibocorte.NVtPigmentado > 0) {
+                        //    CTpTransDev = 'DEV_RC1'; $("#DEV_RC1").css("display", "");
+                        //}
+                        //else if (data.detallerecibocorte.NVtSacos > 0 && data.detallerecibocorte.NVtPigmentado == 0) {
+                        //    CTpTransDev = 'DEV_RC2'; $("#DEV_RC2").css("display", "");
+                        //}                  
+                        //else if (data.detallerecibocorte.NVtSacos == 0 && data.detallerecibocorte.NVtPigmentado > 0)
+                        //{
+                        //    CTpTransDev = 'DEV_RC3'; $("#DEV_RC3").css("display", "");
+                        //}
                        
-                         $('#CTpTransDev').val(CTpTransDev); 
+                        // $('#CTpTransDev').val(CTpTransDev); 
 
                         $('#tblPrDetCorteRequisicion').DataTable().destroy();
 
@@ -271,7 +270,6 @@
                                     { "data": "NNuIdRequisicion", "className": 'NNuIdRequisicion', "title": "Id. Requisicion" },
                                     { "data": "CTpPigmento", "className": 'CTpPigmento  th.dt-center, td.dt-center', "title": "Tipo Pigmento" },
                                     {
-                                        //"data": "NVtPigmentado", "className": 'NVtKgPigmentado', "title": "Kg Pigmentado"
                                         "data": "NVtKgPigmentado", "className": 'NVtKgPigmentado', "title": "Kg Pigmentado"
                                         , "render": function (data, type, row) {
                                             $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
@@ -382,15 +380,19 @@
                                             $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
 
                                             var TotalLine = parseFloat(row.NNuKgCorte) + parseFloat(row.NNuCantDevolucion);
-                                            return TotalLine;
+                                            return TotalLine.toFixed(4);
                                         }
                                     },
+                                    { "data": "NVtSaldoDevolucion", "class": "NVtSaldoDevolucion", "title": "Saldo Devolución" },
                                     { "data": "LineNumReqRef", "class": "LineNumReqRef", "title": "LineNumReqRef" },
                                     { "data": "LineNumReciboCorteRef", "class": "LineNumReciboCorteRef", "title": "LineNumReciboCorteRef" },
                                     { "data": "NNuIdReciboCorteRef", "class": "NNuIdReciboCorteRef", "title": "NNuIdReciboCorteRef" }
                                     
                                 ],
-                               
+                                "columnDefs": [{
+                                    "targets": [9, 10, 11], "visible": false
+                                }],
+
                                 "drawCallback": function (row, data) {
                                     $(".trackInput").on("change", function (row, data) {
 

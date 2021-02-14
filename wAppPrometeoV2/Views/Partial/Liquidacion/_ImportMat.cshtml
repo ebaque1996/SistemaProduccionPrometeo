@@ -1,5 +1,4 @@
 ﻿
-
 <style>
     td.details-control {
         background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_open.png') no-repeat center center;
@@ -76,6 +75,11 @@
         jsonCad = jsonCad + '<th>Kg Req</th>';
 
         jsonCad = jsonCad + '<th>Kg Dev</th>';
+        jsonCad = jsonCad + '<th>Kg Cor No Pig</th>';
+
+        jsonCad = jsonCad + '<th>Kg Cor Pig</th>';
+        jsonCad = jsonCad + '<th>Tot Kg Cor</th>';
+
         jsonCad = jsonCad + '<th>Kg Liq</th>';
         jsonCad = jsonCad + '<th>Tot a Liq</th>';
 
@@ -90,10 +94,15 @@
             jsonCad = jsonCad + '<td>' + value.CodArt + '</td>';
             jsonCad = jsonCad + '<td>' + value.NomArt + '</td>';
            
-            jsonCad = jsonCad + '<td>' + value.NNuKgRequisicion + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuTotRequisicion + '</td>';
 
-            jsonCad = jsonCad + '<td>' + value.NNuKgDevolucion + '</td>';
-            jsonCad = jsonCad + '<td>' + value.NNuKgLiquidacion + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuTotDevolucion + '</td>';
+
+            jsonCad = jsonCad + '<td>' + value.NNuKgCorteNoPig + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuKgCortePig + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuTotCorte + '</td>';
+
+            jsonCad = jsonCad + '<td>' + value.NNuTotLiquidacion + '</td>';
             jsonCad = jsonCad + '<td>' + value.NNuTotal + '</td>';
 
             jsonCad = jsonCad + '</tr>';
@@ -143,7 +152,7 @@
                         },
 
                         { "data": "NVtKgParada", "className": 'NVtKgParada', "title": "Tot Kg Par", "orderable": false },
-                        { "data": "TotKgPed", "className": 'TotKgPed', "title": "Tot Kg Ped", "orderable": false },                     
+                        { "data": "TotKgPed", "className": 'TotKgPed', "title": "Kg Ped", "orderable": false },                     
                     ],
                 });
             }
@@ -201,6 +210,7 @@
                 });
                   
                 $('#lista_productosModal').modal('hide');
+                calcPesos();
             }).fail(function () {
                 alert("error");
             });

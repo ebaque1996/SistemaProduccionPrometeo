@@ -692,7 +692,7 @@ namespace wAppPrometeoV2.Controllers.Consulta
             switch(CTpReporte)
             {
                 case "St": NombreReporte = "rptProDetProgramacionDiaria.rpt"; break;
-                case "PER1": NombreReporte = "rptProDetProgramacionDiaria_Per1.rpt"; break;
+                case "PER1": NombreReporte = "rptProDetProgramacionDiariaPer1.rpt"; break;
             }
 
 
@@ -825,7 +825,7 @@ namespace wAppPrometeoV2.Controllers.Consulta
                 }
                 catch (Exception ex)
                 {
-
+                    Console.Write(ex.Message);
                     throw;
                 }
                 //Stream stream1 = rd.ExportToStream(formatType: ExportFormatType.PortableDocFormat);
@@ -844,10 +844,6 @@ namespace wAppPrometeoV2.Controllers.Consulta
                 //string filName = string.Concat("ProgramacionDiaria ", strDateNow, ".pdf");
 
                 //return File(stream1, "application/pdf", filName);
-
-
-
-
 
                 //BinaryReader stream1 = new BinaryReader(rd.ExportToStream(CrystalDecisions.Shared.ExportFormatType.PortableDocFormat));
                 //rd.Close();

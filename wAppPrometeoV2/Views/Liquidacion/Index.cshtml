@@ -54,6 +54,14 @@
                                 </div>
                             </div>
 
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-12">
+                                        <label class="form-control no-border" id="lblError">Nota: Las OF bloqueadas tienen requisiciones y devoluciones pendientes de crear, aprobar o rechazar. Favor revisar</label>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
 
                         <div class="col-md-6">
@@ -63,8 +71,9 @@
                                         <th>Id Liq</th>
                                         <th>Fecha Doc</th>
                                         <th>Fecha Cont</th>
-                                        <th>Un Liq</th>
-                                        <th>Kg Liq</th>
+                                        <th>Unid Liq (Rec)</th>
+                                        <th>Kg Liq (Req)</th>
+                                        <th>Unid Liq (Req)</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -73,6 +82,7 @@
                                 <tfoot>
                                     <tr>
                                         <th colspan="3" style="text-align:right">Total:</th>
+                                        <th></th>
                                         <th></th>
                                         <th></th>
                                         <th></th>
@@ -116,6 +126,17 @@
                                 </div>
                                 <div class="col-md-8">
                                     <input type="text" class="form-control" id="txtIdLiq" placeholder="Id Liq" disabled />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Cant Plan OF:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtCantPlan" placeholder="Cant Plan" disabled />
                                 </div>
                             </div>
                         </div>
@@ -371,31 +392,6 @@
                         </div>
                     </div>
 
-                    @*<div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <div class="col-md-4">
-                                        <label class="form-control no-border">Recibos a Liq:</label>
-                                    </div>
-                                    <div class="col-md-8">
-                                        <input type="text" id="txtSelectRecibos" />
-                                        <input type="text" id="txtRecibos" hidden />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <div class="col-md-4">
-                                        <label class="form-control no-border">Tot Unid a Liq:</label>
-                                    </div>
-                                    <div class="col-md-8">
-                                        <label class="form-control no-border" id="lblTotUnLiq"></label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>*@
-
                     <br />
 
                     <div class="row">
@@ -418,6 +414,10 @@
                                         <th>Fecha Contab</th>
                                         <th>Turno</th>
                                         <th>Unidades</th>
+
+                                        <th>Un Malas</th>
+                                        <th>Kg Malas</th>
+
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -428,11 +428,14 @@
                                         <th colspan="4" style="text-align:right">Total:</th>
                                         <th></th>
                                         <th></th>
+                                        <th></th>
                                     </tr>
                                 </tfoot>
 
                             </table>
                             <input type="text" id="txtTotUnidLiq" hidden />
+                            <input type="text" id="txtTotUnidMal" hidden />
+                            <input type="text" id="txtTotKgMal" hidden />
                         </div>
                     </div>
 
@@ -449,7 +452,7 @@
             <div class="box box-default collapsed-box" id="boxDet">
 
                 <div class="box-header with-border">
-                    <h3 class="box-title">Liquidación de Materiales</h3>
+                    <h3 class="box-title">Liquidación de Materia Prima</h3>
                     <div class="box-tools pull-right">
                         <!-- Collapse Button -->
                         <button type="button" class="btn btn-box-tool" data-widget="collapse" id="btnCollapseDet">
@@ -499,8 +502,7 @@
 
                     <div class="row">
                         <div class="col-md-12" style="display: flex; justify-content: space-between">
-                            @*<div><input type="button" class="btn btn-primary" id="btnAddRow" value="Agregar" /></div>*@
-                            <div><input type="button" class="btn btn-primary" id="btnImportMat" value="Importar Materiales" /></div>
+                            <div><input type="button" class="btn btn-primary" id="btnImportMat" value="Importar MP" /></div>
                         </div>
                     </div>
 
@@ -517,7 +519,7 @@
                                         <th>Line Num Req</th>
                                         <th>ItemCode</th>
                                         <th>Articulo</th>
-                                        <th>Kg Liq</th>
+                                        <th>Tot Liq</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -541,6 +543,66 @@
     </div>
 
 
+    
+        <div class="row">
+            <div class="col">
+                <div class="box box-default collapsed-box" id="boxDetComp">
+
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Liquidación de Materiales Complementarios</h3>
+                        <div class="box-tools pull-right">
+                            <!-- Collapse Button -->
+                            <button type="button" class="btn btn-box-tool" data-widget="collapse" id="btnCollapseDet">
+                                <i class="fa fa-minus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="box-body clsBoxDetComp">
+                        <br />
+
+                        <div class="row">
+                            <div class="col-md-12" style="display: flex; justify-content: space-between">
+                                <div><input type="button" class="btn btn-primary" id="btnImportMatCom" value="Importar Mat Comp." /></div>
+                            </div>
+                        </div>
+
+                        <br />
+                        <br />
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <table id="tblMatComp" class="table table-striped table-bordered dt-responsive nowrap">
+                                    <thead>
+                                        <tr>
+                                            <th>Line Num</th>
+                                            <th>Id Req</th>
+                                            <th>Line Num Req</th>
+                                            <th>ItemCode</th>
+                                            <th>Articulo</th>
+                                            <th>Unid Liq</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="5" style="text-align:right">Total:</th>
+                                            <th></th>
+                                            <th></th>
+                                        </tr>
+                                    </tfoot>
+
+                                </table>
+                                <input type="text" id="txtTotUnidCompLiq" hidden />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+
     <div class="row">
         <div class="col">
             <div class="box box-default">
@@ -558,7 +620,7 @@
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
-                    <h4 class="modal-title"> Requisiciones </h4>
+                    <h4 class="modal-title"> Requisiciones de MP </h4>
                 </div>
                 <div class="modal-body table-placeholder2"></div>
             </div>
@@ -580,6 +642,20 @@
         </div>
     </div>
 
+    <div class="modal fade" id="lista_productosModal3" tabindex="-1" role="dialog">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                        <h4 class="modal-title"> Requisiciones Mat Com. </h4>
+                    </div>
+                    <div class="modal-body table-placeholder4"></div>
+                </div>
+            </div>
+        </div>
+
 
 </div>
 
@@ -593,14 +669,6 @@
     });
 
     $("#txtSelectOFArt").on("select2-selecting", function (e) { document.getElementById('txtOFArt').value = e.val; });
-    //$("#txtSelectRecibos").on("select2-selecting", function (e) {
-    //    document.getElementById('txtRecibos').value = e.val;
-    //    $('#lblTotUnLiq').text(parseFloat(parseFloat($('#lblTotUnLiq').text()) + e.object.NNuCantBuenas).toFixed(2));
-    //});
-
-    //$("#txtSelectRecibos").on("select2-removing", function (e) {
-    //    $('#lblTotUnLiq').text(parseFloat(parseFloat($('#lblTotUnLiq').text()) - e.choice.NNuCantBuenas).toFixed(2));
-    //});
 
     $('#txtSelectOFArt').select2({
         width: '100%',
@@ -627,32 +695,6 @@
         escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
     });
 
-    //$('#txtSelectRecibos').select2({
-    //    width: '100%',
-    //    allowClear: true,
-    //    //minimumInputLength: 3,
-    //    multiple: true,
-    //    placeholder: "Id Recibo | Fecha contab | Turno | Buenas | Malas",
-
-    //    ajax: {
-    //        url: '/Liquidacion/GetRecibos',
-    //        dataType: 'json',
-
-    //        data: function (term, page) {
-    //            return {
-    //                q: term, NNuIdOF: $("#txtOFArt").val() // search term
-    //            };
-    //        },
-    //        results: function (data, page) { // parse the results into the format expected by Select2.
-    //            // since we are using custom formatting functions we do not need to alter the remote JSON data
-    //            return { results: data.items };
-    //        },
-    //        cache: true
-    //    },
-    //    dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
-    //    escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
-    //});
-
     $('#txtSelectOFArt').on("change", function (e) {
         loadDetalle();
     });
@@ -668,6 +710,26 @@
         }).done(function (response) {
             $('.table-placeholder2').html(response);
             $('#lista_productosModal').modal('show');
+        }
+        ).fail(function () {
+            alert("error");
+            });
+
+        //calcPesos();
+
+    });
+
+    $('#btnImportMatCom').on('click', function () {
+
+        $.ajax({
+            type: 'GET',
+            url: "/Liquidacion/GetMatCompModal",
+            data: { NNuIdOF: document.getElementById("txtOFArt").value },
+            dataType: 'html',
+
+        }).done(function (response) {
+            $('.table-placeholder4').html(response);
+            $('#lista_productosModal3').modal('show');
         }
         ).fail(function () {
             alert("error");
@@ -689,7 +751,9 @@
         }
         ).fail(function () {
             alert("error");
-        });
+            });
+
+        //calcPesos();
 
     });
 
@@ -702,11 +766,19 @@
                 dataType: "json",
                 success: function (data) {
                     if (data.bResultado) {
+
+                        //if (data.bResultado) {
+                        //    $("#lblError").text("ERROR: La OF tiene requisiciones o devoluciones pendientes.");
+                        //    return;
+                        //}
+
                         loadtblCons(data.listLiq);
 
                         $('#txtSelectOFArt').select2('disable');
                         $("#txtIdLiq").val(data.NNuIdNextLiq);
+
                         $("#txtIdLiq2").val(0);
+                        $("#txtCantPlan").val(data.NNuCantPlan);
                         $("#txtPesBrSt").val(data.NVtPesoBrutoSt);
                         $("#txtPesNtSt").val(data.NVtPesoNetoSt);
                         $("#txtPesBrPr").val(data.NVtPesoBrutoProd);
@@ -730,10 +802,13 @@
                         $("#txtKgLiq").val(data.NNuKgLiq);
                         $("#txtKgPen").val(data.NNuKgPen);
 
-                        $('.clsBoxCab, .clsBoxKgMal, .clsBoxUnIny, .clsBoxDet').show(100);
-                        $('#boxCab, #boxKgMal, #boxUnIny, #boxDet').show();
+                        $('.clsBoxCab, .clsBoxKgMal, .clsBoxUnIny, .clsBoxDet, .clsBoxDetComp').show(100);
+                        $('#boxCab, #boxKgMal, #boxUnIny, #boxDet, #boxDetComp').show();
+                        //$('.clsBoxCab, .clsBoxKgMal, .clsBoxUnIny, .clsBoxDet').show(100);
+                        //$('#boxCab, #boxKgMal, #boxUnIny, #boxDet').show();
                         loadtblMat();
                         loadtblUni();
+                        loadtblComp();
 
                     } else {
                         alert(data.Message)
@@ -762,6 +837,28 @@
             $('#tblMateriales').DataTable().row(index).data(rowData).draw();
         });
 
+        calcPesos();
+
+    });
+
+    //remover fila tblMatComp
+    $('#tblMatComp').on('click', 'button', function () {
+        var table = $('#tblMatComp').DataTable();
+        var row = $(this).parents('tr');
+
+        if ($(row).hasClass('child')) {
+            table.row($(row).prev('tr')).remove().draw();
+        } else {
+            table.row($(this).parents('tr')).remove().draw();
+        }
+
+        var data = table.rows().data();
+        data.each(function (value, index) {
+            var rowData = $('#tblMatComp').DataTable().row(index).data();
+            rowData.LineNum = +(parseInt(index) + 1);
+            $('#tblMatComp').DataTable().row(index).data(rowData).draw();
+        });
+
     });
 
     //remover fila tblUnidades
@@ -782,14 +879,18 @@
             $('#tblUnidades').DataTable().row(index).data(rowData).draw();
         });
 
+        calcPesos();
+
     });
 
     $('#btnNuevo').on('click', function () { nuevo(); });
 
     function nuevo() {
         //Bloqueo todos los elementos, encero los campos y activo el select2 se consultar
-        $('.clsBoxCab, .clsBoxKgMal, .clsBoxUnIny, .clsBoxDet').hide(100);
-        $('#boxCab, #boxKgMal, #boxUnIny, #boxDet').hide();
+        $('.clsBoxCab, .clsBoxKgMal, .clsBoxUnIny, .clsBoxDet, .clsBoxDetComp').hide(100);
+        $('#boxCab, #boxKgMal, #boxUnIny, #boxDet, #boxDetComp').hide();
+        //$('.clsBoxCab, .clsBoxKgMal, .clsBoxUnIny, .clsBoxDet').hide(100);
+        //$('#boxCab, #boxKgMal, #boxUnIny, #boxDet').hide();
         //bloquear();
         encerar();
         $('#txtSelectOFArt').select2('enable');
@@ -801,10 +902,9 @@
     }
 
     function encerar() {
-        $('#boxCab, #boxKgMal, #boxUnIny, #boxDet').find('input, textarea').not('.btn').val("");
-        //$('#boxPar').find('input').not('.btn').val("");
-        //$('#boxDet, #boxDetCom').find('input').not('.btn').val("");
-        //$('#boxCalcProd').find('input').not('.btn').val("");
+        //$('#boxCab, #boxKgMal, #boxUnIny, #boxDet, #boxDetComp').find('input, textarea').not('.btn').val("");
+        //$('#boxCab, #boxKgMal, #boxUnIny, #boxDet').find('input, textarea').not('.btn').val("");
+        $('#tblConsLiq, #tblUnidades, #tblMateriales, #tblMatComp').DataTable().clear().draw();
         $('#tblConsLiq, #tblUnidades, #tblMateriales').DataTable().clear().draw();
         $('#txtSelectOFArt').select2('data', null);
         $('#txtIdLiq, #txtIdLiq2').val(0);
@@ -827,7 +927,7 @@
                 { "data": "ItemCode", "className": 'ItemCode', "title": "ItemCode", "width": "15%", "orderable": false },
                 { "data": "Articulo", "className": 'Articulo', "title": "Articulo", "width": "40%", "orderable": false },               
                 {
-                    "data": "KgLiq", "className": 'KgLiq', "title": "Kg Liq", "width": "10%", "orderable": false
+                    "data": "KgLiq", "className": 'KgLiq', "title": "Tot Liq", "width": "10%", "orderable": false
                     , "render": function (data, type, row) {
                         $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
                         $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
@@ -854,6 +954,7 @@
                         rowData.KgLiq = $(this).val();
                         var index = $('#tblMateriales').DataTable().row($row).index();
                         $('#tblMateriales').DataTable().row(index).data(rowData).draw();
+                        calcPesos();
                     }
                 });
 
@@ -883,6 +984,84 @@
 
         });
     }
+
+
+
+    function loadtblComp() {
+
+        $('#tblMatComp').DataTable().destroy();
+
+        $('#tblMatComp').DataTable({
+            "autoWidth": false,
+            "orderable": false,
+            "rowReorder": false,
+            "paging": false,
+            "searching": false,
+            "columns": [
+                { "data": "LineNum", "className": 'LineNum', "title": "Line Num", "width": "5%", "orderable": false },
+                { "data": "NNuIdRequisicion", "className": 'NNuIdRequisicion', "title": "Id Req", "width": "6%", "orderable": false },
+                { "data": "LineNumIdReq", "className": 'LineNumIdReq', "title": "Line Num Id Req", "width": "8%", "orderable": false },
+                { "data": "ItemCode", "className": 'ItemCode', "title": "ItemCode", "width": "15%", "orderable": false },
+                { "data": "Articulo", "className": 'Articulo', "title": "Articulo", "width": "40%", "orderable": false },
+                {
+                    "data": "UnidLiq", "className": 'UnidLiq', "title": "Unid Liq", "width": "10%", "orderable": false
+                    , "render": function (data, type, row) {
+                        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+                        $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+                        return '<input type="text" id="UnidLiq" class="form-control trackInput decimal" name="UnidLiq" value = "' + row.UnidLiq + '" style="width: 170px;" autocomplete="off" />';
+                    }
+                },
+
+                {
+                    "data": "btnElim", "className": 'btnElim', "title": "", "width": "5%", "orderable": false
+                    , "render": function (data, type, row) {
+                        return '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>';
+                    }
+                }
+            ],
+
+            "drawCallback": function (row, data) {
+                $(".trackInput").on("change", function (row, data) {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#tblMatComp').DataTable().row($row).data();
+
+                    if (rowData != undefined) {
+
+                        rowData.UnidLiq = $(this).val();
+                        var index = $('#tblMatComp').DataTable().row($row).index();
+                        $('#tblMatComp').DataTable().row(index).data(rowData).draw();
+                    }
+                });
+
+            }
+            ,
+            "footerCallback": function (row, data, start, end, display) {
+                var api = this.api(), data;
+
+                // Remove the formatting to get integer data for summation
+                var intVal = function (i) {
+                    return typeof i === 'string' ?
+                        i.replace(/[\$,]/g, '') * 1 :
+                        typeof i === 'number' ?
+                            i : 0;
+                };
+
+                // Total over all pages
+                totalCant = api.column(5).data().reduce(function (a, b) {
+                    return intVal(a) + intVal(b);
+                }, 0);
+
+                // Update footer
+                $(api.column(5).footer()).html((totalCant).toFixed(2));
+
+                $('#txtTotUnidCompLiq').val((totalCant).toFixed(2));
+            }
+
+        });
+    }
+
+
 
 
     function loadtblUni() {
@@ -915,6 +1094,10 @@
                     }
                 },
 
+                { "data": "NNuUnMalas", "className": 'NNuUnMalas', "title": "Unid Mal", "width": "19%", "orderable": false },
+
+                { "data": "NNuKilosUMalas", "className": 'NNuKilosUMalas', "title": "Kg Mal", "width": "19%", "orderable": false },
+
                 {
                     "data": "btnElim", "className": 'btnElim', "title": "", "width": "5%", "orderable": false
                     , "render": function (data, type, row) {
@@ -933,6 +1116,7 @@
                         rowData.UnidLiq = $(this).val();
                         var index = $('#tblUnidades').DataTable().row($row).index();
                         $('#tblUnidades').DataTable().row(index).data(rowData).draw();
+                        calcPesos();
                     }
                 });
 
@@ -957,7 +1141,28 @@
                 // Update footer
                 $(api.column(4).footer()).html((totalCant).toFixed(2));
 
+                // Total over all pages
+                totalMal = api.column(5).data().reduce(function (a, b) {
+                    return intVal(a) + intVal(b);
+                }, 0);
+
+                // Update footer
+                $(api.column(5).footer()).html((totalMal).toFixed(2));
+
+                // Total over all pages
+                totalKgMal = api.column(6).data().reduce(function (a, b) {
+                    return intVal(a) + intVal(b);
+                }, 0);
+
+                // Update footer
+                $(api.column(6).footer()).html((totalKgMal).toFixed(2));
+
                 $('#txtTotUnidLiq').val((totalCant).toFixed(2));
+
+                $('#txtTotUnidMal').val((totalMal).toFixed(2));
+
+                $('#txtTotKgMal').val((totalKgMal).toFixed(2));
+   
             }
 
         });
@@ -991,8 +1196,9 @@
                         return moment(row.DFxContabilizacion).format('YYYY-MM-DD');
                     }
                 },
-                { "data": "NVtUnidadLiquida", "className": 'NVtUnidadLiquida', "title": "Unid Liq", "width": "19%", "orderable": false },
-                { "data": "NVtKgLiquidacion", "className": 'NVtKgLiquidacion', "title": "Kg Liq", "width": "19%", "orderable": false },
+                { "data": "NVtUnidadLiquidaRec", "className": 'NVtUnidadLiquidaRec', "title": "Unid Liq (Rec)", "width": "19%", "orderable": false },
+                { "data": "NVtKgLiquidacion", "className": 'NVtKgLiquidacion', "title": "Kg Liq (Req)", "width": "19%", "orderable": false },
+                { "data": "NVtUnidadLiquidaReq", "className": 'NVtUnidadLiquidaReq', "title": "Unid Liq (Req)", "width": "19%", "orderable": false },
 
                 {
                     "data": "btnEdit", "className": 'btnEdit', "title": "", "width": "5%"
@@ -1029,7 +1235,13 @@
                 // Update footer
                 $(api.column(4).footer()).html((totalKgLiq).toFixed(2));
 
-                //$('#txtTotUnidLiq').val((totalCant).toFixed(2));
+                // Total over all pages
+                totalCantLiqReq = api.column(5).data().reduce(function (a, b) {
+                    return intVal(a) + intVal(b);
+                }, 0);
+
+                // Update footer
+                $(api.column(5).footer()).html((totalCantLiqReq).toFixed(2));
             }
 
         });
@@ -1056,9 +1268,7 @@
                 
                 var tableUnid = $('#tblUnidades').DataTable();
                 tableUnid.clear().draw();
-
-                //var count = 1;
-
+                
                 $.each(data.listDetUni, function (index, value) {
                     tableUnid.row.add({
                         "LineNum": value.NNuSecuencia,
@@ -1066,6 +1276,8 @@
                         "DFxContabiliza": value.DFxContabiliza,
                         "CCiTurno": value.CCiTurno,
                         "UnidLiq": value.UnidLiq,
+                        "NNuUnMalas": value.NNuUnMalas,
+                        "NNuKilosUMalas": value.NNuKgMalas,
                         "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
                     }).draw(false);
 
@@ -1088,6 +1300,23 @@
 
                 });
 
+                var tableComp = $('#tblMatComp').DataTable();
+                tableComp.clear().draw();
+
+                $.each(data.listDetMatCompLiq, function (index, value) {
+                    tableComp.row.add({
+                        "LineNum": value.NNuSecuencia,
+                        "NNuIdRequisicion": value.NNuIdRequisicion,
+                        "LineNumIdReq": value.LineNumIdReq,
+                        "ItemCode": value.ItemCode,
+                        "Articulo": value.ItemName,
+                        "UnidLiq": value.NNuUnLiquidacion,
+                        "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+                    }).draw(false);
+
+                });
+
+                calcPesos();
                 
             }
         });
@@ -1098,7 +1327,8 @@
         var objCabLiq = {};
         objCabLiq.NNuIdLiquidacion = $('#txtIdLiq2').val();
         objCabLiq.NNuIdOF = $('#txtOFArt').val();
-        objCabLiq.NVtUnidadLiquida = parseInt($('#txtTotUnidLiq').val());
+        objCabLiq.NVtUnidadLiquidaRec = parseInt($('#txtTotUnidLiq').val());
+        objCabLiq.NVtUnidadLiquidaReq = parseFloat($('#txtTotUnidCompLiq').val());
         objCabLiq.NVtKgLiquidacion = $('#txtTotKgLiq').val();
         objCabLiq.DFxDocumento = $('#txtFechaDoc').val();
         objCabLiq.DFxContabilizacion = $('#txtFechaContab').val();
@@ -1110,7 +1340,7 @@
         objCabLiq.DocNumEP = 0;
 
         var listDetUnid = new Array();
-
+    
         var tblDetUnid = $('#tblUnidades').DataTable().rows().data().toArray();
         $.each(tblDetUnid, function (index, value) {
 
@@ -1126,7 +1356,10 @@
             objDet.NNuIdOF = $('#txtOFArt').val();
             objDet.NNuSecuencia = value.LineNum;
             objDet.NNuUnBuenas = value.UnidLiq;
-            objDet.NNuUnMalas = 0;
+
+            objDet.NNuUnMalas = value.NNuUnMalas;
+            objDet.NNuKgMalas = value.NNuKilosUMalas;
+
             listDetUnid.push(objDet);
         });
 
@@ -1152,8 +1385,30 @@
             listDetMat.push(objDet);
         });
 
-        //var myJsonData = { objCabReq: objCabReq, objDatProdReq: objDatProdReq, listDet: listDet, totCantReq: $('#txtTotCantReq').val() };
-        var myJsonData = { objCabLiq: objCabLiq, listDetUnid: listDetUnid, listDetMat: listDetMat/*, strRecibos: document.getElementById('txtSelectRecibos').value*/ };
+
+        var listMatComp = new Array();
+
+        var tblMatComp = $('#tblMatComp').DataTable().rows().data().toArray();
+        $.each(tblMatComp, function (index, value) {
+
+            if (value.UnidLiq > '0' && value.UnidLiq != '') {
+                value.UnidLiq = (value.UnidLiq.toString()).split(',').join('');
+            } else {
+                value.UnidLiq = 0;
+            }
+
+            var objDetComp = {};
+            objDetComp.NNuIdLiquidacion = $('#txtIdLiq2').val();
+            objDetComp.NNuSecuencia = value.LineNum;
+            objDetComp.ItemCode = value.ItemCode;
+            objDetComp.ItemName = value.Articulo;
+            objDetComp.NNuUnLiquidacion = value.UnidLiq;
+            objDetComp.LineNumDetReq = value.LineNumIdReq;
+            objDetComp.NNuIdRequisicion = value.NNuIdRequisicion;
+            listMatComp.push(objDetComp);
+        });
+        
+        var myJsonData = { objCabLiq: objCabLiq, listDetUnid: listDetUnid, listDetMat: listDetMat, listMatComp: listMatComp };
         var previousWindowKeyDown = window.onkeydown;
 
         swal({
@@ -1189,5 +1444,27 @@
             }
         });
     });
+
+    function calcPesos() {
+        var totalKg = parseFloat($("#txtTotKgLiq").val());
+        var totalUni = parseFloat($("#txtTotUnidLiq").val());
+        var totalMal = parseFloat($("#txtTotUnidMal").val());
+        var totalKgMal = parseFloat($("#txtTotKgMal").val());
+
+        if (totalKg == 0 || totalUni == 0) {
+            $("#txtPesRlIny").val(0);
+            $("#txtPesRlBn").val(0);
+            $("#txtPesLiq").val(0);
+
+            return;
+        }
+
+        $("#txtPesLiq").val(( (totalKg / totalUni) * 1000).toFixed(2));
+
+        $("#txtPesRlIny").val(( ( (totalKg - totalKgMal) / (totalUni + totalMal) ) * 1000 ).toFixed(2));
+
+        $("#txtPesRlBn").val(( ((totalKg - totalKgMal) / totalUni) * 1000).toFixed(2));
+
+    }
     
 </script>
