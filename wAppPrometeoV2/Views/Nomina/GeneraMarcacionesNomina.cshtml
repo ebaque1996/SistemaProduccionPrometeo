@@ -1,0 +1,177 @@
+﻿<script src="~/Content/date.format.js"></script>
+<script src="~/Scripts/Nomina/GeneraMarcacionesNomina.js"></script>
+
+@*<style>
+    .btn-export {
+        font-size: 12px;
+        font-family: 'Times New Roman';
+        padding: 5px;
+        padding-left: 30px;
+        border: 1px solid #CADEE2;
+        border-radius: 3px;
+        color: #0B6575;
+        background-position: 4px;
+        background-size: 12px 12px;
+        background-image: url(/Content/Img/download.svg);
+        background-repeat: no-repeat;
+    }
+</style>*@
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+
+<div class="content">
+    <div class="row">
+        <h3> Consulta Empleados - Marcaciones </h3>
+    </div>
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Parámentros de Consulta </h3>
+            </div>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-10">
+                        <div class="col-md-2">
+                            <label class="form-control no-border">Rango de Fecha</label>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class='input-group date'>
+                                    <input type='text' name="daterange" id='txtDFxRangeFilter'
+                                           class="form-control" autocomplete="off" />
+                                    <span class="input-group-addon">
+                                        <span class="glyphicon glyphicon-calendar"></span>
+                                    </span>
+                                    <input type="text" id="txtFechaInicio" placeholder="Fecha Inicio" hidden />
+                                    <input type="text" id="txtFechaFin" placeholder="Fecha Fin" hidden />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-10">
+                                <div class="col-md-2 col-sm-3">
+                                    <label class="form-control no-border">Empleado</label>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <input type="text" id="txtSelectEmpleado" placeholder="Seleccione Empleado / Colaborador (Opcional)" />
+                                        <input type="text" id="txtEmpleado" hidden />
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                        <div class="row">
+                            <div class="col-md-10">
+                                <div class="col-md-2">
+                                    <label class="form-control no-border">Tipo Registro: </label>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <input type="text" id="txtSelectTpPlanifica" placeholder="-- Tipo Registro -- " />
+                                        <input type="text" id="txtCTpPlanifica" hidden />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="box-footer">
+                <input type="button"
+                       class="btn btn-primary"
+                       id="btnBusqueda"
+                       value="Consultar" />
+            </div>
+
+
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Detalle de Marcaciones </h3>
+            </div>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-10">
+                        <div class="row">
+                            <div class="col-md-2">
+                                <a href="#" id="ExportaExcel">
+                                    @*<img src="~/Content/Img/exportXLS-off.png" title="Exportar a Excel"
+                                             onmouseover="this.src='~/Content/Img/exportXLS-on.png'"
+                                             onmouseout="this.src='~/Content/Img/exportXLS-off.png'"
+                                             alt="excel" style="display: none;" />
+                                        <span class="btn-export">XLS</span>*@
+
+                                    <i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:24px">
+                                    </i> <label> xlsx Prod/Admin </label>
+                                </a>
+                            </div>
+                            <div class="col-md-2">
+                                <a href="#" id="ExportaPlanProdPDF">
+                                    @*<img src="~/Content/Img/exportPDF-off.png" title="Exportar a Excel"
+                                             onmouseover="this.src='~/Content/Img/exportPDF-on.png'"
+                                             onmouseout="this.src='~/Content/Img/exportPDF-off.png'"
+                                             alt="pdf" style="display: none;" />
+                                        <span class="btn-export">(PDF) Planifica Produccion </span>*@
+
+                                    <input type="text" id="" name="" hidden />
+                                    <i class="fa fa-file-pdf-o" aria-hidden="true" style="font-size:24px">
+                                    </i> <label> PDF Planifica Produccion </label>
+                                </a>
+                            </div>
+
+                            <div class="col-md-2">
+                                <a href="#" id="ExportaPlanAdminPDF">
+                                    <input type="text" id="" name="" hidden />
+                                    <i class="fa fa-file-pdf-o" aria-hidden="true" style="font-size:24px">
+                                    </i> <label> PDF Planifica Admin </label>
+                                </a>
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+                <br />
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table id="tblDetMarcaciones" class="display" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Cédula </th>
+                                        <th>Empleado </th>
+                                        <th>Fecha Marcación </th>
+                                        <th>Hora Marcación </th>
+                                        <th>Tipo Marcación </th>
+                                        <th>Tipo Registro </th>
+                                        <th>Cargo </th>
+                                        <th>Area </th>
+                                        <th>Departamento</th>
+
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

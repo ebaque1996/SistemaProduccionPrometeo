@@ -1,0 +1,148 @@
+﻿
+<div class="content">
+    <!-- Small boxes (Stat box) -->
+    <h3> Documentos no Aprobados </h3>
+
+    <div class="row">
+        <div class="col-lg-3 col-xs-6">
+            <!-- small box -->
+            <div class="small-box bg-aqua">
+                <div class="inner">
+                    <h3>
+                        <font style="vertical-align: inherit;">
+                            <font id="ContRecibos" style="vertical-align: inherit;">
+                                @ViewBag.strRecibosProduccion
+
+                            </font>
+                        </font>
+                    </h3>
+
+                    <p>
+                        <font style="vertical-align: inherit;">
+                            <font style="vertical-align: inherit;">
+                                Recibos Produccion
+                            </font>
+                        </font>
+                    </p>
+                </div>
+                <div class="icon">
+                    <!-- i class="fa fa-shopping-bag fa-4"></i -->
+                    <!-- >i class="ion ion-bag"></i -->
+
+                    <img style="width: 75px; height: 70px; margin-top: -30px;"
+                         src="~/Content/Img/IMG_ENGRANE_PRODUCCION_blanco.png" />
+                </div>
+                @if (ViewBag.strRecibosProduccion != "0")
+                {
+                    <a href="@Url.Action("ReciboProduccion", "ModAprobacion")"
+                       target="_blank"  class="small-box-footer">
+                        <font style="vertical-align: inherit;">
+                            <font style="vertical-align: inherit;">Más información </font>
+                        </font><i class="fa fa-arrow-circle-right"></i>
+                    </a>
+                 }
+            </div>
+
+
+        </div>
+
+        <div class="col-lg-3 col-xs-6">
+            <!-- small box -->
+            <div class="small-box bg-green">
+                <div class="inner">
+
+                    <h3>
+                        <font style="vertical-align: inherit;"><font style="vertical-align: inherit;"> @ViewBag.strParadaMaquina </font></font><sup style="font-size: 20px">
+                            <font style="vertical-align: inherit;"><font style="vertical-align: inherit;"></font></font>
+                        </sup>
+                    </h3>
+
+                    <p>
+                        <font style="vertical-align: inherit;">
+                            <font style="vertical-align: inherit;">
+                                Paradas Máquina
+                            </font>
+                        </font>
+                    </p>
+                </div>
+                <div class="icon">
+                    <img style="width: 75px; height: 70px; margin-top: -30px;"
+                         src="~/Content/Img/IMG_PARADA_MAQUINA_BLANCO.png" />
+                </div>
+
+                <a href="@Url.Action("ParadasMaquina", "ModAprobacion")" target="_blank" 
+                   class="small-box-footer">
+                    @if (ViewBag.strParadaMaquina != "0")
+                    {
+                        <font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Más información </font></font>
+                        <i class="fa fa-arrow-circle-right"></i>
+                    }
+
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-xs-6">
+            <!-- small box -->
+            <div class="small-box bg-yellow">
+                <div class="inner">
+                    <h3>
+                        <font style="vertical-align: inherit;">
+                            <font style="vertical-align: inherit;">
+                                @ViewBag.strScraps
+                            </font>
+                        </font>
+                    </h3>
+
+                    <p><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Scraps</font></font></p>
+                </div>
+                <div class="icon">
+                    <img style="width: 75px; height: 70px; margin-top: -30px;"
+                         src="~/Content/Img/IMG_SCRAPS_BLANCO.png" />
+                </div>
+                <a href="@Url.Action("UnidadesMalasScraps", "ModAprobacion")" target="_blank"
+                   class="small-box-footer">
+                    @if (ViewBag.strScraps != "0")
+                    {
+                        <font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Más información </font></font>
+                        <i class="fa fa-arrow-circle-right"></i>
+                    }
+                </a>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-xs-6">
+            <!-- small box -->
+            <div class="small-box bg-yellow">
+                <div class="inner">
+                    <h3>
+                        <font style="vertical-align: inherit;">
+                            <font style="vertical-align: inherit;">
+                                @ViewBag.strParamProd
+                            </font>
+                        </font>
+                    </h3>
+
+                    <p><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Parametros Producción</font></font></p>
+                </div>
+                <div class="icon">
+                    <img style="width: 75px; height: 70px; margin-top: -30px;"
+                         src="~/Content/Img/IMG_CARTON_ENGRANE_BLANCO.png" />
+                </div>
+
+
+                @if (ViewBag.strParamProd != "0")
+                {
+                <a href="@Url.Action("ParametrosProduccion", "ModAprobacion")" target="_blank"
+                   class="small-box-footer">
+                    <font style="vertical-align: inherit;"><font style="vertical-align: inherit;">Más información </font></font>
+                    <i class="fa fa-arrow-circle-right"></i>
+                </a>
+                }
+
+            </div>
+        </div>
+
+    </div>
+</div>
+

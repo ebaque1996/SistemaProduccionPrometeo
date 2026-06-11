@@ -46,8 +46,22 @@
                 <th>Fecha Doc</th>
                 <th>NVtKgParada</th>
                 <th>TotKgPed</th>
+                <th>TotKgCorte</th>
+                <th>TotKgALiq</th>
             </tr>
         </thead>
+
+        <tfoot>
+            <tr>
+                <th colspan="6" style="text-align:right">Total:</th>
+                <th></th>
+                <th></th>
+                @*<th></th>
+                <th></th>*@
+            </tr>
+        </tfoot>
+
+
     </table>
 </div>
 
@@ -63,6 +77,7 @@
         // `d` is the original data object for the row
 
         var jsonCad = '';
+        var NNuTotalLiq = 0;
 
         jsonCad = '<table cellpadding="5" cellspacing="0" border="0" style="padding-left:50px;">';
 
@@ -106,10 +121,22 @@
             jsonCad = jsonCad + '<td>' + value.NNuTotal + '</td>';
 
             jsonCad = jsonCad + '</tr>';
+
+            NNuTotalLiq = NNuTotalLiq + value.NNuTotal;
         });
+
+        jsonCad = jsonCad + '<tfoot>';
+        jsonCad = jsonCad + '<tr>';
+
+        jsonCad = jsonCad + '<th colspan="9" style="text-align:right">Total:</th>';
+        jsonCad = jsonCad + '<th>' + NNuTotalLiq.toString(); + '</th>';
+
+        jsonCad = jsonCad + '</tr>';
+        jsonCad = jsonCad + '</tfoot>';
 
         jsonCad = jsonCad + '</tbody>';
         jsonCad = jsonCad + '</table>';
+
         return jsonCad;
 
     }
@@ -122,14 +149,18 @@
         $.ajax({
             type: "GET",
             url: "/Liquidacion/GetRequisicionesModal/",
-            data: { NNuIdOF: a },
+            //data: { NNuIdOF: a },
+            data: { NNuIdOF: a, NNuIdLiq : $("#txtIdLiq2").val() },
             dataType: "json",
             success: function (data11) {
+
+                //console.log($("#txtIdLiq2").val());
 
                 $("#lblItemCode").text(data11.ItemCode);
                 $("#lblItemName").text(data11.ItemName);
 
                 $('#tblModMat').DataTable({
+                    "order": [[0, "desc"]],
                     orderable: false,
                     paging: false,
                     "data": data11.list,
@@ -152,8 +183,53 @@
                         },
 
                         { "data": "NVtKgParada", "className": 'NVtKgParada', "title": "Tot Kg Par", "orderable": false },
-                        { "data": "TotKgPed", "className": 'TotKgPed', "title": "Kg Ped", "orderable": false },                     
+                        { "data": "TotKgPed", "className": 'TotKgPed', "title": "Kg Ped", "orderable": false },
+
+                        { "data": "TotKgCorte", "className": 'TotKgCorte', "title": "Tot Kg Corte", "orderable": false },
+                        { "data": "TotKg", "className": 'TotKg', "title": "Tot a Liq", "orderable": false },
+
                     ],
+
+
+
+                    "footerCallback": function (row, data, start, end, display) {
+                        var api = this.api(), data;
+
+                        // Remove the formatting to get integer data for summation
+                        var intVal = function (i) {
+                            return typeof i === 'string' ?
+                                i.replace(/[\$,]/g, '') * 1 :
+                                typeof i === 'number' ?
+                                    i : 0;
+                        };
+
+                        // Total over all pages
+                        totalCantLiq = api.column(6).data().reduce(function (a, b) {
+                            return intVal(a) + intVal(b);
+                        }, 0);
+
+                        // Update footer
+                        $(api.column(6).footer()).html((totalCantLiq).toFixed(4));
+
+                        // Total over all pages
+                        totalKgLiq = api.column(7).data().reduce(function (a, b) {
+                            return intVal(a) + intVal(b);
+                        }, 0);
+
+                        // Update footer
+                        $(api.column(7).footer()).html((totalKgLiq).toFixed(4));
+
+                        //// Total over all pages
+                        //totalCantLiqReq = api.column(5).data().reduce(function (a, b) {
+                        //    return intVal(a) + intVal(b);
+                        //}, 0);
+
+                        //// Update footer
+                        //$(api.column(5).footer()).html((totalCantLiqReq).toFixed(4));
+                    }
+
+
+
                 });
             }
         });
@@ -187,7 +263,8 @@
             {            
                 type: 'GET',
                 url: "/Liquidacion/ImportMatLiq",
-                data: { strReq: strReq },
+                //data: { strReq: strReq },
+                data: { strReq: strReq, NNuIdLiq: $("#txtIdLiq2").val() },
                 dataType: 'json',
             }).done(function (data) {
 

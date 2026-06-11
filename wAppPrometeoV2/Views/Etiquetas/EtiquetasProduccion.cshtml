@@ -1,0 +1,401 @@
+﻿@using System
+@using System.Web.Helpers
+@model IEnumerable<Prometeo.TblProDetReciboProduccion>
+@using Microsoft.AspNet.Identity
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+<style>
+    .ui-autocomplete {
+        max-height: 200px;
+        overflow-y: auto;
+        /* prevent horizontal scrollbar */
+        overflow-x: hidden;
+        /* add padding to account for vertical scrollbar */
+        padding-right: 20px;
+        background: #faa;
+    }
+
+    .ui-menu .ui-menu-item-wrapper:hover,
+    .ui-menu .ui-menu-item-wrapper.ui-state-active {
+        color: #ffffff;
+        background-color: #3380ff;
+        border: #fff 1px solid;
+    }
+</style>
+
+<div class="content">
+    <div class="row">
+    <div class="col">
+        <div class="box box-default">
+            <div class="box-body">
+                <input type="button" class="btn btn-primary" id="btnNuevo" value="Nuevo" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        <div class="box box-default" id="boxCons">
+
+            <div class="box-header with-border">
+                <h3 class="box-title">Consultar de Etiquetas de Producción</h3>
+            </div>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="row">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">OF SAP / Artículo:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" id="txtSelectOFArt" />
+                                    <input type="text" id="txtOFArt" hidden />
+                                    <input type="text" id="txtPant" hidden />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="form-group">
+                                <div class="col-md-1">
+                                    <label class="form-control no-border" id="lblOFC"><input type="checkbox" id="cboxCons"></label>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-control no-border" id="lblOFC2"> Visualizar OF Cerradas</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Recibo:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" id="txtSelectRecibo" />
+                                    <input type="text" id="txtTipoRec" hidden />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+                
+                <div class="box-footer">
+                    <button id="btnConsultar" class="btn btn-md btn-primary">
+                        <span class="glyphicon glyphicon-search" aria-hidden="true"></span> Consultar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row">
+    <div class="box box-default">
+        <div class="box-header with-border">
+            <h3 class="box-title"> Datos de Consulta </h3>
+        </div>
+        <div class="box-body">
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            <label class="form-control no-border">Máquina:</label>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <input type="text" id="txtMaquina" placeholder="Máquina" class="form-control" disabled />
+                                <input type="text" id="txtProdPadre" hidden />
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-control no-border">Turno:</label>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <input type="text" id="txtTurno" placeholder="Turno" class="form-control" disabled />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            <label class="form-control no-border">F. Prod</label>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" id="txtFechaProduccion" placeholder="Fecha" class="form-control" disabled />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-control no-border">Operador:</label>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" id="txtOperador" placeholder="Operador" class="form-control" disabled />
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            <label class="form-control no-border">Unidades Buenas:</label>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <input type="text" id="txtUnidadesBuenas" placeholder="U Buenas" class="form-control" disabled />
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-control no-border">Cant Planificada:</label>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <input type="text" id="txtCantPlanificadas" placeholder="Cantidad Planificada" class="form-control" disabled />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+
+                        <div class="col-md-2">
+                            <label class="form-control no-border">Apilamiento:</label>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <input type="text" id="txtApilamiento" placeholder="Apilamiento" class="form-control" disabled />
+                                <input type="text" id="txtProdPadre" hidden />
+                            </div>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-control no-border">Nª Bultos:</label>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <input type="text" id="txNBultos" placeholder="Nª Bultos" class="form-control" disabled />
+                                <input type="text" id="txtMol" hidden />
+                                <input type="text" id="txtNNuPesoNeto" hidden />
+                                <input type="text" id="txtNNuCiclo" hidden />
+                                <input type="text" id="txtNNuApilamiento" hidden />
+                                <input type="text" id="txtNNuCantPlanificada" hidden />
+                                <input type="text" id="txtNNuCantBuenas" hidden />
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <div class="col-md-2">
+                            <label class="form-control no-border">Ciclo:</label>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <input type="text" id="txtCiclo" placeholder="Ciclo" class="form-control" disabled />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="box-footer">
+            <input type="button"
+                   class="btn btn-primary"
+                   id="btnGenerar"
+                   value="Generar" />
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col">
+        <div class="box box-default" id="boxRecibos">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Etiquetas de Producción</h3>
+            </div>
+
+            <div class="box-body">
+
+                <button id="btnModalImprimir" class="btn btn-md btn-primary">
+                    <span class="glyphicon glyphicon-print" aria-hidden="true"></span> Imprimir
+                </button>
+
+                <br /> <br />
+                <table id="tblDetEtiquetas" class="display" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th style="display:none;"></th>
+                            <th style="display:none;"></th>
+                            <th style="display:none;"></th>
+                            <th style="display:none;"></th>
+                            <th style="display:none;"></th>
+                            <th style="display:none;"></th>
+                            <th style="display:none;"></th>
+                            <th style="display:none;"></th>
+                            <th style="display:none;"></th>
+                            <th style="display:none;"></th>
+                            <th style="display:none;"></th>
+                            <th>Nª</th>
+                            <th>Impreso</th>
+                            <th>Sec Imp</th>
+                            <th>Cant Etiq Plan</th>
+                            <th>Peso</th>
+                            <th>Peso St</th>
+                            <th>Ciclo</th>
+                            <th>Ciclo St</th>
+                            <th>U Bultos</th> @*Cant. Etiqueta*@
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="modal fade" id="AddImprimirEtiquetas" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title">Impimir Etiquetas de Producción</h4>
+
+                </div>
+                <div class="modal-body">
+                    <section class="content">
+                        <div class="box-body">
+
+                            <div class="form-group">
+                                <label for="txtDesdeE" class="control-label">Desde:</label>
+                                <input id="txtDesdeE" class="form-control decimal" value="" autocomplete="off" />
+                            </div>
+                            <div class="form-group">
+                                <label for="txtHastaE" class="control-label">Hasta:</label>
+                                <input id="txtHastaE" class="form-control decimal" value="" autocomplete="off" />
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="ImprimirEtiquetasProduccion" style="font-size:30px;">
+                        <i class="fa fa-print"> </i>
+                    </button>
+
+                    <button type="button" class="btn btn-danger pull-right" data-dismiss="modal"
+                            style="font-size:30px;" id="btnCerrarModalEtiquetas">
+                        <i class="fa fa-close"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="ImprimmirModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title"> Imprimir Detalle de Etiqueta</h4>
+                </div>
+                <div class="modal-body table-placeholder2"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>
+
+<script src="~/Scripts/Etiquetas.js"></script>
+
+<script>
+
+    $(document).ready(function () {
+        $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true, 'min': 0 });
+        bloquear();
+    });
+
+    function bloquear() {
+        //Bloqueo todos los elementos de las cajas
+        $('#txtSelectOFArt, #txtSelectRecibo').select2('disable');
+        $("#btnGenerar").hide();
+        $("#btnModalImprimir").hide();
+        $("#btnModalParametros").hide();
+    }
+
+    function nuevo() {
+        $("#btnConsultar").prop('disabled', false);
+        //Bloqueo todos los elementos, encero los campos y activo el select2 se consultar
+        $('.clsBoxCab,.clsBoxCabCom, .clsBoxPar, .clsBoxDet, .clsBoxDetCom, .clsBoxCalcProd').hide(100);
+        $('#boxCab, #boxCabCom, #boxCalcProd, #boxPar, #boxDet, #boxDetCom').hide();
+        bloquear();
+        encerar();
+        $('#txtSelectOFArt, #txtSelectRecibo').select2('enable');
+
+        var table = $('#tblDetEtiquetas').DataTable();
+        table.clear().draw();
+        //destroy datatable
+        table.destroy();
+    }
+
+    function encerar() {
+        $("#txNBultos").val("");
+        $("#txtOFArt").val("");
+        $("#txtTipoRec").val("");
+        $("#txtDescArt").val("");
+        $("#txtMaquina").val("");
+        $("#txtTurno").val("");
+        $("#txtFechaProduccion").val("");
+        $("#txtCantPlanificadas").val("");
+        $("#txtUnidadesBuenas").val("");
+        $("#txtOperador").val("");
+        $("#txtNNuPesoNeto").val("");
+        $("#txtNNuCiclo").val("");
+        $("#txtNNuApilamiento").val("");
+        $("#txtApilamiento").val("");
+        $("#txtNNuCantPlanificada").val("");
+        $("#txtNNuCantBuenas").val("");
+        $("#txtCiclo").val("");        
+        $('#example2, #example3, #tblDetCom').DataTable().clear().draw();
+        $('#txtSelectOFArt, #txtSelectRecibo').select2('data', null);
+    }
+
+    $('#btnNuevo').on('click', function () {
+        nuevo();
+    });
+
+</script>

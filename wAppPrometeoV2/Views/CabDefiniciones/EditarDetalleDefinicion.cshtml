@@ -1,0 +1,129 @@
+﻿@model List<Prometeo.TblGeDetDefinicion>
+@using Microsoft.AspNet.Identity;
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+@{
+    Layout = null;
+}
+
+<div>
+
+    @if (Model != null)
+    {
+        foreach (var deta in Model)
+        {
+            <div class="box-body">
+                <div class="form-group">
+                    <label>Secuencia</label>
+                    <label id="lblSecuencia" for="lblSecuencia">@deta.NNuSecuencia </label>
+                </div>
+                <div class="form-group">
+                    <label>Definción</label>
+                    <!--
+                     @Html.DropDownList("CDsDefincion", (IEnumerable<SelectListItem>)ViewBag.CabDefinicon, new { @id = "ddlCabDefinicion", @class = "form-control" })
+                    -->
+                    @Html.DropDownListFor(n => deta.CCiDefinicion, new SelectList(ViewBag.CabDefinicon, "value", "text", deta.CCiDefinicion)
+                   , "Seleccione Definición", new { @id = "ddlCabDefinicion", @class = "form-control", @disabled="disabled" })
+                </div>
+
+                <div class="form-group">
+                    <label for="lbl1">Código Nombre Definición </label>
+                    @Html.EditorFor(model => deta.CCiDetDefinicion, new { htmlAttributes = new { @class = "form-control", @id = "CCiDetDefinicion", @disabled = "disabled" } })
+                </div>
+
+                <div class="form-group">
+                    <label for="lbl1">Nombre Definición </label>
+                    @Html.EditorFor(model => deta.CDsDetDefinicion, new { htmlAttributes = new { @class = "form-control", @id = "CDsDetDefiniciones" } })
+                </div>
+
+                <div class="form-group">
+                    <label for="lbl1">Valor - Text </label>
+                    @Html.EditorFor(model => deta.CTxValor, new { htmlAttributes = new { @class = "form-control", Type = "text", @id = "CTxValor" } })
+                </div>
+
+                <div class="form-group">
+                    <label for="lbl1">Valor</label>
+                    @Html.EditorFor(x => deta.NNuValor, new { htmlAttributes = new { @class = "form-control", Type = "text", @id = "NNuValor" } })
+                </div>
+
+                <div class="form-group">
+                    <label for="lbl1">Cuenta</label>
+                    @Html.EditorFor(x => deta.CTxCuenta, new { htmlAttributes = new { @class = "form-control", Type = "text", @id = "CTxCuenta" } })
+                </div>
+
+                <label class="radio">
+                    <input type="checkbox" name="chkEstado" value=@deta.CCeDetDefinicion, checked>Activo <br>
+                </label>
+            </div>
+
+            <div class="modal-footer">
+                <button id="btnModificarDetalleDefinicion" class="btn btn-sm btn-success">
+                    <i class="glyphicon glyphicon-floppy-disk"></i> Grabar
+                </button>
+                <button id="btnCerrarModalDetalleDefinicion" class="btn btn-sm btn-danger" data-dismiss="modal" aria-hidden="true">
+                    <i class="glyphicon glyphicon-remove"></i> Cerrar
+                </button>
+            </div>
+        }
+    }
+</div>
+
+<script type="text/javascript">
+
+    var checkEstado = true;
+    $('input[type=checkbox]').on('change', function () {
+        if ($(this).is(':checked')) {
+            checkEstado = $('input[name="chkEstado"]').is(':checked');
+        } else {
+            checkEstado = false;
+        }
+    });
+
+    $("#btnModificarDetalleDefinicion").click(function () {
+       
+        var CCeDetDefinicion = "A";
+
+        if (checkEstado == false) {
+            CCeDetDefinicion = "I";
+        }
+
+        var model = {
+            Registro: "U",
+            CCiCabDefinicion: $('#ddlCabDefinicion :selected').val(),
+            CCiDetDefinicion: $("#CCiDetDefinicion").val(),
+            CDSDetDefinicion: $("#CDsDetDefiniciones").val(),
+            CTxValor: $("#CTxValor").val(),
+            NNuValor: $("#NNuValor").val(),
+            CTxCuenta: $("#CTxCuenta").val(),
+            CCeDetDefinicion: CCeDetDefinicion,
+        }
+
+        $.ajax(
+            {
+                cache: false,
+                type: "POST",
+                url: '@Url.Action("GrabarDetDefincion", "CabDefiniciones")',
+                data: model,
+                success: function (data) {
+                    $("#divListaDefiniciones").html('');
+                    $("#divListaDefiniciones").html(data);
+                    toastr.success("Registro Actualizado Exitosamente", 'Plapasa - Prometeo');
+                    $("#btnCerrarModalDetalleDefinicion").click();                    
+                },
+                error: function (xhr) {
+                    return false;
+                },
+                complete: function () {
+                },
+                beforeSend: function () {
+                }
+            });
+        return true;
+
+    });
+
+</script>

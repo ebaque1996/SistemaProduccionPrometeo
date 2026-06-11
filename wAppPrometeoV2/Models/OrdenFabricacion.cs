@@ -24,10 +24,23 @@ namespace wAppPrometeoV2.Models
         public double NNuCavidades { get; set; }
         public double NNuPesoNeto { get; set; }
         public double NNuPesoBruto { get; set; }
+        public string CCiMaquina { get; set; }
+
+        public double OnHand_103 { get; set; }
+        public double NNuStockDisponible_103 { get; set; }
+        public double OnHand_109 { get; set; }
+        public double NNuStockDisponible_109 { get; set; }
+        public double OnHand_Out_103_109 { get; set; }
+        public double NNuStockDisponible_Out_103_109 { get; set; }
+
+        public int NNuNumeroProductos { get; set; }
+
+        public List<ObjRespuesta> ObjRespuesta { get; set; }
 
     }
     public class DetOFModal {
-        public int NNuIdOF { get; set; }
+        //public int NNuIdOF { get; set; }
+        public long NNuIdOF { get; set; }
         public string CCiMaquina { get; set; }
         public string CDsMaquina { get; set; }
         public string CCiArticulo { get; set; }
@@ -44,9 +57,9 @@ namespace wAppPrometeoV2.Models
         public int NNuCantRecibosProduccion { get; set; }
         public string CSnReciboProduccionActivo { get; set; }
         public int NNuPrioridad { get; set; }
-
+        public int NNuNumProd { get; set; }
         public int DocEntry { get; set; }
-
+        public int NNuLiquidacion { get; set; }
     }
     public class DetOrdenFabricacion
     {
@@ -113,6 +126,10 @@ namespace wAppPrometeoV2.Models
         public decimal NNuHorasProdFalta { get; set; }
 
         public decimal NVtKgFalta { get; set; }
+        public double OnHand_103 { get; set; }
+        public double NNuStockDisponible_103 { get; set; }
+
+
         //public DateTime DFxInicioProd { get; set; }
         //public DateTime DFxFinProd { get; set; }
         //public string CTxInicioProduccion { get; set; }
@@ -120,6 +137,22 @@ namespace wAppPrometeoV2.Models
         //public string CTxHrInicioProduccion { get; set; }
         //public string CTxHrFinProduccion { get; set; }
 
+    }
+
+    public class DetOFLiquidacion
+    {
+        
+        public long? DocEntry { get; set; }
+        public int LineNum { get; set; }
+        public int VisOrder { get; set; }
+        public string TipoMat { get; set; }
+        public string ItemCode { get; set; }
+        public decimal NNuKgOF { get; set; }
+        public decimal? NNuKgLiq { get; set; }
+        public string OcrCode { get; set; }
+        public string OcrCode2 { get; set; }
+        public decimal IssuedQty { get; set; }
+       
     }
 
 }

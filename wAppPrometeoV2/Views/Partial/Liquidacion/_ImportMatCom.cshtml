@@ -62,6 +62,7 @@
         // `d` is the original data object for the row
 
         var jsonCad = '';
+        var NNuTotalLiq = 0;
 
         jsonCad = '<table cellpadding="5" cellspacing="0" border="0" style="padding-left:50px;">';
 
@@ -93,7 +94,21 @@
             jsonCad = jsonCad + '<td>' + value.NNuTotal + '</td>';
 
             jsonCad = jsonCad + '</tr>';
+
+            NNuTotalLiq = NNuTotalLiq + value.NNuTotal;
         });
+
+        jsonCad = jsonCad + '<tfoot>';
+        jsonCad = jsonCad + '<tr>';
+
+        jsonCad = jsonCad + '<th colspan="5" style="text-align:right">Total:</th>';
+        jsonCad = jsonCad + '<th>' + NNuTotalLiq.toString(); + '</th>';
+
+        jsonCad = jsonCad + '</tr>';
+        jsonCad = jsonCad + '</tfoot>';
+
+        jsonCad = jsonCad + '</tbody>';
+        jsonCad = jsonCad + '</table>';
 
         jsonCad = jsonCad + '</tbody>';
         jsonCad = jsonCad + '</table>';
@@ -109,7 +124,8 @@
         $.ajax({
             type: "GET",
             url: "/Liquidacion/GetReqComModal/",
-            data: { NNuIdOF: NNuIdOF },
+            //data: { NNuIdOF: NNuIdOF },
+            data: { NNuIdOF: NNuIdOF, NNuIdLiq: $("#txtIdLiq2").val() },
             dataType: "json",
             success: function (data11) {
 
@@ -117,6 +133,7 @@
                 $("#lblItemNameCom").text(data11.ItemName);
 
                 $('#tblModComp').DataTable({
+                    "order": [[0, "desc"]],
                     orderable: false,
                     paging: false,
                     "data": data11.list,
@@ -170,11 +187,19 @@
                 strReq = strReq + value.NNuIdRequisicion + ",";
             });
 
+            //Calculo las unidades de recibo actuales
+            var tblUnid = $('#tblUnidades').DataTable().rows().data().toArray();
+            var NNuUnidLiq = 0;
+            $.each(tblUnid, function (index, value) {
+                NNuUnidLiq = NNuUnidLiq + value.UnidLiq;
+            });
+
             $.ajax(
             {
                 type: 'GET',
                 url: "/Liquidacion/ImportMatComp",
-                data: { strReq: strReq },
+                //data: { strReq: strReq, NNuUnidLiq: NNuUnidLiq }
+                    data: { strReq: strReq, NNuUnidLiq: NNuUnidLiq, NNuIdLiq: $("#txtIdLiq2").val() },
                 dataType: 'json',
             }).done(function (data) {
 
@@ -188,6 +213,9 @@
                         "LineNum": count++,
                         "NNuIdRequisicion": value.NNuIdRequisicion,
                         "LineNumIdReq": value.LineNumIdReq,
+
+                        //"Fmla": value.Fmla,
+
                         "ItemCode": value.ItemCode,
                         "Articulo": value.Articulo,
                         "UnidLiq": value.TotLiq,
@@ -196,6 +224,7 @@
 
                 });
 
+                
                 $('#lista_productosModal3').modal('hide');
             }).fail(function () {
                 alert("error");

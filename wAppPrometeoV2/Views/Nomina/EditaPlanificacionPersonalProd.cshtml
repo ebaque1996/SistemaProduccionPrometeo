@@ -1,0 +1,147 @@
+﻿
+<script src="~/Content/date.format.js"></script>
+<script src="~/Scripts/Nomina/EditaPlanificacionProdEmpleado.js"></script>
+<script src="~/Scripts/General.js"></script>
+
+
+@*@if (!Request.IsAuthenticated)
+    {
+        Response.Redirect("~/Account/Login");
+    }*@
+
+
+<div class="content">
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Edita Planificación Empleado Producción </h3>
+            </div>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-7">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border"> Fecha Planificación: </label>
+                            </div>
+                            <div class="col-md-8">
+                                <div class='input-group date'>
+                                    <input type='text' name="daterange" id='txtDFxRangeFilter'
+                                           class="form-control" autocomplete="off" />
+                                    <span class="input-group-addon">
+                                        <span class="glyphicon glyphicon-calendar"></span>
+                                    </span>
+                                    <input type="text" id="txtFechaInicio" placeholder="Fecha Inicio" hidden  />
+                                    <input type="text" id="txtFechaFin" placeholder="Fecha Fin"  hidden/>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-7">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">Empleado: </label>
+                            </div>
+                            <div class="col-md-8">
+                                <input type="text" id="txtSelectEmpleado" />
+                                <input type="text" id="txtEmpleado" hidden />
+                                <input type="text" id="txtCCiDocumentoEmpl" hidden />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="box-footer">
+                <div class="col-md-1">
+                    <input type="button" class="btn btn-primary" id="btnConsultar" value="Consultar" />
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Datos Planificación</h3>
+            </div>
+
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-10">
+                        <div class="row col-md-2">
+                            <input type="button" class="btn btn-primary" id="btnAgregar" value="Agregar Plan" />
+                        </div>
+
+                    </div>
+                </div>
+                <br />
+                <div class="table-responsive">
+
+
+
+                    <table id="tblDetProgramacion" class="display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th> Id </th>
+                                <th> Sec. </th>
+                                <th> F. Planifica </th>
+                                <th> Ced. Empleado </th>
+                                <th> Empleado </th>
+                                <th> Codigo </th>
+                                <th> Tipo Registro </th>
+                                <th> CentroCosto </th>
+                                <th> Mod Turno | Turno </th>
+                                <th> Mod Turno </th>
+                                <th> Turno </th>
+                                <th> </th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="EditaPlanificaEmplModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" style="text-align: center">
+                        <strong> Edición Planificación Empleado  </strong>
+                    </h4>
+                </div>
+                <div class="modal-body table-placeholder2"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal fade" id="AgregaPlanificaEmplModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                    <h4 class="modal-title" style="text-align: center">
+                        <strong> Agrega Planificación Empleado  </strong>
+                    </h4>
+                </div>
+                <div class="modal-body table-placeholder"></div>
+            </div>
+        </div>
+    </div>
+
+
+
+</div>

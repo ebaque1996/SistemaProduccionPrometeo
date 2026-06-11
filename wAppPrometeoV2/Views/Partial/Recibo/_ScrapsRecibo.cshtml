@@ -1,0 +1,349 @@
+﻿<style>
+    td.details-control {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
+
+    tr.shown td.details-control {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_close.png') no-repeat center center;
+    }
+</style>
+
+<div class="row">
+    <div class="form-group">
+        <div class="col-md-3">
+            <label class="form-control no-border">Causa:</label>
+        </div>
+        <div class="col-md-9">
+            <input type="text" id="txtModSelectCausa2" />
+            <input type="text" id="txtModCausa2" hidden />
+            <input type="text" id="txtModDescCausa" hidden />
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="form-group">
+        <div class="col-md-3">
+            <label class="form-control no-border">Unidades:</label>
+        </div>
+        <div class="col-md-3">
+            <input type="text" id="txtModUnidades" name="txtModUnidades" class="form-control int" placeholder="Unidades" />
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-control no-border">Kilos:</label>
+        </div>
+        <div class="col-md-3">
+            <input type="text" id="txtModKilos" name="txtModKilos" class="form-control decimal" placeholder="Kilos" />
+        </div>
+    </div>
+</div>
+
+<br />
+
+<div class="row">
+    <div class="col-md-12">
+        <input type="button" class="btn btn-primary" id="btnModAgregarScr" value="Agregar" />
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <table id="tblModScraps" class="display" style="width:100%">
+            <thead>
+                <tr>
+                    @*<th>No.</th>
+                    <th style="display:none;">Sec</th>*@
+                    <th style="display:none;">Id Motivo</th>
+                    <th>Motivo</th>
+                    <th>Unidades</th>
+                    <th>Kilos (gr)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary" id="btnProcesarScr">Grabar</button>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+        $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+        loadSelect2();
+        
+        $('#tblModScraps').DataTable().destroy();
+        loadTblScrapsMod();
+        
+        var listUnidMalas = @Html.Raw(Json.Encode(wAppPrometeoV2.Models.Constantes.listaUnidadesMalas));
+        addRows(listUnidMalas);
+        
+    });
+
+    $('#txtModSelectCausa2').on("change", function (e) {
+        if ($(txtModSelectCausa2).select2('data') == null) {
+            document.getElementById('txtModCausa2').value = null;
+        } else {
+            if ($('#txtModSelectCausa2').val() == "15" || $('#txtModSelectCausa2').val() == "16" || $('#txtModSelectCausa2').val() == "17" || $('#txtModSelectCausa2').val() == "DMS0015" || $('#txtModSelectCausa2').val() == "DMS0016" || $('#txtModSelectCausa2').val() == "DMS0017") {
+                $("#txtModUnidades").prop("disabled", true);
+                $("#txtModUnidades").val("");
+            } else {
+                $("#txtModUnidades").prop("disabled", false);
+            }
+        }
+
+    });
+
+    $('#btnModAgregarScr').on('click', function () {
+
+        if ($('#txtModSelectCausa2').val() == "15" || $('#txtModSelectCausa2').val() == "16" || $('#txtModSelectCausa2').val() == "17" || $('#txtModSelectCausa2').val() == "DMS0015" || $('#txtModSelectCausa2').val() == "DMS0016" || $('#txtModSelectCausa2').val() == "DMS0017") {
+            if ($('#txtModSelectCausa2').val() == '' || $('#txtModKilos').val() == '' || $('#txtModCausa2').val() == 0 || $('#txtModKilos').val() == 0) {
+                showToast('Debe ingresar todos los campos');
+                return;
+            }
+        } else {
+            if ($('#txtModSelectCausa2').val() == '' || $('#txtModUnidades').val() == '' || $('#txtModKilos').val() == '' || $('#txtModCausa2').val() == 0 || $('#txtModUnidades').val() == 0 || $('#txtModKilos').val() == 0) {
+                showToast('Debe ingresar todos los campos');
+                return;
+            }
+        }
+        
+        //if ($('#txtModSelectCausa2').val() == '' || $('#txtModUnidades').val() == '' || $('#txtModKilos').val() == '' || $('#txtModCausa2').val() == 0 || $('#txtModUnidades').val() == 0 || $('#txtModKilos').val() == 0) {
+        //    showToast('Debe ingresar todos los campos');
+        //    return;
+        //}
+
+        var listAdd = new Array();
+
+        var objUMalas = {};
+        objUMalas.CTpCausa = $("#txtModSelectCausa2").val();
+        objUMalas.CDsCausa = $(txtModSelectCausa2).select2('data').text;
+        objUMalas.NNuCantidad = (jQuery($('#txtModUnidades')).val()).split(',').join('');
+        objUMalas.NNuKilosUMalas = (jQuery($('#txtModKilos')).val()).split(',').join('');
+        listAdd.push(objUMalas);
+        addRows(listAdd);
+
+        $('#txtModUnidades, #txtModKilos').val("");
+        $('#txtModSelectCausa2').select2('data', null);
+        $("#txtModUnidades").prop("disabled", false);
+    });
+
+    //Borrar Fila
+    $('#tblModScraps').on('click', 'button', function () {
+        var table = $('#tblModScraps').DataTable();
+        var row = $(this).parents('tr');
+
+        if ($(row).hasClass('child')) {
+            table.row($(row).prev('tr')).remove().draw();
+        } else {
+            table.row($(this).parents('tr')).remove().draw();
+        }
+    });
+
+    $('#btnProcesarScr').click(function () {
+
+        var esvalido = true;
+        var table = $('#tblModScraps').DataTable();
+        var datatblScrMod = table.rows().data().toArray();
+
+        var arrayScr = new Array();
+
+        var CTpRegistro = 'CPROM';
+        var txtItemCodeOF = document.getElementById("txtItemCodeOF").value;
+
+        $.each(datatblScrMod, function (index, value) {
+
+            var objModScr = {};
+
+            if (value.CTpCausa == "15" || value.CTpCausa == "16" || value.CTpCausa == "17" || value.CTpCausa == "DMS0015" || value.CTpCausa == "DMS0016" || value.CTpCausa == "DMS0017") {
+                if (value.NNuKilosUMalas == '' || value.NNuKilosUMalas == 0) {
+                    //showToast('Error en la tabla: Debe ingresar todos los campos');
+                    //return;
+                    esvalido = false;
+                    return false;
+                    //break;
+                }
+
+
+
+            } else {
+                if (value.NNuCantidad == '' || value.NNuKilosUMalas == '' || value.NNuCantidad == 0 || value.NNuKilosUMalas == 0) {
+                    //showToast('Error en la tabla: Debe ingresar todos los campos');
+                    //return;
+                    esvalido = false;
+                    return false;
+                    //break;
+                }
+
+                objModScr.NNuCantidad = (value.NNuCantidad.toString()).split(',').join('');
+            }
+            
+            objModScr.CTpRegistro = CTpRegistro;
+            objModScr.ItemCode = txtItemCodeOF;
+            objModScr.CTpCausa = value.CTpCausa;
+            objModScr.CDsCausa = value.CDsCausa;
+            //objModScr.NNuCantidad = (value.NNuCantidad.toString()).split(',').join('');
+            objModScr.NNuKilosUMalas = (value.NNuKilosUMalas.toString()).split(',').join('');
+
+            arrayScr.push(objModScr);
+
+        });
+
+        if (!esvalido) {
+            showToast('Error en la tabla: Debe ingresar todos los campos');
+            arrayScr = new Array();
+            return;
+        }
+
+        var JsonDataMod = {
+            listScr: arrayScr
+        };
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: "/Recibo2/UpdateTempScr",
+                data: JSON.stringify(JsonDataMod),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+            }).done(function (data) {
+
+                if (data.result) {
+                    $('#lista_productosModal3').modal('hide');
+                }
+
+            }).fail(function () {
+                alert("error");
+            });
+
+    })
+
+    function showToast(msg) {
+        toastr.error(msg, 'Recibo de Producción');
+    }
+
+    function addRows(listUnidMalas) {
+        var table = $('#tblModScraps').DataTable();
+        $.each(listUnidMalas, function (index, value) {
+
+            table.row.add({
+                "CTpCausa": value.CTpCausa,
+                "CDsCausa": value.CDsCausa,
+                "NNuCantidad": value.NNuCantidad,
+                "NNuKilosUMalas": value.NNuKilosUMalas,
+                "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+            }).draw(false);
+
+        });
+
+        $('#tblModScraps').DataTable().columns.adjust().draw();
+    }
+
+    
+
+    function loadTblScrapsMod() {
+
+        $('#tblModScraps').DataTable({
+            orderable: false,
+            paging: false,
+            searching: false,
+            order: false,
+            "columns": [
+
+                //{ "data": "NNuNo", "className": 'NNuNo', "title": "No.", "orderable": false },
+                //{ "data": "NNuSec", "className": 'NNuSec', "title": "Sec", "orderable": false, "visible": false },
+                { "data": "CTpCausa", "className": 'CTpCausa', "title": "Id Causa", "orderable": false, "visible": false },
+                { "data": "CDsCausa", "className": 'CDsCausa', "title": "Causa", "orderable": false },
+
+                {
+                    "data": "NNuCantidad", "className": 'NNuCantidad', "title": "Unidades", "orderable": false
+                    , "render": function (data, type, row) {
+                        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+                        return '<input type="text" id="NNuCantidad" class="form-control trackCantidad int" name="NNuCantidad" value = "' + row.NNuCantidad + '" style="max-width: 75px;" autocomplete="off" />';
+                    }
+                },
+
+                {
+                    "data": "NNuKilosUMalas", "className": 'NNuKilosUMalas', "title": "Kilos", "orderable": false
+                    , "render": function (data, type, row) {
+                        $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+                        return '<input type="text" id="NNuKilosUMalas" class="form-control trackKilosUMalas decimal" name="NNuKilosUMalas" value = "' + row.NNuKilosUMalas + '" style="max-width: 75px;" autocomplete="off" />';
+                    }
+                },
+
+                {
+                    "data": "btnElim", "className": 'btnElim', "title": "", "width": "5%", "orderable": false
+                    , "render": function (data, type, row) {
+                        return '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>';
+                    }
+                }
+            ],
+            
+            "drawCallback": function (row, data) {
+                $(".trackCantidad").on("change", function (row, data) {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#tblModScraps').DataTable().row($row).data();
+
+                    if (rowData != undefined) {
+                        rowData.NNuCantidad = $(this).val();
+                    }
+
+                });
+
+                $(".trackKilosUMalas").on("change", function (row, data) {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#tblModScraps').DataTable().row($row).data();
+
+                    if (rowData != undefined) {
+                        rowData.NNuKilosUMalas = $(this).val();
+                    }
+                });
+
+            }
+
+        });
+
+    }
+
+    function loadSelect2() {
+        $("#txtModSelectCausa2").on("select2-selecting", function (e) { document.getElementById('txtModCausa2').value = e.val; });
+
+        $('#txtModSelectCausa2').select2({
+            width: '100%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Causa",
+
+            ajax: {
+                url: '/Recibo2/GetCausas',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        q: term/*, tipocausa: $('#cmbTipoRegPro').val()*/ // search term
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return {
+                        results: data.items
+                    };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+    }
+
+    
+</script>

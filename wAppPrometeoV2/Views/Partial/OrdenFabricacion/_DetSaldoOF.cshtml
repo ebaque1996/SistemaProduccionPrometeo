@@ -1,0 +1,308 @@
+﻿
+<style>
+    td.details-control {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
+
+    tr.shown td.details-control {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_close.png') no-repeat center center;
+    }
+</style>
+
+<label>Requisiciones</label>
+<br />
+
+<div class="table-responsive">
+    <table id="tblModSal" class="display" style="width:100%">
+        <thead>
+            <tr>
+                <th></th>
+                <th>NNuIdRequisicion</th>
+                <th>Fecha Doc</th>
+                <th>NVtKgParada</th>
+                <th>TotKgPed</th>
+            </tr>
+        </thead>
+    </table>
+</div>
+
+
+<br />
+<label>Recibos</label>
+<br />
+
+<div class="table-responsive">
+    <table id="tblModSalRec" class="display" style="width:100%">
+        <thead>
+            <tr>
+                <th>NNuIdRecibo</th>
+                <th>FechaContab</th>
+                <th>Turno</th>
+                <th>Unid Malas</th>
+                <th>Kg Malas</th>
+                <th>Unid Buenas</th>
+                <th>Unid Liq</th>
+                <th>Tot a Liq</th>
+            </tr>
+        </thead>
+
+        <tfoot>
+            <tr>
+                <th colspan="7" style="text-align:right">Total:</th>
+                <th></th>
+
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<br />
+<label>Unidades por Transferir</label>
+<br />
+
+<div class="table-responsive">
+    <table id="tblModSalTrans" class="display" style="width:100%">
+        <thead>
+            <tr>
+                <th>NNuIdLiquidacion</th>
+                <th>Unid Liq</th>
+                <th>Unid Trans</th>
+                <th>Tot a Trans</th>
+            </tr>
+        </thead>
+
+        <tfoot>
+            <tr>
+                <th colspan="3" style="text-align:right">Total:</th>
+                <th></th>
+
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+
+<script>
+    /* Formatting function for row details - modify as you need */
+    function format(d) {
+        // `d` is the original data object for the row
+
+        var jsonCad = '';
+        var NNuTotalLiq = 0;
+
+        jsonCad = '<table cellpadding="5" cellspacing="0" border="0" style="padding-left:50px;">';
+
+        jsonCad = jsonCad + '<thead>';
+        jsonCad = jsonCad + '<tr>';
+        //jsonCad = jsonCad + '<th>Par</th>';
+        jsonCad = jsonCad + '<th>ItemCode</th>';
+        jsonCad = jsonCad + '<th>ItemName</th>';
+
+        jsonCad = jsonCad + '<th>Kg Req</th>';
+
+        jsonCad = jsonCad + '<th>Kg Dev</th>';
+        jsonCad = jsonCad + '<th>Kg Cor No Pig</th>';
+
+        jsonCad = jsonCad + '<th>Kg Cor Pig</th>';
+        jsonCad = jsonCad + '<th>Tot Kg Cor</th>';
+
+        jsonCad = jsonCad + '<th>Kg Liq</th>';
+        jsonCad = jsonCad + '<th>Tot a Liq</th>';
+
+        jsonCad = jsonCad + '</tr>';
+        jsonCad = jsonCad + '</thead>';
+
+        jsonCad = jsonCad + '<tbody>';
+
+        $.each(d.ListDetReq, function (index, value) {
+            jsonCad = jsonCad + '<tr>';
+            //jsonCad = jsonCad + '<td>' + value.NNuParada + '</td>';
+            jsonCad = jsonCad + '<td>' + value.CodArt + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NomArt + '</td>';
+
+            jsonCad = jsonCad + '<td>' + value.NNuTotRequisicion + '</td>';
+
+            jsonCad = jsonCad + '<td>' + value.NNuTotDevolucion + '</td>';
+
+            jsonCad = jsonCad + '<td>' + value.NNuKgCorteNoPig + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuKgCortePig + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuTotCorte + '</td>';
+
+            jsonCad = jsonCad + '<td>' + value.NNuTotLiquidacion + '</td>';
+            jsonCad = jsonCad + '<td>' + value.NNuTotal + '</td>';
+
+            jsonCad = jsonCad + '</tr>';
+
+            NNuTotalLiq = NNuTotalLiq + value.NNuTotal;
+        });
+
+        jsonCad = jsonCad + '<tfoot>';
+        jsonCad = jsonCad + '<tr>';
+
+        jsonCad = jsonCad + '<th colspan="8" style="text-align:right">Total:</th>';
+        jsonCad = jsonCad + '<th>' + NNuTotalLiq.toString(); + '</th>';
+
+        jsonCad = jsonCad + '</tr>';
+        jsonCad = jsonCad + '</tfoot>';
+
+        jsonCad = jsonCad + '</tbody>';
+        jsonCad = jsonCad + '</table>';
+
+        return jsonCad;
+
+    }
+
+    $(document).ready(function () {
+
+        $('#tblModSal').DataTable().destroy();
+        $('#tblModSalRec').DataTable().destroy();
+
+        var NNuIdOFMod = @ViewBag.NNuIdOFMod;
+
+        $.ajax({
+            type: "GET",
+            url: "/OrdenFabricacion/GetSaldos/",
+            data: { NNuIdOf: NNuIdOFMod },
+            dataType: "json",
+            success: function (data11) {
+
+
+                $('#tblModSal').DataTable({
+                    "order": [[0, "desc"]],
+                    orderable: false,
+                    paging: false,
+                    searching: false,
+                    "data": data11.list,
+                    "columns": [
+                        {
+                            "className": 'details-control',
+                            "orderable": false,
+                            "data": null,
+                            "defaultContent": ''
+                        },
+                        { "data": "NNuIdRequisicion", "className": 'NNuIdRequisicion', "title": "Id Req", "orderable": false },
+
+                        {
+                            "render": function (data, type, row) {
+                                return moment(row.DFxDcoumento).format('YYYY-MM-DD');
+                            }
+                            , orderable: false, "width": "10%"
+
+                        },
+
+                        { "data": "NVtKgParada", "className": 'NVtKgParada', "title": "Tot Kg Par", "orderable": false },
+                        { "data": "TotKgPed", "className": 'TotKgPed', "title": "Kg Ped", "orderable": false },
+                    ],
+                });
+
+
+
+
+                $('#tblModSalRec').DataTable({
+                    "order": [[0, "desc"]],
+                    orderable: false,
+                    paging: false,
+                    searching: false,
+                    "data": data11.listSaldosRec,
+                    "columns": [
+                        { "data": "NNuIdRecibo", "className": 'NNuIdRecibo', "title": "Id Recibo", "orderable": false },
+                        {
+                            "render": function (data, type, row) {
+                                return moment(row.DFxContabiliza).format('YYYY-MM-DD');
+                            }
+                            , orderable: false, "width": "10%"
+
+                        },
+                        { "data": "CCiTurno", "className": 'CCiTurno', "title": "Turno", "orderable": false },
+                        { "data": "NNuMalas", "className": 'NNuMalas', "title": "Unid Malas", "orderable": false },
+                        { "data": "NNuKilosUMalas", "className": 'NNuKilosUMalas', "title": "Kg Malas", "orderable": false },
+                        { "data": "NNuBuenas", "className": 'NNuBuenas', "title": "Unid Buenas", "orderable": false },
+                        { "data": "NNuUniLiq", "className": 'NNuUniLiq', "title": "Unid Liq", "orderable": false },
+                        { "data": "NNuTotal", "className": 'NNuTotal', "title": "Tot a Liq", "orderable": false },
+                    ],
+
+                    "footerCallback": function (row, data, start, end, display) {
+                        var api = this.api(), data;
+
+                        // Remove the formatting to get integer data for summation
+                        var intVal = function (i) {
+                            return typeof i === 'string' ?
+                                i.replace(/[\$,]/g, '') * 1 :
+                                typeof i === 'number' ?
+                                    i : 0;
+                        };
+
+                        // Total over all pages
+                        totalCantLiq = api.column(7).data().reduce(function (a, b) {
+                            return intVal(a) + intVal(b);
+                        }, 0);
+
+                        // Update footer
+                        $(api.column(7).footer()).html((totalCantLiq).toFixed(2));
+
+                    }
+
+                });
+
+
+                $('#tblModSalTrans').DataTable({
+                    "order": [[0, "desc"]],
+                    orderable: false,
+                    paging: false,
+                    searching: false,
+                    "data": data11.listSaldosTrans,
+                    "columns": [
+                        { "data": "NNuIdLiquidacion", "className": 'NNuIdLiquidacion', "title": "Id Liquidación", "orderable": false },
+                        { "data": "NVtUnidadesLiquidadas", "className": 'NVtUnidadesLiquidadas', "title": "Unidades Liquidadas", "orderable": false },
+                        { "data": "NVtUnidadesTransferidas", "className": 'NVtUnidadesTransferidas', "title": "Unidades Transferidas", "orderable": false },                       
+                        { "data": "NNuTotal", "className": 'NNuTotal', "title": "Tot a Trans", "orderable": false },
+                    ],
+
+                    "footerCallback": function (row, data, start, end, display) {
+                        var api = this.api(), data;
+
+                        // Remove the formatting to get integer data for summation
+                        var intVal = function (i) {
+                            return typeof i === 'string' ?
+                                i.replace(/[\$,]/g, '') * 1 :
+                                typeof i === 'number' ?
+                                    i : 0;
+                        };
+
+                        // Total over all pages
+                        totalTrans = api.column(3).data().reduce(function (a, b) {
+                            return intVal(a) + intVal(b);
+                        }, 0);
+
+                        // Update footer
+                        $(api.column(3).footer()).html((totalTrans).toFixed(2));
+
+                    }
+
+                });
+                
+            }
+        });
+
+    });
+
+    //Add event listener for opening and closing details
+    $('#tblModSal tbody').on('click', 'td.details-control', function () {
+        var tr = $(this).closest('tr');
+
+        var row = $('#tblModSal').DataTable().row(tr);
+
+        if (row.child.isShown()) {
+            // This row is already open - close it
+            row.child.hide();
+            tr.removeClass('shown');
+        }
+        else {
+            // Open this row
+            row.child(format(row.data())).show();
+            tr.addClass('shown');
+        }
+    });
+
+</script>

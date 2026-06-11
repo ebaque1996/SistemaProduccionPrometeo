@@ -1,0 +1,1321 @@
+﻿@using System
+@using System.Web.Helpers
+@model IEnumerable<Prometeo.TblProDetReciboProduccion>
+@using Microsoft.AspNet.Identity
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+<style>
+    .ui-autocomplete {
+        max-height: 200px;
+        overflow-y: auto;
+        /* prevent horizontal scrollbar */
+        overflow-x: hidden;
+        /* add padding to account for vertical scrollbar */
+        padding-right: 20px;
+        background: #faa;
+    }
+
+    .ui-menu .ui-menu-item-wrapper:hover,
+    .ui-menu .ui-menu-item-wrapper.ui-state-active {
+        color: #ffffff;
+        background-color: #3380ff;
+        border: #fff 1px solid;
+    }
+</style>
+
+<div class="content">
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnNuevo" value="Nuevo" />
+                    <input type="button" class="btn btn-primary" id="btnGenerar" value="Grabar" />
+                    <label class="form-control no-border" id="lblUser" hidden>@User.Identity.GetUserName().ToUpper()</label>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+
+                <div class="box-header with-border">
+                    <h3 class="box-title">Consultar Recibo de Producción </h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                           
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">Id OF SAP | Artículo:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="form-group">
+                                            <input type="text" id="txtSelectOFArt" />
+                                            <input type="text" id="txtOFArt" hidden />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-1">
+                                        <label class="form-control no-border" id="lblOFC"><input type="checkbox" id="cboxCons"></label>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-control no-border" id="lblOFC2"> Visualizar OF Cerradas</label>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-3">
+                                        <label class="form-control no-border">Estado OF:</label>
+                                    </div>
+                                    <div class="col-md-9">
+                                        <label class="form-control no-border" id="lblEstadoOF" hidden></label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+
+                                <div class="form-group">
+                                    <div class="col-md-3">
+                                        <label class="no-border">Cant Planificada:</label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="text" class="form-control" id="lblCantPlan" disabled>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="no-border">Cant Buenas:</label>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <input type="text" class="form-control" id="lblCantProd" disabled />
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+                                <div class="form-group">
+
+                                </div>
+                                <div class="form-group">
+                                    <div class="col-md-3">
+                                        <label class="no-border">Fecha Ini Proceso:</label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-control no-border" id="lblFecIniPrCons" hidden></label>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <label class="no-border">Cant Faltante:</label>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="text" class="form-control" id="lblCantRes" disabled />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label class="no-border">Cant Malas:</label>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control" id="lblCantMalas" disabled>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="no-border">Ciclo St:</label>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control" id="lblCicloSt" disabled>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <label class="no-border">Peso Bruto:</label>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control" id="lblPesoBr" disabled>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label class="no-border">Peso Neto:</label>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" class="form-control" id="lblPesoNt" disabled>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <table id="example4" class="table table-striped table-bordered dt-responsive nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>Id RP</th>
+                                        <th>Fech Prod</th>
+                                        <th>Mod Tur</th>
+                                        <th>Tur</th>
+                                        <th>Cant Buenas</th>
+                                        <th>Cant Malas</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="txtIdSecuenciaCab" hidden />
+                    </div>
+
+                </div>
+
+
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row">
+        <div class="box box-default">
+
+            <div class="box-header with-border">
+                <h3 class="box-title"> Datos de Recibo de Producción </h3>
+            </div>
+
+            <div class="box-body">
+                <div class="form-group">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Id RP:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtIdRecibo" placeholder="Id Recibo" disabled />
+                                    <input type="text" id="txtIdRecibo2" hidden />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <input type="text" id="txtItemCodeOF" hidden />
+
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Máquina:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtMaquina" placeholder="Maquina" disabled />
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Id OF SAP:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtIdOF" placeholder="Id OF SAP" disabled />
+                                    <input type="text" id="txtIdOF2" hidden />
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Id OF Prometeo:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtIdOFProm" placeholder="Id OF Prometeo" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">No. Artículo:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtCodArt" placeholder="No. Artículo" disabled />
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Descripción:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" class="form-control" id="txtArticuloOF" placeholder="Descripción" disabled />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Mod Turno:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <select id="cmbModTurno" class="form-control"></select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Turno:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <select id="cmbTurno" class="form-control">
+                                        <option value="Turno">-- Turno --</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Operador:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" id="txtSelectOperador" />
+                                    <input type="text" id="txtOperador" hidden />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Ayudante:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" id="txtSelectAyudante" style="width: 100%;" />
+                                    <input type="text" id="txtAyudante" hidden />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Cantidad Buenas:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" id="txtCantidad" name="txtCantidad" class="form-control int" placeholder="Cantidad Buenas" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Fecha Producción:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="date" class="form-control" id="txtFecha" placeholder="Fecha" />
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Fecha Ini Proceso:</label>
+                                </div>
+                                <div class="col-md-5">
+                                    <input type="date" class="form-control" id="txtFechaIni" placeholder="Fecha" />
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="time" class="form-control" id="txtHoraIniPr" placeholder="Hora" min="00:00" max="23:59" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Fecha Fin Proceso:</label>
+                                </div>
+                                <div class="col-md-5">
+                                    <input type="date" class="form-control" id="txtFechaFin" placeholder="Fecha" />
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="time" class="form-control" id="txtHoraFinPr" placeholder="Hora" min="00:00" max="23:59" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border" id="lblcboxTP">Terminar Prod:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <select id="cmbTP" class="form-control">
+                                        <option value="Si">Si</option>
+                                        <option value="No">No</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Fecha contab:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="date" class="form-control" id="txtFechaContab" placeholder="Fecha contab." />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Kg Scrap:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" id="txtKgSob" name="txtKgSob" class="form-control decimal" placeholder="Kg Scrap" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Familia Scrap:</label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" id="txtSelectFamSob" />
+                                    <input type="text" id="txtFamSob" hidden />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" id="rowAn">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-1">
+
+                                    <input type="checkbox" name="cboxAR" id="cboxAR" data-toggle="toggle"
+                                           data-on="Si" data-off="No">
+
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-control no-border" id="lblcboxAR">Anular Recibo</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="box-footer">
+                <input type="button" class="btn btn-primary" id="btnKgRep" value="Ingresar Kg Rep" />
+            </div>
+
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="box box-default">
+                    <div class="box-body">
+                        <input type="button" class="btn btn-primary" id="btnIngPar" value="Ing. Parametros" />
+                        <input type="button" class="btn btn-primary" id="btnIngScraps" value="Ing. Scraps" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="box box-default">
+                    <div class="box-body">
+                        <input type="button" class="btn btn-primary" id="btnGenerar2" value="Grabar" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="modal fade" id="lista_productosModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title"> Ingresar Kg Reprocesados</h4>
+            </div>
+            <div class="modal-body table-placeholder2"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="lista_productosModal2" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title"> Ingresar Parametros</h4>
+            </div>
+            <div class="modal-body table-placeholder3"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="lista_productosModal3" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title"> Ingresar Causas Scraps</h4>
+            </div>
+            <div class="modal-body table-placeholder4"></div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+
+    var lastTextCausa = '';
+    var cantprod = '';
+    
+    function autocompletar2(/*campo, */result) {
+        if (result.ccedetproduccion == "L" || result.ccedetproduccion == "C") {
+            $("#cmbTP").hide();
+            $("#lblcboxTP").hide();
+            $('#rowAn').hide();
+            $('#cboxAR').bootstrapToggle('off');
+
+        } else {
+           
+            $("#cmbTP").show();
+            $("#lblcboxTP").show();
+
+            $('#rowAn').show();
+            $('#cboxAR').bootstrapToggle('off');
+        }
+
+        $("#btnIngPar").prop("disabled", false);
+        $("#btnIngScraps").prop("disabled", false);
+
+        $("#lblEstadoOF").show();
+        $("#lblCantPlan").show();
+        $("#lblCantPlan").text(result.nnucantplanificada);
+        $("#lblCantPlan").val(result.nnucantplanificada);
+
+        $.ajax({
+            type: "GET",
+            url: "/Recibo2/GetProdFI",
+            data: { idof: result.nnuidof, cciarticulo: result.cciarticulo },
+            dataType: "json",
+            success: function (data) {
+                $("#lblCantProd").show();
+                $("#lblCantProd").text(data.cantprod);
+                $("#lblCantProd").val(data.cantprod);
+
+                $("#lblCantMalas").show();
+                $("#lblCantMalas").text(data.cantmalas);
+                $("#lblCantMalas").val(data.cantmalas);
+
+                $("#lblCicloSt").show();
+                $("#lblCicloSt").text(data.cicloSt);
+                $("#lblCicloSt").val(data.cicloSt);
+
+                $("#lblPesoBr").show();
+                $("#lblPesoBr").text(data.pesoBruto);
+                $("#lblPesoBr").val(data.pesoBruto);
+
+                $("#lblPesoNt").show();
+                $("#lblPesoNt").text(data.pesoNeto);
+                $("#lblPesoNt").val(data.pesoNeto);
+
+                $("#lblFecIniPrCons").show();
+
+                if (data.fechaini != "") {
+                    var fechaprod = moment(data.fechaini).format('YYYY-MM-DD HH:mm');
+                    $("#lblFecIniPrCons").text(fechaprod);
+                    $("#lblFecIniPrCons").val(fechaprod);
+
+                } else {
+                    $("#lblFecIniPrCons").text('');
+                    $("#lblFecIniPrCons").val('');
+                }
+
+                $("#lblCantRes").show();
+                $("#lblCantRes").text(result.nnucantplanificada - data.cantprod);
+                $("#lblCantRes").val(result.nnucantplanificada - data.cantprod);
+                
+            }
+        });
+
+        if (result.ccedetproduccion == "P") {
+            $("#lblEstadoOF").text("Planificado");
+        } else if (result.ccedetproduccion == "R") {
+            $("#lblEstadoOF").text("Liberado");
+        } else if (result.ccedetproduccion == "L") {
+            $("#lblEstadoOF").text("Cerrado");
+        } else if (result.ccedetproduccion == "C") {
+            $("#lblEstadoOF").text("Cancelado");
+        }
+
+        $("#txtMaquina").val(result.maquina);
+        $("#txtItemCodeOF").val(result.cciarticulo);
+        $("#txtIdOF2").val(result.nnuidof);
+        $("#txtIdOFProm").val(result.nnuidof);
+        $("#txtCodArt").val(result.cciarticulo);
+
+        $("#txtArticuloOF").val(result.cdsarticulo);
+        $("#txtIdOF").val(result.docnum);
+
+        var table = $('#example4').DataTable();
+
+        //Borro todos los datos de la tabla
+        table.clear().draw();
+
+        $.ajax({
+            url: "/Recibo2/GetRecibos"
+            , type: "GET"
+            , dataType: "json",
+            data: { idof: result.nnuidof },
+            success: function (data) {
+                //Si no tiene recibos, la fecha ini se activa y la de fin se desactiva, si tiene recibos las dos se desactivan
+                if (data.data.length == 0) {
+                    var date = new Date();
+                    date.setDate(date.getDate());
+                    var fechacontab = moment(date).format('YYYY-MM-DD');
+                    document.getElementById('txtFechaIni').value = fechacontab;
+                    document.getElementById('txtFechaFin').value = null;
+                    document.getElementById('txtHoraFinPr').value = null;
+
+                    $("#txtFechaIni").prop("disabled", false);
+                    $("#txtHoraIniPr").prop("disabled", false);
+                    $("#txtFechaFin").prop("disabled", true);
+                    $("#txtHoraFinPr").prop("disabled", true);
+
+                } else {
+                    $("#txtFechaIni").prop("disabled", true);
+                    $("#txtHoraIniPr").prop("disabled", true);
+                    $("#txtFechaFin").prop("disabled", true);
+                    $("#txtHoraFinPr").prop("disabled", true);
+                    document.getElementById('txtFechaIni').value = null;
+                    document.getElementById('txtHoraIniPr').value = null;
+                    document.getElementById('txtFechaFin').value = null;
+                    document.getElementById('txtHoraFinPr').value = null;
+
+                }
+
+                //Si todo estuvo correcto, retorno la lista con los parametros del recibo y los agrego en la tabla de parametros
+                $.each(data.data, function (index, value) {
+                    var fechacontab = moment(value.DFxFechaProduccion).format('YYYY-MM-DD');
+                    table.row.add([
+                        value.NNuIdRecibo,
+                        fechacontab,
+                        value.CCiModTurno,
+                        value.CCiTurno,
+                        value.NNuCantProducida,
+                        value.NNuCantidadesMalas,
+                        '<button type="button" class="btn btn-info btn-sm"><i class="fa fas fa-edit" aria - hidden="true" ></i ></button>'
+                    ]).draw(false);
+                });
+            }
+        });
+    }
+
+</script>
+
+<script>
+
+    $(document).ready(function () {
+
+        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+        $('.decimal').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+        $("#lblUser").hide();
+        $("#btnKgRep, #btnIngPar, #btnIngScraps").prop("disabled", true);
+        
+        $("#cmbTP").val("No");
+        $("#txtSelectAyudante").prop("disabled", true);
+
+        var today = moment().format('YYYY-MM-DD');
+        document.getElementById("txtFechaContab").value = today;
+        
+        document.getElementById('txtFecha').value = today;
+        document.getElementById('txtFechaIni').value = today;
+        document.getElementById('txtFechaFin').value = today;
+        
+        $.ajax({
+            type: "GET",
+            url: "/Recibo2/GetModelosTurnos",
+            dataType: "json",
+            success: function (data) {
+                $.each(data.items, function (i, obj) {
+                    var div_data = "<option value=" + obj.id + ">" + obj.text + "</option>";
+                    $(div_data).appendTo('#cmbModTurno');
+                });
+            }
+        });
+
+        $.ajax({
+            type: "GET",
+            url: "/Recibo2/GetNewId",
+            dataType: "json",
+            success: function (data3) {
+                $('#txtIdRecibo').val(data3.maxsec);
+            }
+        });
+    
+        $('#example4').DataTable({
+            "scrollY": "140px",
+            "iDisplayLength": 100,
+            "scrollCollapse": true,
+            "order": [[0, "desc"]]
+        });
+
+        $('#example4').on('click', 'button', function () {
+
+            var table = $('#example4').DataTable();
+            var temp = table.row($(this).parents('tr')).data();
+
+            $.ajax({
+                url: "/Recibo2/GetArticulo"
+                , type: "GET"
+                , dataType: "json",
+                data: { idrecibo: temp[0] },
+                success: function (data) {
+                    $("#txtIdRecibo").val(data[0].nnuidrecibo);
+                    $("#txtIdRecibo2").val(data[0].nnuidrecibo);
+                    $("#txtIdSecuenciaCab").val(data[0].nnusecuencia);
+                    $("#txtMaqRecibo").val(data[0].maquina);
+                    $("#txtMaquina").val(data[0].maquina);
+                    $("#txtItemCodeOF").val(data[0].cciarticulo);
+                    $("#txtCantidad").val(data[0].nnucantproducida);
+                    $("#txtKgSob").val(data[0].nnukgsobrantes);
+                    
+                    $('#txtSelectAyudante').select2('data', { id: data[0].nnuidayudante, text: data[0].cdsayudante });
+                    document.getElementById('txtAyudante').value = data[0].nnuidayudante;
+
+                    $('#txtSelectOperador').select2('data', { id: data[0].nnuidmaquinista, text: data[0].cdsmaquinista });
+                    document.getElementById('txtOperador').value = data[0].nnuidmaquinista;
+
+                    $('#txtSelectFamSob').select2('data', { id: data[0].nnuidfamilia, text: data[0].cdsfamilia });
+                    document.getElementById('txtFamSob').value = data[0].nnuidfamilia;
+
+                    $("#cmbModTurno").val(data[0].ccimodturno);
+
+                    $.ajax({
+                        type: "GET",
+                        url: "/Recibo2/GetTurnos",
+                        data: { idmodturno: $('#cmbModTurno').val() },
+                        dataType: "json",
+                        success: function (data2) {
+                            $("#cmbTurno option").remove();
+                            $.each(data2.items, function (i, obj) {
+                                var div_data = "<option value=" + obj.id + ">" + obj.text + "</option>";
+                                $(div_data).appendTo('#cmbTurno');
+                            });
+
+                            $("#cmbTurno").val(data[0].cciturno);
+                        }
+                    });
+
+                    //Asigno fechas
+                    var fechacontab = moment(data[0].dfxfechacontab).format('YYYY-MM-DD');
+                    document.getElementById('txtFechaContab').value = fechacontab;
+
+                    var fechaprod = moment(data[0].dfxfechaproduccion).format('YYYY-MM-DD');
+                    document.getElementById('txtFecha').value = fechaprod;
+
+                    var fechainiprod = moment(data[0].dfxfechainiproduccion).format('YYYY-MM-DD');
+                    document.getElementById('txtFechaIni').value = fechainiprod;
+
+                    var fechafinprod = moment(data[0].dfxfechafinproduccion).format('YYYY-MM-DD');
+                    document.getElementById('txtFechaFin').value = fechafinprod;
+
+                    var horainiprod = moment(data[0].dfxfechainiproduccion).format('HH:mm');
+                    document.getElementById('txtHoraIniPr').value = horainiprod;
+
+                    var horafinprod = moment(data[0].dfxfechafinproduccion).format('HH:mm');
+                    document.getElementById('txtHoraFinPr').value = horafinprod;
+
+                    //Si el recibo que voy a editar es el primer recibo de una OF, se habilita el campo fecha de inicio para su edicion
+                    if (data[0].dfxfechainiproduccion != null) {
+                        $("#txtFechaIni").prop("disabled", false);
+                        $("#txtHoraIniPr").prop("disabled", false);
+                    } else {
+                        $("#txtFechaIni").prop("disabled", true);
+                        $("#txtHoraIniPr").prop("disabled", true);
+                    }
+                  
+                    //Consulto los detalles del recibo
+                    $.ajax({
+                        url: "/Recibo2/GetDetsRecibo"
+                        , type: "GET"
+                        , dataType: "json",
+                        data: { idrecibo: data[0].nnuidrecibo },
+                        success: function (data) {
+
+                            if (!data.bResultado) {
+                                alert("Ocurrió un error al consultar los parametros y unidades malas del recibo");
+                            }
+                                
+                        }
+                    });
+
+                    $("#cmbModTurno").prop("disabled", true);
+                    $("#cmbTurno").prop("disabled", true);
+                    $("#btnKgRep").prop("disabled", false);
+                }
+            });
+        });
+        
+        $("#txtSelectAyudante").on("select2-selecting", function (e) { document.getElementById('txtAyudante').value = e.val; });
+        $("#txtSelectOperador").on("select2-selecting", function (e) { document.getElementById('txtOperador').value = e.val; });
+        $("#txtSelectFamSob").on("select2-selecting", function (e) { document.getElementById('txtFamSob').value = e.val; });
+        $("#txtSelectTipoRegPro").on("select2-selecting", function (e) { document.getElementById('txtTipoRegPro').value = e.val; });
+        $('#txtSelectAyudante').select2({
+            width: '100%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Ayudante",
+
+            ajax: {
+                url: '/Recibo2/GetMaquinistas',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        q: term, oper: $('#txtSelectOperador').val() // search term
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+        $('#txtSelectOperador').select2({
+            width: '100%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Operador",
+
+            ajax: {
+                url: '/Recibo2/GetMaquinistas',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        q: term, oper: null // search term
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+        
+        $('#txtSelectFamSob').select2({
+            width: '100%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Familia Scrap",
+
+            ajax: {
+                url: '/Recibo2/GetFamilias',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        q: term // search term
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+        $('#txtSelectOFArt').select2({
+            width: '100%',
+            allowClear: true,
+            minimumInputLength: 3,
+            placeholder: "Id OF Sap | Artículo",
+
+            ajax: {
+                url: '/Recibo2/GetOF2',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        q: term, cerr: document.getElementById("cboxCons").checked // search term
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+           
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+        $('#txtSelectOFArt').on("change", function (e) {
+
+            if (e.val != "") {
+                autocompletar2(e.added);
+                //Deshabilito select2 de busqueda
+                $('#txtSelectOFArt').select2('disable');
+            } else {
+                $("#txtSelectOFArt").select2("val", "");
+                document.getElementById('txtOFArt').value = null;
+            }
+        });
+  
+    });
+
+    function presentarSwal(msg2) {
+        swal({
+            type: "error",
+            title: 'Cancelled',
+            text: msg2,
+            showConfirmButton: true
+        });
+    }
+
+    $('#txtSelectAyudante').on("change", function (e) {
+        if ($(txtSelectAyudante).select2('data') == null) {
+            document.getElementById('txtAyudante').value = null;
+        }
+
+    });
+
+    $('#txtSelectFamSob').on("change", function (e) {
+        if ($(txtSelectFamSob).select2('data') == null) {
+            document.getElementById('txtFamSob').value = null;
+        }
+
+    });
+
+    $('#txtSelectOperador').on("change", function (e) {
+        if ($(txtSelectOperador).select2('data') != null) {
+            $('#txtSelectAyudante').select2('enable');
+        } else {
+            document.getElementById('txtOperador').value = null;
+            $('#txtSelectAyudante').select2('disable');
+        }
+
+        document.getElementById('txtAyudante').value = null;
+        $('#txtSelectAyudante').select2('data', null);
+    });
+    
+    $("#cmbModTurno").change(function () {
+        $.ajax({
+            type: "GET",
+            url: "/Recibo2/GetTurnos",
+            data: { idmodturno: $('#cmbModTurno').val() },
+            dataType: "json",
+            success: function (data) {
+                $("#cmbTurno option").remove();
+                $.each(data.items, function (i, obj) {
+                    var div_data = "<option value=" + obj.id + ">" + obj.text + "</option>";
+                    $(div_data).appendTo('#cmbTurno');
+                });
+
+            }
+        });
+
+    });
+
+    $("#cmbTurno").change(function () {
+        document.getElementById('txtFecha').value = obtenerfechaprod();
+    });
+
+    function obtenerfechaprod() {
+        var date = new Date();
+        if ($("#cmbTurno").val() == "M1T3" || $("#cmbTurno").val() == "M2T2") {
+            var horainiprod = moment($.now()).format('HH:mm');
+            if (horainiprod >= "00:00" && horainiprod <= "07:00") {
+                date.setDate(date.getDate() - 1);
+            } else {
+                date.setDate(date.getDate());
+            }
+        } else {
+            date.setDate(date.getDate());
+        }
+
+        var fechaprod = moment(date).format('YYYY-MM-DD');
+        return fechaprod;
+    }
+
+    $("#cmbTP").change(function () {
+        if ($('#cmbTP').val() == "Si") {
+            $("#txtFechaFin").prop("disabled", false);
+            $("#txtHoraFinPr").prop("disabled", false);
+
+            var date = new Date();
+            date.setDate(date.getDate());
+            var fechacontab = moment(date).format('YYYY-MM-DD');
+            document.getElementById('txtFechaFin').value = fechacontab;
+
+        } else {
+            $("#txtFechaFin").prop("disabled", true);
+            $("#txtHoraFinPr").prop("disabled", true);
+            $("#txtFechaFin").val(null);
+            $("#txtHoraFinPr").val(null);
+        }
+    });
+
+    $('#btnNuevo , #btnNuevo2').on('click', function () {
+        //Bloque Cons
+        $("#cmbTP").val("No");
+        //$('#txtArticulo').val("");
+        //$('#txtIdOFCons').val("");
+        $("#lblEstadoOF").hide();
+        $("#lblEstadoOF").text("");
+        $("#lblCantPlan").hide();
+        $("#lblCantPlan").text("");
+        $("#lblCantProd").hide();
+        $("#lblCantProd").text("");
+        $("#lblCantMalas").hide();
+        $("#lblCantMalas").text("");
+        $("#lblCicloSt").hide();
+        $("#lblCicloSt").text("");
+        $("#lblPesoBr").hide();
+        $("#lblPesoBr").text("");
+        $("#lblPesoNt").hide();
+        $("#lblPesoNt").text("");
+        $("#lblFecIniPrCons").hide();
+        $("#lblFecIniPrCons").text("");
+        $("#lblCantRes").hide();
+        $("#lblCantRes").text("");
+        //$("#btnKgRep").prop("disabled", true);
+        $("#btnKgRep, #btnIngPar, #btnIngScraps").prop("disabled", true);
+
+        //if ($("#lblUser").text() != "OPER") {
+            $("#cmbTP").show();
+            $("#lblcboxTP").show();
+       // }
+
+        $("#rowAn").show();
+        $('#cboxAR').bootstrapToggle('off');
+
+        //Cabecera
+        $.ajax({
+            type: "GET",
+            url: "/Recibo2/GetNewId",
+            dataType: "json",
+            success: function (data3) {
+                $('#txtIdRecibo').val(data3.maxsec);
+            }
+        });
+
+        $('#txtIdRecibo2').val("");
+        $('#txtMaquina').val("");
+        $('#txtArticuloOF').val("");
+        $('#txtIdOF').val("");
+        $('#txtIdOF2').val("");
+        $("#txtIdOFProm").val("");
+        $("#txtCodArt").val("");
+
+        $("#cmbTurno option").remove();
+        var div_data = "<option value=Turno>-- Turno --</option>";
+        $(div_data).appendTo('#cmbTurno');
+        $('#cmbTurno').val("Turno");
+        $('#cmbModTurno').val("ModTur");
+        $('#cmbModTurno').prop("disabled", false);
+        $('#txtCantidad').val("");
+        $('#txtKgSob').val("");
+
+        $('#txtItemCodeOF').val("");
+        $('#txtIdSecuenciaCab').val("");
+        $('#txtPesoNeto').val("");
+
+        //Reset select2
+        $('#txtSelectOperador').select2('data', null);
+        $('#txtSelectFamSob').select2('data', null);
+        $('#txtSelectAyudante').select2('data', null);
+        $('#txtSelectAyudante').select2('disable');
+        $('#txtSelectOFArt').select2('data', null);
+        document.getElementById('txtOperador').value = null;
+        document.getElementById('txtAyudante').value = null;
+        document.getElementById('txtFamSob').value = null;
+        document.getElementById('txtOFArt').value = null;
+
+        lastTextCausa = '';
+
+        var today = moment().format('YYYY-MM-DD');
+        document.getElementById("txtFechaContab").value = today;
+
+        $('#txtHoraIniPr').val("");
+        $('#txtHoraFinPr').val("");
+
+        document.getElementById('txtFecha').value = today;
+        document.getElementById('txtFechaIni').value = today;
+        document.getElementById('txtFechaFin').value = today;
+
+        //Cuadro parámetros
+        $('#txtPesoNeto').val("");
+        $('#txtPesoBruto').val("");
+        $('#txtCiclo').val("");
+
+        $("#txtFechaIni").prop("disabled", false);
+        $("#txtHoraIniPr").prop("disabled", false);
+        $("#txtFechaFin").prop("disabled", false);
+        $("#txtHoraFinPr").prop("disabled", false);
+        $("#cmbTurno").prop("disabled", false);
+
+        //Borrado tabla consulta
+        var table = $('#example4').DataTable();
+        table.clear().draw();
+
+        //Habilito select2 de busqueda
+        $('#txtSelectOFArt').select2('enable');
+        $('#cboxAR').bootstrapToggle('off');
+
+    });
+
+    $('#btnGenerar, #btnGenerar2').on('click', function () {
+        
+        var txtIdRecibo = document.getElementById("txtIdRecibo2").value;
+        var txtMaquina = document.getElementById("txtMaquina").value;
+        var txtArticuloOF = document.getElementById("txtArticuloOF").value;
+        var txtIdOF = document.getElementById("txtIdOF2").value;
+        var cmbTurno = document.getElementById("cmbTurno").value;
+        var cmbModTurno = document.getElementById("cmbModTurno").value;
+        var txtCantidad = (document.getElementById("txtCantidad").value).split(',').join('');
+
+        var txtKgSob = (document.getElementById("txtKgSob").value).split(',').join('');
+
+        var txtAyudante = document.getElementById("txtAyudante").value;
+        var txtOperador = document.getElementById("txtOperador").value;
+        var txtFechaContab = document.getElementById("txtFechaContab").value;
+        var txtFecha = document.getElementById("txtFecha").value;
+        var txtItemCodeOF = document.getElementById("txtItemCodeOF").value;
+        var txtIdSecuenciaCab = document.getElementById("txtIdSecuenciaCab").value;
+        var txtFamSob = document.getElementById("txtFamSob").value;
+
+        var i = {};
+        i.NNuIdRecibo = txtIdRecibo;
+        i.NNuSecuencia = txtIdSecuenciaCab;
+        i.CCiMaquina = txtMaquina;
+        i.ItemCode = txtItemCodeOF;
+        i.ItemName = txtArticuloOF;
+        i.NNuIdOF = txtIdOF;
+        i.CCiModTurno = cmbModTurno;
+        i.CCiTurno = cmbTurno;
+        i.NNuCantBuenas = txtCantidad;
+        i.NVtKgReProcesados = 0;
+        i.NVtKgSobrantes = txtKgSob;
+        i.NNuIdAyudante = txtAyudante;
+        i.NNuIdMaquinista = txtOperador;
+        i.DFxContabiliza = txtFechaContab;
+        i.DFxFechaProduccion = txtFecha;
+        i.NNuIdFamilia = txtFamSob;
+
+        var fechainiproduccion = new Date(jQuery('#txtFechaIni').val() + ' ' + jQuery('#txtHoraIniPr').val());
+        i.DFxIniProceso = fechainiproduccion;
+
+        var fechafinproduccion = new Date(jQuery('#txtFechaFin').val() + ' ' + jQuery('#txtHoraFinPr').val());
+        i.DFxFinProceso = fechafinproduccion;
+
+        var hora = jQuery('#txtHoraIniPr').val();
+        var horafin = jQuery('#txtHoraFinPr').val();
+
+        if ($('#cmbTP').val() == "Si") {
+            var chkTP = true;
+        } else {
+            var chkTP = false;
+        }
+
+        if ($('#cboxAR').is(":checked")) {
+            i.CCeReciboProduccion = "N";
+        } else {
+            i.CCeReciboProduccion = "A";
+        }
+
+        var myJsonData = {
+            //detParam: data,
+            //detUMal: data2,
+            recibo: i, hora: hora, horafin: horafin, chkTP: chkTP
+        };
+        var previousWindowKeyDown = window.onkeydown;
+
+        var text = "¿Desea grabar el recibo de producción?";
+        var type = "info";
+
+        if (chkTP) {
+            if (parseFloat($('#lblCantRes').text()) > 0) {
+                text = "¿Está seguro que desea grabar el recibo de producción y cerrar la orden de fabricación? Aún restan " + $('#lblCantRes').text() + " unidades";
+                type = "warning"
+            }
+        }
+
+        swal({
+            title: "Recibo de producción ",
+            text: text,
+            type: type,
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true
+        }, function (isConfirm) {
+            window.onkeydown = previousWindowKeyDown;
+            if (isConfirm) {
+
+                $.ajax({
+                    url: "/Recibo2/GeneraRecibo",
+                    type: "POST",
+                    data: JSON.stringify(myJsonData),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.bResultado) {
+                            swal("Saved", data.Message, "success");
+
+                                window.setTimeout(function () {
+                                    location.href = '@Url.Action("IndexNew", "Recibo2")';
+                                }, 1500);
+                            }
+                            else {
+                                swal("Cancelled", data.Message, "error");
+                            }
+                    }
+                });
+            }
+        });
+    });
+
+    $('#btnKgRep').on('click', function () {
+
+        $.ajax({
+            type: 'GET',
+            url: "/Recibo2/IngresarKgRep",
+            data: { NNuIdRecibo: document.getElementById("txtIdRecibo2").value, NNuIdOF: document.getElementById("txtIdOF2").value},
+            dataType: 'html',
+
+        }).done(function (response) {
+            $('.table-placeholder2').html(response);
+            $('#lista_productosModal').modal('show');
+        }
+        ).fail(function () {
+            alert("error");
+        });
+
+    });
+
+
+    $('#btnIngPar').on('click', function () {
+
+        $.ajax({
+            type: 'GET',
+            url: "/Recibo2/IngresarParam",
+            data: { NNuIdRecibo: document.getElementById("txtIdRecibo2").value },
+            dataType: 'html',
+
+        }).done(function (response) {
+            $('.table-placeholder3').html(response);
+            $('#lista_productosModal2').modal('show');
+        }
+        ).fail(function () {
+            alert("error");
+        });
+
+    });
+
+    $('#btnIngScraps').on('click', function () {
+
+        $.ajax({
+            type: 'GET',
+            url: "/Recibo2/IngresarScraps",
+            data: { NNuIdRecibo: document.getElementById("txtIdRecibo2").value },
+            dataType: 'html',
+
+        }).done(function (response) {
+            $('.table-placeholder4').html(response);
+            $('#lista_productosModal3').modal('show');
+        }
+        ).fail(function () {
+            alert("error");
+        });
+
+    });
+
+    
+</script>

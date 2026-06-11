@@ -1,0 +1,153 @@
+﻿
+
+@using System
+@using System.Web.Helpers
+@using Microsoft.AspNet.Identity
+
+<script src="~/Content/date.format.js"></script>
+
+@*@if (!Request.IsAuthenticated)
+    {
+        Response.Redirect("~/Account/Login");
+    }*@
+
+
+<div class="row">
+    <div class="col-md-6" style="display: flex; justify-content: flex-end">
+        <div id="loader" style="display: none;">
+            <img src="~/Content/spinner/ajax-loader.gif" />
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnNuevo" value="Nuevo" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title">Consulta Detalle de Scrpas / Unidades Malas </h3>
+            </div>
+
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="col-md-1">
+                                <label class="form-control no-border">Rango de Fecha</label>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <div class='input-group date'>
+                                        <input type='text' name="daterange" id='txtDFxRangeFilter'
+                                               class="form-control" autocomplete="off" />
+                                        <span class="input-group-addon">
+                                            <span class="glyphicon glyphicon-calendar"></span>
+                                        </span>
+                                        <input type="text" id="txtFechaInicio" placeholder="Fecha Inicio" hidden />
+                                        <input type="text" id="txtFechaFin" placeholder="Fecha Fin" hidden />
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="col-md-1">
+                                <label class="form-control no-border">Máquina:</label>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <input type="text" id="txtSelectMaquina" placeholder="Máuqina" />
+                                    <input type="text" id="txtCCiMaquina" hidden />
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="col-md-1">
+                                <label class="form-control no-border">Motivo:</label>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <input type="text" id="txtSelectMotivo" placeholder="Motivo" />
+                                    <input type="text" id="txtCTpMotivo" hidden />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="col-md-1">
+                            <label class="form-control no-border">Causa:</label>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <input type="text" id="txtSelectCausa" placeholder="Causa" />
+                                <input type="text" id="txtCTpCausa" hidden />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="box-footer">
+                <button type="button" id="btnConsultar" class="btn btn-primary"><i class="fa fas fa-search"></i> Consultar</button>
+            </div>
+        </div>
+        </div>
+
+     <div class="row">
+          <div class="box box-default">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Detalle de Scraps / Unidades Malas </h3>
+                </div>
+                <div class="box-body">
+                    <a id="btnExportExcel" hidden>
+                        <i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:24px"> </i>
+                        <label> xlsx </label>
+                    </a>
+                    <br /> <br />
+                      <div class="form-group">
+                           <div class="table-responsive">
+                                 <table id="tblDetScraps" class="display" style="width:100%">
+                                     <thead>
+                                         <tr>
+                                             <th>Id OF (DocNum) </th>
+                                             <th>Id Recibo </th>
+                                             <th>Máquina</th>
+                                             <th>Cod. Artículo </th>
+                                             <th>Artículo </th>
+                                             <th>F. Producción</th>
+                                             <th>Turno</th>
+                                             <th>CCiDetTurno</th>
+                                             <th>Motivo Scrap </th>
+                                             <th>Det Causa Scrap </th>
+                                             <th>Un. Malas </th>
+                                             <th>Kg. Malas </th>
+                                         </tr>
+                                     </thead>
+                                 </table>
+                           </div>
+                      </div>
+                </div>
+          </div>
+     </div>
+</div>
+<script src="~/Scripts/Consultas/DetScraps.js"></script>

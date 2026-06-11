@@ -1,0 +1,265 @@
+﻿<style>
+    td.details-control {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
+
+    tr.shown td.details-control {
+        background: url('../../../Content/DataTables/DataTables-1.10.20/images/details_close.png') no-repeat center center;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="form-group">
+            <div class="col-md-3">
+                <label class="form-control no-border">Peso Neto: </label>
+            </div>
+            <div class="col-md-5">
+                <input type="text" class="form-control int" id="txtModPesNet" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="form-group">
+            <div class="col-md-3">
+                <label class="form-control no-border">Peso Bruto: </label>
+            </div>
+            <div class="col-md-5">
+                <input type="text" class="form-control int" id="txtModPesBr" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="form-group">
+            <div class="col-md-3">
+                <label class="form-control no-border">Ciclo: </label>
+            </div>
+            <div class="col-md-5">
+                <input type="text" class="form-control int" id="txtModCiclo" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<br />
+
+<div class="row">
+    <div class="col-md-12">
+        <input type="button" class="btn btn-primary" id="btnModAgregar" value="Agregar" />
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table id="tblParamMod" class="display" style="width:100%">
+        <thead>
+            <tr>
+                <th>Peso Neto</th>
+                <th>Peso Bruto</th>
+                <th>Ciclo</th>
+                <th></th>
+            </tr>
+        </thead>
+    </table>
+</div>
+
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary" id="btnProcesar">Grabar</button>
+</div>
+
+<script>
+
+    $(document).ready(function () {
+
+        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+        
+
+        $('#tblParamMod').DataTable().destroy();
+        loadTblParamMod();
+        
+        var listParam = @Html.Raw(Json.Encode(wAppPrometeoV2.Models.Constantes.listaParametrosRec));
+        addRows(listParam);
+
+   
+    });
+    
+    $('#btnModAgregar').on('click', function () {
+
+        if ($('#txtModPesNet').val() == '' || $('#txtModPesBr').val() == '' || $('#txtModCiclo').val() == '' || $('#txtModPesNet').val() == 0 || $('#txtModPesBr').val() == 0 || $('#txtModCiclo').val() == 0) {
+            showToast('Los pesos y ciclos deben ser mayores a cero');
+            return;
+        }
+
+        var listAdd = new Array();
+
+        var objParam = {};
+        objParam.NNuPesoNeto = (jQuery($('#txtModPesNet')).val()).split(',').join('');
+        objParam.NNuPesoBruto = (jQuery($('#txtModPesBr')).val()).split(',').join('');
+        objParam.NNuCiclo = (jQuery($('#txtModCiclo')).val()).split(',').join('');
+        listAdd.push(objParam);
+        addRows(listAdd);
+    
+        $('#txtModPesNet, #txtModPesBr, #txtModCiclo').val("");
+    });
+
+    //Borrar Fila
+    $('#tblParamMod').on('click', 'button', function () {
+        var table = $('#tblParamMod').DataTable();
+        var row = $(this).parents('tr');
+
+        if ($(row).hasClass('child')) {
+            table.row($(row).prev('tr')).remove().draw();
+        } else {
+            table.row($(this).parents('tr')).remove().draw();
+        }
+    });
+
+    $('#btnProcesar').click(function () {
+
+        var table = $('#tblParamMod').DataTable();
+        var datatblMod = table.rows().data().toArray();
+
+        var arrayParam = new Array();
+
+        $.each(datatblMod, function (index, value) {
+            var objModPar = {};
+            
+            objModPar.NNuPesoNeto = (value.NNuPesoNeto.toString()).split(',').join('');
+            objModPar.NNuPesoBruto = (value.NNuPesoBruto.toString()).split(',').join('');
+            objModPar.NNuCiclo = (value.NNuCiclo.toString()).split(',').join('');
+            
+            arrayParam.push(objModPar);
+            
+        });
+
+        var JsonDataMod = {
+            listParam: arrayParam
+        };
+
+        $.ajax(
+            {
+                type: 'POST',
+                url: "/Recibo2/UpdateTempParam",
+                data: JSON.stringify(JsonDataMod),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+            }).done(function (data) {
+
+                if (data.result) {
+                    $('#lista_productosModal2').modal('hide');
+                }
+                
+            }).fail(function () {
+                alert("error");
+            });
+
+    })
+
+    function showToast(msg) {
+        toastr.error(msg, 'Recibo de Producción');
+    }
+
+    function addRows(listParam) {
+        var table = $('#tblParamMod').DataTable();
+        $.each(listParam, function (index, value) {
+          
+            table.row.add({
+                "NNuPesoNeto": value.NNuPesoNeto,
+                "NNuPesoBruto": value.NNuPesoBruto,
+                "NNuCiclo": value.NNuCiclo,
+                "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
+            }).draw(false);
+            
+        });
+
+        $('#tblParamMod').DataTable().columns.adjust().draw();
+    }
+
+    function loadTblParamMod() {
+
+        $('#tblParamMod').DataTable({
+            orderable: false,
+            paging: false,
+            searching: false,
+            order: false,
+            "columns": [
+
+                {
+                    "data": "NNuPesoNeto", "className": 'NNuPesoNeto', "title": "Peso Neto", "orderable": false
+                    , "render": function (data, type, row) {
+                       
+                        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+                        return '<input type="text" id="NNuPesoNeto" class="form-control trackPesNet int" name="NNuPesoNeto" value = "' + row.NNuPesoNeto + '" style="max-width: 75px;" autocomplete="off" />';
+                    }
+                },
+
+                {
+                    "data": "NNuPesoBruto", "className": 'NNuPesoBruto', "title": "Peso Bruto", "orderable": false
+                    , "render": function (data, type, row) {
+                        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+                        return '<input type="text" id="NNuPesoBruto" class="form-control trackPesBr int" name="NNuPesoBruto" value = "' + row.NNuPesoBruto + '" style="max-width: 75px;" autocomplete="off" />';
+                    }
+                },
+
+                {
+                    "data": "NNuCiclo", "className": 'NNuCiclo', "title": "Ciclo", "orderable": false
+                    , "render": function (data, type, row) {
+                        $('.int').inputmask({ 'alias': 'integer', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+                        return '<input type="text" id="NNuCiclo" class="form-control trackCiclo int" name="NNuCiclo" value = "' + row.NNuCiclo + '" style="max-width: 75px;" autocomplete="off" />';
+                    }
+                },
+
+                {
+                    "data": "btnElim", "className": 'btnElim', "title": "", "width": "5%", "orderable": false
+                    , "render": function (data, type, row) {
+                        return '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>';
+                    }
+                }
+            ],
+            
+
+            "drawCallback": function (row, data) {
+                $(".trackPesNet").on("change", function (row, data) {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#tblParamMod').DataTable().row($row).data();
+
+                    if (rowData != undefined) {
+                        rowData.NNuPesoNeto = $(this).val();
+                    }
+                    
+                });
+
+                $(".trackPesBr").on("change", function (row, data) {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#tblParamMod').DataTable().row($row).data();
+
+                    if (rowData != undefined) {
+                        rowData.NNuPesoBruto = $(this).val();
+                    }
+                });
+
+                $(".trackCiclo").on("change", function (row, data) {
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#tblParamMod').DataTable().row($row).data();
+
+                    if (rowData != undefined) {
+                        rowData.NNuCiclo = $(this).val();
+                    }
+                });
+            }
+
+        });
+        
+    }
+
+</script>

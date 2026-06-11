@@ -68,8 +68,8 @@ namespace wAppPrometeoV2.Controllers
 
             try
             {
-                if (usuarioValido(model))
-                {
+                //if (usuarioValido(model))
+                //{
                     string claveencrp = Prometeo.Helper.EncodePassword(model.CTxClave);
                     model.CTxClave = claveencrp;
                     
@@ -104,14 +104,14 @@ namespace wAppPrometeoV2.Controllers
                     strResult = "Datos Grabados Correctamente";
 
                     return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
-                }
-                else
-                {
-                    //ViewBag.Message = "Error: " + mensaje;
-                    bResult = false;
-                    strResult = "Error al grabar el registro: " + mensaje;
-                    return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
-                }
+                //}
+                //else
+                //{
+                //    //ViewBag.Message = "Error: " + mensaje;
+                //    bResult = false;
+                //    strResult = "Error al grabar el registro: " + mensaje;
+                //    return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+                //}
             }
             catch (Exception ex)
             {
@@ -122,101 +122,101 @@ namespace wAppPrometeoV2.Controllers
             
         }
 
-        public bool usuarioValido(UsuarioModel model)
-        {
-            PrometeoAdminEntities db = new PrometeoAdminEntities();
+        //public bool usuarioValido(UsuarioModel model)
+        //{
+        //    PrometeoAdminEntities db = new PrometeoAdminEntities();
 
-            if (String.IsNullOrEmpty(model.CCiUsuario))
-            {
-                mensaje = "Debe ingresar username";
-                return false;
-            }
+        //    if (String.IsNullOrEmpty(model.CCiUsuario))
+        //    {
+        //        mensaje = "Debe ingresar username";
+        //        return false;
+        //    }
 
-            if (String.IsNullOrEmpty(model.CDsNombre))
-            {
-                mensaje = "Debe ingresar nombre";
-                return false;
-            }
+        //    if (String.IsNullOrEmpty(model.CDsNombre))
+        //    {
+        //        mensaje = "Debe ingresar nombre";
+        //        return false;
+        //    }
 
-            if (String.IsNullOrEmpty(model.CDsApellido))
-            {
-                mensaje = "Debe ingresar apellido";
-                return false;
-            }
+        //    if (String.IsNullOrEmpty(model.CDsApellido))
+        //    {
+        //        mensaje = "Debe ingresar apellido";
+        //        return false;
+        //    }
 
-            if (String.IsNullOrEmpty(model.CTxEmail))
-            {
-                mensaje = "Debe ingresar email";
-                return false;
-            }
+        //    if (String.IsNullOrEmpty(model.CTxEmail))
+        //    {
+        //        mensaje = "Debe ingresar email";
+        //        return false;
+        //    }
 
-            if (String.IsNullOrEmpty(model.CTxClave))
-            {
-                mensaje = "Debe ingresar clave";
-                return false;
-            }
+        //    if (String.IsNullOrEmpty(model.CTxClave))
+        //    {
+        //        mensaje = "Debe ingresar clave";
+        //        return false;
+        //    }
 
-            if (String.IsNullOrEmpty(model.CTxConfirmarClave))
-            {
-                mensaje = "Debe ingresar la confirmación de clave";
-                return false;
-            }
+        //    if (String.IsNullOrEmpty(model.CTxConfirmarClave))
+        //    {
+        //        mensaje = "Debe ingresar la confirmación de clave";
+        //        return false;
+        //    }
             
-            if (model.CTxClave != model.CTxConfirmarClave)
-            {
-                mensaje = "Las contraseñas no coinciden";
-                return false;
-            }
+        //    if (model.CTxClave != model.CTxConfirmarClave)
+        //    {
+        //        mensaje = "Las contraseñas no coinciden";
+        //        return false;
+        //    }
 
-            if (model.CTxClave.Length <= 3)
-            {
-                mensaje = "La contraseña debe contener como mínimo 4 caractéres";
-                return false;
-            }
+        //    if (model.CTxClave.Length <= 3)
+        //    {
+        //        mensaje = "La contraseña debe contener como mínimo 4 caractéres";
+        //        return false;
+        //    }
 
-            //Validar formato de email
-            EmailAddressAttribute e = new EmailAddressAttribute();
-            if (!e.IsValid(model.CTxEmail))
-            {
-                mensaje = "Dirección de email inválida";
-                return false;
-            }
+        //    //Validar formato de email
+        //    EmailAddressAttribute e = new EmailAddressAttribute();
+        //    if (!e.IsValid(model.CTxEmail))
+        //    {
+        //        mensaje = "Dirección de email inválida";
+        //        return false;
+        //    }
 
-            //Confirmar que el username no exista en otro usuario
+        //    //Confirmar que el username no exista en otro usuario
 
-            tblAdUsuario consUsuario = db.tblAdUsuario.AsNoTracking().Where(x => x.CCiUsuario == model.CCiUsuario).FirstOrDefault();
+        //    tblAdUsuario consUsuario = db.tblAdUsuario.AsNoTracking().Where(x => x.CCiUsuario == model.CCiUsuario).FirstOrDefault();
 
-            if (consUsuario != null)
-            {
-                mensaje = "Ya existe un usuario con este UserName";
-                return false;
-            }
+        //    if (consUsuario != null)
+        //    {
+        //        mensaje = "Ya existe un usuario con este UserName";
+        //        return false;
+        //    }
 
-            //Confirmar que el correo no exista en otro usuario
+        //    //Confirmar que el correo no exista en otro usuario
 
-            tblAdUsuario consEmail = db.tblAdUsuario.AsNoTracking().Where(x => x.CTxEmail == model.CTxEmail).FirstOrDefault();
+        //    tblAdUsuario consEmail = db.tblAdUsuario.AsNoTracking().Where(x => x.CTxEmail == model.CTxEmail).FirstOrDefault();
 
-            if (consEmail != null)
-            {
-                mensaje = "Ya existe un usuario con este correo";
-                return false;
-            }
+        //    if (consEmail != null)
+        //    {
+        //        mensaje = "Ya existe un usuario con este correo";
+        //        return false;
+        //    }
 
-            //En el caso que usuario sap tenga SI, se validaran las credenciales de ingreso
+        //    //En el caso que usuario sap tenga SI, se validaran las credenciales de ingreso
 
-            if (model.CSnUserSAP == "S")
-            {
-                string valiausersap = Globals.SAPB1Conect(model.CCiUsuario, model.CTxClave);
+        //    if (model.CSnUserSAP == "S")
+        //    {
+        //        string valiausersap = Globals.SAPB1Conect(model.CCiUsuario, model.CTxClave);
 
-                if (valiausersap != "Success")
-                {
-                    mensaje = "Usuario y clave de sap inválidos";
-                    return false;
-                }
-            }
+        //        if (valiausersap != "Success")
+        //        {
+        //            mensaje = "Usuario y clave de sap inválidos";
+        //            return false;
+        //        }
+        //    }
 
-            return true;
-        }
+        //    return true;
+        //}
 
     }
 }

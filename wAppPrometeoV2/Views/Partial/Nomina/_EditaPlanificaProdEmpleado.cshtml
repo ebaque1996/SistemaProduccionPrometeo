@@ -1,0 +1,628 @@
+﻿
+
+@model wAppPrometeoV2.Models.NominaModel
+
+<style>
+    .wrap {
+        position: relative;
+        display: inline-block;
+    }
+
+        .wrap span {
+            position: absolute;
+            bottom: 5px;
+            right: 0px;
+        }
+
+    .counter {
+        background-color: #5dc991;
+        color: #fff;
+        font-size: 10px;
+        padding: 2px 5px;
+        line-height: 12px;
+        height: 14px;
+        text-align: center;
+        border-top-right-radius: 4px;
+        border-bottom-left-radius: 4px;
+        font-weight: 400;
+    }
+</style>
+
+<form class="form-horizontal" id="PlanEditEmpleado" name="form_of">
+    <div class="box-body">
+
+        <div class="form-group">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="form-control no-border">Id Plan:</label>
+                        </div>
+                        <div class="col-md-7 col-sm-7">
+                            <input type="text" class="form-control"
+                                   id="txtNNuIdPlanTurnoProd"
+                                   placeholder="Id Recibo" disabled value="@Model.NNuIdPlanTurnoProd" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <div class="col-md-4 col-sm-4">
+                            <label class="form-control no-border">Sec:</label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="form-control" id="txtNNuSecuencia"
+                                   placeholder="DocNum" disabled value="@Model.NNuSecuencia" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group">
+                        <div class="col-sm-3">
+                            <label class="form-control no-border">Empleado:   </label>
+                        </div>
+
+                        <div class="col-md-8 col-sm-8">
+                            <input type="text" id="txtModalSelect2Empleado" style="width:100%" />
+                            <div class="col-md-8">
+                                <input type="text" id="txtNNuIdContratoEmpleado" value="@Model.NNuIdContratoEmpleado" disabled  hidden/>
+                                <input type="text" id="txtCDsEmpleado" value="@Model.CDsEmpleado" disabled  hidden/>
+                                <input type="text" id="txtCCiDocumento" value="@Model.CCiDocumento" disabled  hidden/>
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group">
+                        <div class="col-sm-3">
+                            <label class="form-control no-border">Mod Turno:</label>
+                        </div>
+                        <div class="col-md-8 col-sm-8">
+                            <input type="text" id="txtModalSelect2ModTurno" style="width:100%" />
+                            <div class="col-md-8">
+                                <input type="text" id="txtModalCCiModeloTurno" value="@Model.CCiModeloTurno" disabled hidden />
+                                <input type="text" id="txtModalCDsModeloTurno" value="@Model.CDsModeloTurno" disabled hidden />
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group">
+                        <div class="col-sm-3">
+                            <label class="form-control no-border">Turno:</label>
+                        </div>
+                        <div class="col-md-8 col-sm-8">
+                            <input type="text" id="txtModalSelect2Turno" style="width:100%" />
+                            <div class="col-md-8">
+                                <input type="text" id="txtModalCCiTurno" value="@Model.CCiDetModeloTurno" disabled hidden />
+                                <input type="text" id="txtModalCDsTurno" value="@Model.CDsDetModeloTurno" disabled hidden />
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group">
+                        <div class="col-sm-3">
+                            <label class="form-control no-border">Tipo Planifica:</label>
+                        </div>
+                        <div class="col-md-8 col-sm-8">
+                            <input type="text" id="txtModalSelect2TipoPlanifica" style="width:100%" />
+                            <input type="text" id="txtCTpRegistro" value="@Model.CTpRegistro" style="width:100%"  hidden/>
+                            <input type="text" id="CTpRegistroAnterior" value="@Model.CTpRegistro" style="width:100%" hidden/>
+                            <input type="text" id="txtCCiRegistro" value="@Model.CCiRegistro" style="width:100%"  hidden/>
+                            <input type="text" id="CCiRegistroAnterior" value="@Model.CCiRegistro" style="width:100%"  hidden/>
+                            <input type="text" id="txtCDsRegistro" value="@Model.CDsRegistro" style="width:100%" hidden />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group">
+                        <div class="col-sm-3">
+                            <label class="form-control no-border">Observación:</label>
+                        </div>
+                        <div class="col-md-8 col-sm-8">
+                            @if (Model.CTxComentario == "")
+                            {
+                                <textarea name="the-textarea" class="form-control" id="txtModalObservacion"
+                                          onKeyUp="count_it()" maxlength="254" rows="5" cols="30"
+                                          placeholder="Enter your message here... "></textarea>
+                                <span id="count" class="counter"> <label for="message_area">No more than 254 characters</label> </span>
+                            }
+                            else
+                            {
+                                <textarea name="the-textarea" class="form-control" id="txtModalObservacion"
+                                          onKeyUp="count_it()" maxlength="254" rows="5"
+                                          cols="30">@Model.CTxComentario</textarea>
+                                <span id="count" class="counter"> </span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="form-group">
+                        <div class="col-sm-2">
+                            <label class="form-control no-border"></label>
+                        </div>
+                        <div class="col-sm-5">
+                            <div class="row">
+                                <input type="checkbox" id="chkAnular">
+                                <label for="javascript" id="screenshots_label">Anular</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="SavePartialOF"
+                style="font-size:30px;">
+            <i class="fa fa-save"> </i>
+        </button>
+
+    
+        <button type="button" class="btn btn-danger pull-right" data-dismiss="modal"
+                style="font-size:30px;">
+            <i class="fa fa-close"></i>
+        </button>
+    </div>
+
+</form>
+
+
+<script type="text/javascript">
+    var txtNNuIdPlanTurnoProd = '';
+    var txtNNuSecuencia = '';
+    var txtCCiModTurno = '';
+    var txtCDsModTurno = '';
+    var txtCCiDetTurno = '';
+    var txtCDsDetTurno = '';
+    var txtCTpPlanificacion = '';
+    var txtCDsTpPlanificacion = '';
+    var txtNNuIdContratoEmpleado = '';
+    var txtCDsEmpleado = '';
+    var txtCTpRegistro = '';
+    var txtCTpRegistroAnt = '';
+    var txtCCiRegistro = '';
+    var txtCCiRegistroAnt = '';
+    var txtCDsRegistro = '';
+    var txtModalObservacion = ''; 
+    
+
+    $(document).ready(function () {
+        var now = new Date("@Model.DFxPlanifica");
+        var day = ("0" + now.getDate()).slice(-2);
+        var month = ("0" + (now.getMonth() + 1)).slice(-2);
+        var today = now.getFullYear() + "-" + (month) + "-" + (day);
+
+        txtCCiModTurno = document.getElementById('txtModalCCiModeloTurno').value;
+        txtCDsModTurno = document.getElementById('txtModalCDsModeloTurno').value;
+        txtCCiDetTurno = document.getElementById('txtModalCCiTurno').value;
+        txtCDsDetTurno = document.getElementById('txtModalCDsTurno').value;
+
+        txtNNuIdContratoEmpleado = document.getElementById('txtNNuIdContratoEmpleado').value;
+        txtCDsEmpleado = document.getElementById('txtCDsEmpleado').value;
+        txtModalObservacion = document.getElementById("txtModalObservacion").value;
+
+
+        txtCTpRegistro = $('#txtCTpRegistro').val();
+        txtCCiRegistro = $('#txtCCiRegistro').val();
+        txtCDsRegistro = $('#txtCDsRegistro').val();
+
+        $('#txtModalSelect2Empleado').select2('data', { id: txtNNuIdContratoEmpleado, text: txtCDsEmpleado });
+        $("#txtModalSelect2Empleado").val(txtNNuIdContratoEmpleado).trigger("change");
+
+        $('#txtModalSelect2ModTurno').select2('data', { id: txtCCiModTurno, text: txtCDsModTurno });
+        $("#txtModalSelect2ModTurno").val(txtCCiModTurno).trigger("change");
+
+        $('#txtModalSelect2Turno').select2('data', { id: txtCCiDetTurno, text: txtCDsDetTurno });
+        $("#txtModalSelect2Turno").val(txtCCiDetTurno).trigger("change");
+
+        $('#txtModalSelect2TipoPlanifica').select2('data', { id: txtCCiRegistro, text: txtCDsRegistro });
+        $("#txtModalSelect2TipoPlanifica").val(txtCCiRegistro).trigger("change");
+
+
+        $('#txtDFxPlanifica').val('');
+        $('#txtDFxPlanifica').val(today);
+
+        var Characters = $("#txtModalObservacion").val().replace(/(<([^>]+)>)/ig, "").length
+        $("#count").text("Characters left: " + (254 - Characters));
+
+    });
+
+
+
+    //Select Empleado
+    $('#txtModalSelect2Empleado').select2({
+        dropdownAutoWidth: true, width: '150%',
+        placeholder: "Select Empleado",
+        allowClear: true,
+        ajax: {
+            url: '/Nomina/GetEmpleadoEdicion',
+            dataType: 'json',
+            data: function (term, page) {
+                return {
+                    CDsEmpleado: term , // search term
+                    CCiRegistro: null
+                };
+            },
+            results: function (data, page) { // parse the results into the format expected by Select2.
+
+                return { results: data.Empleado };
+            },
+            cache: true
+        },
+        dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+        escapeMarkup: function (m) { return m; }, // we do not want to escape markup since we are displaying html in results
+        templateSelection: function (data) {
+            
+            return data.text;
+        },
+        initSelection: function (element, callback) {
+            var data = { id: element.val(), text: txtCDsEmpleado };
+            callback(data);
+        }
+
+    });
+    $('#txtModalSelect2Empleado').on("change", function (e) {
+        if (e.val == "") {
+            $("#txtModalSelect2Empleado").select2("val", "");
+            txtCDsEmpleado = "";
+            document.getElementById('txtCCiDocumento').value = null;
+            document.getElementById('txtNNuIdContratoEmpleado').value = null;
+            document.getElementById('txtCDsEmpleado').value = null;
+        }
+
+    });
+    $("#txtModalSelect2Empleado").on("select2-selecting", function (e) {
+        // var txtCDsModeloTurno = $('#txtModalSelect2Empleado').select2('data').text
+        //debugger;
+        document.getElementById('txtNNuIdContratoEmpleado').value = e.val;
+
+        txtCDsEmpleado = e.object.CDsApellidos + ' ' + e.object.CCiDocumento; 
+        document.getElementById('txtCDsEmpleado').text = txtCDsEmpleado;
+        $('#txtCDsEmpleado').val(txtCDsEmpleado);
+
+        document.getElementById('txtCCiDocumento').text = e.object.CCiDocumento;
+        $('#txtCCiDocumento').val(e.object.CCiDocumento);
+
+
+    });
+
+
+    //Modelo Turno
+    $('#txtModalSelect2ModTurno').select2({
+        dropdownAutoWidth: true, width: '150%',
+        placeholder: "Select Modelo Turno",
+        allowClear: true,
+        ajax: {
+            url: '/Nomina/GetCabTurnos',
+            dataType: 'json',
+            data: function (term, page) {
+                return {
+                    q: term // search term
+                };
+            },
+            results: function (data, page) { // parse the results into the format expected by Select2.
+
+                return { results: data.cabe };
+            },
+            cache: true
+        },
+        dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+        escapeMarkup: function (m) { return m; }, // we do not want to escape markup since we are displaying html in results
+        templateSelection: function (data) {
+            return data.text;
+        },
+        initSelection: function (element, callback) {
+            var data = { id: element.val(), text: txtCDsModTurno };
+            callback(data);
+        }
+
+    });
+    $('#txtModalSelect2ModTurno').on("change", function (e) {
+        if (e.val == "") {
+            $("#txtModalSelect2ModTurno").select2("val", "");
+            document.getElementById('txtModalCCiModeloTurno').value = null;
+            document.getElementById('txtModalCDsModeloTurno').value = null;
+
+            $("#txtModalSelect2Turno").select2("val", "");
+            document.getElementById('txtModalCCiTurno').value = null;
+            document.getElementById('txtModalCDsTurno').value = null;
+        }
+
+    });
+    $("#txtModalSelect2ModTurno").on("select2-selecting", function (e) {
+      
+        $('#txtModalCCiModeloTurno').val(e.object.id);
+        $('#txtModalCDsModeloTurno').val(e.object.text);
+
+
+    });
+
+
+    // Turnos
+    $('#txtModalSelect2Turno').select2({
+        dropdownAutoWidth: true, width: '150%',
+        placeholder: "Select Turno",
+        allowClear: true,
+        ajax: {
+            url: '/Nomina/GetTurnos2',
+            dataType: 'json',
+            data: function (term, page) {
+                var CCiModeloTurno = $("#txtModalCCiModeloTurno").val();
+
+                if (CCiModeloTurno == "") {
+                    swal("Canceled", "No ha seleccionado un modelo de turno", "error");
+                    return;
+                }
+
+                return {
+                    CCiModeloTurno: CCiModeloTurno,
+                    CDsModTurno: term// search term,
+
+                };
+            },
+            results: function (data, page) { // parse the results into the format expected by Select2.
+
+                return { results: data.items };
+            },
+            cache: true
+        },
+        dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+        escapeMarkup: function (m) { return m; }, // we do not want to escape markup since we are displaying html in results
+        templateSelection: function (data) {
+          
+            return data.text;
+        },
+        initSelection: function (element, callback) {
+            var data = { id: element.val(), text: txtCDsDetTurno };
+            callback(data);
+        }
+
+    });
+    $('#txtModalSelect2Turno').on("change", function (e) {
+        if (e.val == "") {
+            $("#txtModalSelect2Turno").select2("val", "");
+            document.getElementById('txtModalCCiTurno').value = null;
+            document.getElementById('txtModalCDsTurno').value = null;
+        }
+    })
+    $("#txtModalSelect2Turno").on("select2-selecting", function (e) {
+        // var txtModalCDsTurno = $('#txtModalSelect2Turno').select2('data').text
+
+        document.getElementById('txtModalCCiTurno').value = e.val;
+        document.getElementById('txtModalCDsTurno').text = e.object.text;
+    });
+
+    //Planificacion
+    $('#txtModalSelect2TipoPlanifica').select2({
+        dropdownAutoWidth: true, width: '150%',
+        placeholder: "Select Tipo Planficiación",
+        allowClear: true,
+        ajax: {
+            url: '/Nomina/GetDetOpcionesPlanificaEmpleadoProd',
+            dataType: 'json',
+            data: function (term, page) {
+
+
+                return {
+                    CTpRegistro: null,
+                    CDsRegistro: term// search term,
+
+                };
+            },
+            results: function (data, page) { // parse the results into the format expected by Select2.
+
+                return { results: data.DetRegistro };
+            },
+            cache: true
+        },
+        dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+        escapeMarkup: function (m) { return m; }, // we do not want to escape markup since we are displaying html in results
+        templateSelection: function (data) {
+
+
+
+
+            return data.text;
+        },
+        initSelection: function (element, callback) {
+            var data = { id: element.val(), text: txtCDsRegistro };
+            callback(data);
+        }
+
+    });
+    $('#txtModalSelect2TipoPlanifica').on("change", function (e) {
+
+        if (e.val == "") {
+            $("#txtModalSelect2TipoPlanifica").select2("val", "");
+            document.getElementById('txtCTpRegistro').value = null;
+            document.getElementById('txtCCiRegistro').value = null;
+            document.getElementById('txtCDsRegistro').value = null;
+        }
+
+    });
+    $("#txtModalSelect2TipoPlanifica").on("select2-selecting", function (e) {
+        $('#txtCTpRegistro').val(e.object.CTpRegistro);
+        $('#txtCCiRegistro').val(e.object.id);
+        $('#txtCDsRegistro').val(e.object.text);
+    });
+
+
+
+
+    $('#SavePartialOF').click(function () {
+        txtNNuIdPlanTurnoProd = $('#txtNNuIdPlanTurnoProd').val(); 
+        txtNNuSecuencia = $('#txtNNuSecuencia').val(); 
+
+        txtCCiModTurno = $('#txtModalCCiModeloTurno').val(); // document.getElementById('txtModalCCiModeloTurno').value;
+        txtCDsModTurno = $('#txtModalCDsModeloTurno').val(); // document.getElementById('txtModalCDsModeloTurno').value;
+        txtCCiDetTurno = $('#txtModalCCiTurno').val(); //document.getElementById('txtModalCCiTurno').value;
+        txtCDsDetTurno = $('#txtModalCDsTurno').val(); //document.getElementById('txtModalCDsTurno').value;
+
+        txtNNuIdContratoEmpleado = $('#txtNNuIdContratoEmpleado').val(); //document.getElementById('txtNNuIdContratoEmpleado').value;
+        txtCDsEmpleado = $('#txtCDsEmpleado').val(); //document.getElementById('txtCDsEmpleado').value;
+
+        txtCTpRegistro = $('#txtCTpRegistro').val();
+        txtCTpRegistroAnt = $('#CTpRegistroAnterior').val();
+
+        txtCCiRegistro = $('#txtCCiRegistro').val();
+        txtCCiRegistroAnt = $('#CCiRegistroAnterior').val();
+
+        txtCTpRegistro = $('#txtCTpRegistro').val();
+        txtCDsRegistro = $('#txtCDsRegistro').val();
+
+        var checked = $('#chkAnular').prop('checked');
+
+        if (txtCCiModTurno == "") {
+            swal("Canceled", "No ha seleccionado un modelo de turno", "error");
+            return;
+        }
+
+        if (txtCCiDetTurno == "") {
+            swal("Canceled", "No ha seleccionado un turno", "error");
+            return;
+        }
+
+        if (txtNNuIdContratoEmpleado == 0) {
+            swal("Canceled", "No ha seleccionado un empleado", "error");
+            return;
+        }
+
+        if (txtCCiRegistro == "") {
+            swal("Canceled", "No ha seleccionado un tipo de Registro", "error");
+            return;
+        }
+
+        txtModalObservacion = document.getElementById("txtModalObservacion").value;
+
+        
+        $.ajax({
+            url: '/Nomina/EditaPlanificaEmpleado/',
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                NNuIdPlanTurnoProd: txtNNuIdPlanTurnoProd,
+                NNuSecuencia: txtNNuSecuencia,
+                CCiModTurno: txtCCiModTurno,
+                CCiDetTurno: txtCCiDetTurno,
+                NNuIdContratoEmpleado: txtNNuIdContratoEmpleado,
+                CTpRegistro: txtCTpRegistro,
+                CTpRegistroAnterior: txtCTpRegistroAnt,
+                CCiRegistro: txtCCiRegistro,
+                CCiRegistroAnterior: txtCCiRegistroAnt,
+                CTxComentario: txtModalObservacion,
+                chkAnulaRegistro: checked
+            }
+        }).done(function (response) {
+            //debugger;
+            if (response.bResultado == false) {
+
+                toastr.error(response.Message, 'Planificación Empleado Producción');
+                return;
+            }
+            else {
+                //swal.close();
+                toastr.success("Datos Actualizados correctamente!", 'Plapasa - Prometeo');
+                $('#EditaPlanificaEmplModal').modal('hide');
+                return;
+            }
+        });
+
+
+    });
+
+
+    // validacion de texto de Observcacion
+    $("txtModalObservacion").keyup(function () {
+
+        var characterCount = $(this).val().length,
+            current = $('#current'),
+            maximum = $('#maximum'),
+            theCount = $('#the-count');
+
+        current.text(characterCount);
+
+
+        /*This isn't entirely necessary, just playin around*/
+        if (characterCount < 70) {
+            current.css('color', '#666');
+        }
+        if (characterCount > 70 && characterCount < 90) {
+            current.css('color', '#6d5555');
+        }
+        if (characterCount > 90 && characterCount < 100) {
+            current.css('color', '#793535');
+        }
+        if (characterCount > 100 && characterCount < 120) {
+            current.css('color', '#841c1c');
+        }
+        if (characterCount > 120 && characterCount < 139) {
+            current.css('color', '#8f0001');
+        }
+
+        if (characterCount >= 140) {
+            maximum.css('color', '#8f0001');
+            current.css('color', '#8f0001');
+            theCount.css('font-weight', 'bold');
+        } else {
+            maximum.css('color', '#666');
+            theCount.css('font-weight', 'normal');
+        }
+
+
+    });
+
+
+    function EstadoOF(CCeDetPOF) {
+        var txtCCeDetOF = "";
+
+        if (CCeDetPOF == "P") {
+            txtCCeDetOF = "Planificado";
+            return txtCCeDetOF;
+        }
+
+        if (CCeDetPOF == "R") {
+            txtCCeDetOF = "Liberado";
+            return txtCCeDetOF;
+        }
+
+    }
+
+
+    function count_it() {
+        var text_max = 254;
+
+        var el_t = document.getElementById('txtModalObservacion');
+        var length = el_t.getAttribute("maxlength");
+        var el_c = document.getElementById('count');
+        el_c.innerHTML = length;
+
+        el_t.onkeyup = function () {
+            document.getElementById('count').innerHTML = (length - this.value.length);
+        };
+    }
+
+</script>
+  

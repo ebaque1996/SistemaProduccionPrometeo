@@ -60,8 +60,8 @@
                 <th>Fecha Doc</th>
                 <th>Fecha Contab</th>
                 <th>Kg Pigmentado</th>
-                <th>Kg Tolva</th>
-                <th>Kg RC</th>
+                @*<th>Kg Tolva</th>
+                <th>Kg RC</th>*@
                 <th></th>
             </tr>
         </thead>
@@ -83,6 +83,7 @@
 
         jsonCad = jsonCad + '<thead>';
         jsonCad = jsonCad + '<tr>';
+        jsonCad = jsonCad + '<th>Id Req</th>';
         jsonCad = jsonCad + '<th>ItemCode</th>';
         jsonCad = jsonCad + '<th>ItemName</th>';
         jsonCad = jsonCad + '<th>Kg</th>';
@@ -95,6 +96,7 @@
 
         $.each(d.ListDetRC, function (index, value) {
             jsonCad = jsonCad + '<tr>';
+            jsonCad = jsonCad + '<td>' + value.NNuIdRequisicion + '</td>';
             jsonCad = jsonCad + '<td>' + value.CodArt + '</td>';
             jsonCad = jsonCad + '<td>' + value.NomArt + '</td>';
             jsonCad = jsonCad + '<td>' + value.NNuKgCorte + '</td>';
@@ -156,14 +158,14 @@
                             , orderable: false, "width": "10%"
                         },
                         { "data": "NVtKgPigmentado", "className": 'NVtKgPigmentado', "title": "Total Kg Pigmentado", "orderable": false },
-                        { "data": "NVtKgTolva", "className": 'NVtKgTolva', "title": "Total Kg Tolva", "orderable": false },
+                        //{ "data": "NVtKgTolva", "className": 'NVtKgTolva', "title": "Total Kg Tolva", "orderable": false },
                        
-                        { "data": "NVtKgReciboCorte", "className": 'NVtKgReciboCorte', "title": "Total Kg RC", "orderable": false },
+                        //{ "data": "NVtKgReciboCorte", "className": 'NVtKgReciboCorte', "title": "Total Kg RC", "orderable": false },
 
                     ],
-                     "columnDefs": [
-                        { targets: [6,7], visible: false }
-                    ],
+                    // "columnDefs": [
+                    //    { targets: [6,7], visible: false }
+                    //],
                 });
             }
         });
@@ -318,8 +320,9 @@
                                         return intVal(a) + intVal(b);
                                     }, 0);
 
-                                    let sCad1 = "Total Pigmenado (kg): " + (totalPig).toFixed(2);
-                                  
+                                    //let sCad1 = "Total Pigmenado (kg): " + (totalPig).toFixed(2);
+                                    let sCad1 = "Total Pigmenado (kg): " + (totalPig).toFixed(4);
+
                                     $('#txtKgPigmento').val(totalPig);
                                  
 
@@ -441,7 +444,8 @@
                                     NVtCantDistribucion = api.column(iRowCantDistribucion).data().reduce(function (a, b) {
                                         return intVal(a) + intVal(b);
                                     }, 0);
-                                    let sCad1 = "Total Distribución (kg): " + (NVtCantDistribucion).toFixed(2);
+                                    //let sCad1 = "Total Distribución (kg): " + (NVtCantDistribucion).toFixed(2);
+                                    let sCad1 = "Total Distribución (kg): " + (NVtCantDistribucion).toFixed(4);
                                     $(api.column(iRowCantDistribucion).footer()).html(sCad1);
 
 
@@ -449,8 +453,10 @@
                                         return intVal(a) + intVal(b);
                                     }, 0);
 
-                                    let sCad2 = "Total Dev (kg): " + (NVtCantCorte).toFixed(2);
-                                    $(api.column(iRowCantCorte).footer()).html("Total Dev (kg): " + (NVtCantCorte).toFixed(2));
+                                    //let sCad2 = "Total Dev (kg): " + (NVtCantCorte).toFixed(2);
+                                    //$(api.column(iRowCantCorte).footer()).html("Total Dev (kg): " + (NVtCantCorte).toFixed(2));
+                                    let sCad2 = "Total Dev (kg): " + (NVtCantCorte).toFixed(4);
+                                    $(api.column(iRowCantCorte).footer()).html("Total Dev (kg): " + (NVtCantCorte).toFixed(4));
 
 
                                     TotalLine = api.column(iRowTotalLine).data().reduce(function (a, b) {
@@ -458,11 +464,19 @@
                                     }, 0);
 
 
-                                    $('#txtNVtDevolucion').val(TotalLine.toFixed(2));
+                                    //$('#txtNVtDevolucion').val(TotalLine.toFixed(2));
 
-                                    let sCad3 = "TotalLine  (kg): " + (TotalLine).toFixed(2);
-                                    $(api.column(iRowTotalLine).footer()).html("TotalLine (kg): " + (TotalLine).toFixed(2));
+                                    //let sCad3 = "TotalLine  (kg): " + (TotalLine).toFixed(2);
+                                    //$(api.column(iRowTotalLine).footer()).html("TotalLine (kg): " + (TotalLine).toFixed(2));
 
+                                    //CambiaTipoTransDev(NVtCantDistribucion, (NVtCantCorte).toFixed(2));
+
+                                    $('#txtNVtDevolucion').val(TotalLine.toFixed(4));
+
+                                    let sCad3 = "TotalLine  (kg): " + (TotalLine).toFixed(4);
+                                    $(api.column(iRowTotalLine).footer()).html("TotalLine (kg): " + (TotalLine).toFixed(4));
+
+                                    CambiaTipoTransDev(NVtCantDistribucion, (NVtCantCorte).toFixed(4));
                                 }
 
                             }).draw();

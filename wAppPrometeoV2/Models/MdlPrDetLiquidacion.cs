@@ -7,7 +7,7 @@ namespace wAppPrometeoV2.Models
 {
     public class MdlPrDetLiquidacion
     {
-        public int NNuIdLiquidacion { get; set; }
+        public long NNuIdLiquidacion { get; set; }
         public int NNuSecuuencia { get; set; }
         public string ItemCode { get; set; }
         public string ItemName { get; set; }

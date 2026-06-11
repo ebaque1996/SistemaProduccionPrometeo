@@ -1,0 +1,112 @@
+﻿@using System
+@using System.Web.Helpers
+@using Microsoft.AspNet.Identity
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+<script src="~/Scripts/CerrarOFSAP.js"></script>
+<h2> Cerrar Órdenes de Fabricación </h2>
+<p> Este proceso cierra la orden de fabricación en Sap </p>
+
+<div class="content">
+
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Parámetros de Consulta </h3>
+                <div class="box-tools pull-right">
+                    <!-- Collapse Button -->
+                    <button type="button" class="btn btn-box-tool" data-widget="collapse">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="box-body">
+                <div class="form-group">
+                    <input type="text" id="txtSelectMaquina" />
+                    <input type="text" id="txtMaquina" hidden />
+                </div>
+            </div>
+            @*<div class="box-footer">
+                <input type="button"
+                       class="btn btn-primary"
+                       id="btnBusqueda"
+                       value="Consultar" />
+            </div>*@
+
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Órdenes a Cerrar </h3>
+            </div>
+
+            <div class="box-body">
+                <div class="form-group">
+                    <div class="table-responsive">
+                        <table id="tblDetOF" class="display" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Id OF / DocNum </th>
+                                    <th>Código</th>
+                                    <th>Descripción</th>
+
+                                    <th></th>
+                                    @*<th></th>*@
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="box-footer">
+                <div class="form-group">
+                    <input type="button" class="btn btn-primary" id="btnCerrarOF"
+                           value="Cerrar OF" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="lista_productosModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title"> Detalle de Requisiciones, Recibos y Transferencias</h4>
+            </div>
+            <div class="modal-body table-placeholder2"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+        $('#tblDetOF').DataTable({}).on('click', '.btnShowInfoReq', function () {
+            var table = $('#tblDetOF').DataTable();
+            var data = table.row($(this).parents('tr')).data();
+
+            $.ajax({
+                type: 'GET',
+                url: "/OrdenFabricacion/GetInfoSaldos",
+                data: { NNuIdOF: data.NNuIdOF },
+                dataType: 'html',
+
+            }).done(function (response) {
+                $('.table-placeholder2').html(response);
+                $('#lista_productosModal').modal('show');
+
+            }
+            ).fail(function () {
+                alert("error");
+            });
+        });
+    </script>
+

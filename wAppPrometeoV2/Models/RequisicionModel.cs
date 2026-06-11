@@ -8,7 +8,7 @@ namespace wAppPrometeoV2.Models
     public class RequisicionModel
     {
         public int NNuSecuencia { get; set; }
-        public int NNuIdOF { get; set; }
+        public long NNuIdOF { get; set; }
         public int DocNum { get; set; }
         public string ItemCode { get; set; }
         public string ItemName { get; set; }
@@ -20,5 +20,18 @@ namespace wAppPrometeoV2.Models
         public double NNuCantRequerida { get; set; }
         public string CTpRegistro { get; set; }
         public double NQtCantBase { get; set; }
+
+
+        public long NNuIdRequisicion { get; set; }
+        public int DocEntryBorrador { get; set; }
+        public int DocNumProd { get; set; }
+        public string Estado { get; set; }
+        public double TotKgPar { get; set; }
+        public double KgTot { get; set; }
+        public DateTime DFxContabiliza { get; set; }
+
+
+
+
     }
 }

@@ -1,0 +1,103 @@
+﻿@model Prometeo.TblGeCabDefinicion
+@using Microsoft.AspNet.Identity;
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+@{
+    Layout = null;
+}
+
+<section class="content">
+    <div class="box-body">
+        <div class="form-group">
+            <label class="control-label">Código</label>
+            <input type="text" name="txtCCiMtvParadaModal" id="txtCCIDefinicionEditar" class="form-control" disabled
+                   value="@Model.CCiDefinicion" />
+        </div>
+        <div class="form-group">
+            <label class="control-label">Descripción </label>
+            @Html.EditorFor(model => model.CDsDefinicion, new { htmlAttributes = new { @id = "txtCDSDefinicionEditar", @class = "form-control" } })
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-4">
+                <label class="control-label">Estado </label>
+                <label class="radio">
+                    <input type="text" value="@Model.CCeDefinicon" id="CCeDefinicon" hidden />
+                    <input type="checkbox" id="chkEstadoModal1" name="chkEstadoModal1" checked> Activo <br>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary"
+                id="SaveCabeceraDefinicion"
+                style="font-size:30px;">
+            <i class="fa fa-save"> </i>
+        </button>
+        <button type="button" 
+                id="btnCerrarCabeceraDefinicionModal"
+                class="btn btn-danger pull-right"
+                data-dismiss="modal"
+                style="font-size:30px;">
+            <i class="fa fa-close"></i>
+        </button>
+    </div>
+
+</section>
+
+<script type="text/javascript">
+
+    var CheckEstado = true;
+    $('input[type=checkbox]').on('change', function () {
+        if ($(this).is(':checked')) {
+            CheckEstado = $('input[name="chkEstado"]').is(':checked');
+        } else {
+            CheckEstado = false;
+        }
+    });
+
+    $(document).on('click', '#SaveCabeceraDefinicion', function (event) {
+        event.preventDefault()
+        var CCiDefinicion = document.getElementById("txtCCIDefinicionEditar").value;
+        var CDsDefinicion = document.getElementById("txtCDSDefinicionEditar").value;
+        //var CCeDetDefinicion = $('input[name="chkEstado"]').is(':checked')
+        var CCeDefinicon = "A";
+
+        if (CheckEstado == false) {
+            CCeDefinicon = "I";
+        }
+
+        var jsonCad = "{'Registro':'U', 'CCiDefinicion':'" + CCiDefinicion + "'";
+        jsonCad = jsonCad + ", 'CDsDefinicion': '" + CDsDefinicion + "'";
+        jsonCad = jsonCad + ", 'CCeDetDefinicion': '" + CCeDefinicon + "'";
+        jsonCad = jsonCad + "}";
+
+        $.ajax({
+            url: "/CabDefiniciones/GrabaRegistrosCab/",
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                CTpRegistro: "U",
+                CCiDefinicion: document.getElementById("txtCCIDefinicionEditar").value,
+                CDsDefinicion: document.getElementById("txtCDSDefinicionEditar").value,
+                CCeDefinicon: CCeDefinicon
+            }
+        }).done(function (response) {
+            if (response.bResultado) {
+                toastr.success(response.Message, 'Plapasa - Prometeo');
+                $('#btnCerrarCabeceraDefinicionModal').click();
+                $('#txtSelectMotivoDefinicion').select2('data', { id: CCiDefinicion, text: CDsDefinicion });
+                document.getElementById('txtCDsDefinicion').value = CDsDefinicion;
+                document.getElementById('txtCCiDefinicion').value = CCiDefinicion;
+            } else {
+                toastr.error(msg.Message, 'Plapasa - Prometeo');
+            }
+        });
+    });
+
+</script>

@@ -1,43 +1,325 @@
-﻿@model IEnumerable<Prometeo.TblGeCabDefinicion>
+﻿@model IEnumerable<wAppPrometeoV2.Models.ViewModel>
+
 @using Microsoft.AspNet.Identity;
 
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
 
-<h2>Cabecera Definición</h2>
+<div class="content">
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Consulta Motivos Definiciones</h3>
+                <div class="box-tools pull-right">
+                    <!-- Collapse Button -->
+                    <button type="button" class="btn btn-box-tool" data-widget="collapse">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                </div>
+            </div>
 
-    <p>
-        @Html.ActionLink("Crear", "Create")
-    </p>
-    <table class="table">
-        <tr>
-            <th>
-                Código
-            </th>
-            <th>
-                Descripción
-            </th>
-            <th>
-                Estado
-            </th>
-            <th></th>
-        </tr>
+            <div class="box-body">
+                <div class="form-group">
+                    <div class="col-md-8">
+                        <input type="text" id="txtSelectMotivoDefinicion" />
+                        <input type="text" id="txtCCiDefinicionMot" hidden />
+                    </div>
+                </div>
+            </div>
 
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.CCiDefinicion)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.CDsDefinicion)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.CCeDefinicon)
-                </td>
-                <td>
-                    @Html.ActionLink("Editar", "Edit", new { id = item.CCiDefinicion })
-                </td>
-            </tr>
-        }
+            <div class="box-footer">
+                <button id="btnBusqueda" class="btn btn-md btn-primary">
+                    <span class="glyphicon glyphicon-search" aria-hidden="true"></span> Consultar
+                </button>
+            </div>
 
-    </table>
+        </div>
+    </div>
 
+    <div class="row">
+        <div class="box box-default collapsed-box">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Datos Motivos Parada Máquina </h3>
+                <div class="box-tools pull-right">
+                    <!-- Collapse Button -->
+                    <button type="button" id="btnCollapsDatosMtvos" class="btn btn-box-tool" data-widget="collapse">
+                        <i class="fa fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <input type="text" id="txtCTpRegistro" value="I" hidden />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">Secuencia</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="txtNNuSecuencia" value="1" disabled />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">Motivo Definición</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="txtCCiDefinicion" disabled />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">Dsc Definición</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="txtCDsDefinicion" disabled />
+                            </div>
+                            <button class="btn btn-info btn-sm"
+                                    id="btnEditCabDefinicion"
+                                    data-tooltip="tooltip"
+                                    data-toggle="modal"
+                                    data-target="#ModalEditarCabeceraDefinicion"
+                                    data-placement="top"
+                                    title="Editar!">
+                                <i class="fa fas fa-edit" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">Código</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="txtCCiDetDefinicion" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">Descripción </label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="txtCDsDetDefinicion" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">Valor </label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text"  class="form-control decimalPar" id="txtNNuValor" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">Cuenta</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="txtCTxCuenta" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">Valor(Txt)</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control" id="txtCTxValor" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">Estado</label>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="checkbox" name="chkEstado" checked data-toggle="toggle"
+                                       data-on="Activo" data-off="Inactivo">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <div class="box-footer">
+                    <input type="button" class="btn btn-primary"
+                           id="btnDetalleDefinicion" value="Agregar Registro" />
+                </div>
+            </div>
+
+        </div>
+    @*</div>*@
+
+
+
+    <div class="row">
+        <div class="box box-default ">
+            <div class="box-header with-border">
+                <h3 class="box-title">
+                    Detalle de Definiciones
+                </h3>
+                <div class="box-tools pull-right">
+                    @*Collapse Button*@
+                    <button type="button" class="btn btn-box-tool" data-widget="collapse">
+                        <i class="fa fa-minus"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="box-body">
+                @*<div class="col-md-2">
+                    <a href="#" id="ExportaPdf">
+                        <i class="fa fa-file-pdf-o" aria-hidden="true" style="font-size:24px">
+                        </i> <span style="text-align:center"> Exporta Pdf </span>
+                    </a>
+                </div>
+
+                <div class="col-md-6">
+                    <a href="#" id="ExportaExcel">
+                        <i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:24px">
+                        </i> <span style="text-align:center"> Motivo Paradas</span>
+                    </a>
+                </div>
+
+                <br />   <br />*@
+                <div class="row content">
+                    <div class="form-group">
+                        <div class="row" id="divListaDefiniciones">
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@*</div>*@
+
+
+<div class="modal fade" id="AddCabMotivoParada" tabindex="-1" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title">Crear Cabecera Definición</h4>
+
+            </div>
+            <div class="modal-body">
+                <section class="content">
+                    <div class="box-body">
+
+                        <div class="form-group">
+                            <label for="CCiDefinicion" class="control-label">Código</label>
+                            <input id="CCiDefinicion" class="form-control" />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="CDsMaquina" class="control-label">Descripción</label>
+                            <input id="CDsDefinicion" class="form-control" />
+                        </div>
+
+                        <div class="form-group">
+                                <input type="checkbox" name="chkEstado" checked data-toggle="toggle"
+                                       data-on="Activo" data-off="Inactivo" id="chkEstadoModal">
+                        </div>
+
+                    </div>
+                </section>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="save"
+                        onclick="GrabaRegistrosCabModalDefiniciones('I');" style="font-size:30px;">
+                    <i class="fa fa-save"> </i>
+                </button>
+
+                <button type="button" class="btn btn-danger pull-right" data-dismiss="modal"
+                        style="font-size:30px;" id="btnCerrarModalCabecera">
+                    <i class="fa fa-close"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ModalEditarCabeceraDefinicion" tabindex="-1" role="dialog" aria-labelledby="myModalEditarCabeceraDefinicion">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="EditarCabeceraDefinicion">Editar Cabecera Definición</h4>
+            </div>
+            <div id="divEditarCabeceraDefinicion">
+                <div class="modal-body-trans">
+                    Cargando...
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ModalAgregarDetalleDefinicion" tabindex="-1" role="dialog" aria-labelledby="myModalAgregarDetalleDefinicion">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="AgregarDetalleDefinicion">Agregar Detalle Definición</h4>
+            </div>
+            <div id="divAgregarDetalleDefinicion">
+                <div class="modal-body-trans">
+                    Cargando...
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ModalEditarDetalleDefinicion" tabindex="-1" role="dialog" aria-labelledby="myModalEditarDetalleDefinicion">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="ModalEditarDetalleDefinicion">Editar Detalle Definición</h4>
+            </div>
+            <div id="divEditarDetalleDefinicion">
+                <div class="modal-body-trans">
+                    Cargando...
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+    </div>
+<script src="~/Scripts/Definiciones.js"></script>

@@ -2,6 +2,7 @@
 using System.Configuration;
 using System.Data;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
@@ -28,6 +29,7 @@ namespace wAppPrometeoV2.Controllers
         //private PrometeoAdminEntities db = new PrometeoAdminEntities();
         private string mensaje = "";
         PrometeoAdminEntities db = new PrometeoAdminEntities();
+        PrometeoEntities dbPrometeo = new PrometeoEntities();
 
      
         public AccountController()
@@ -177,6 +179,7 @@ namespace wAppPrometeoV2.Controllers
                 Cookies.StoreInCookie("CTxMail", "", "CTxMail", CTxMail, DateTime.Today, true);
                 Cookies.StoreInCookie("UserName", "", "UserName", UserName, DateTime.Today, true);
                 Cookies.StoreInCookie("Dpto", "", "Dpto", Dpto, DateTime.Today, true);
+                Cookies.StoreInCookie("CCiDocumento", "", "CCiDocumento", objUser.CCiDocumento.ToString(), DateTime.Today, true);
 
                 ViewBag.DBName = ConfigurationManager.AppSettings["CompanyDB"];
 
@@ -185,6 +188,7 @@ namespace wAppPrometeoV2.Controllers
                 GlobalSQL.WriteCookie("CTxMail", CTxMail);
                 GlobalSQL.WriteCookie("UserName", UserName);
                 GlobalSQL.WriteCookie("Dpto", Dpto);
+                GlobalSQL.WriteCookie("CCiDocumento", objUser.CCiDocumento.ToString());
                 GlobalSQL.WriteCookie("DBName", ConfigurationManager.AppSettings["CompanyDB"]);
 
 

@@ -1,0 +1,498 @@
+﻿
+<form class="form-horizontal" id="PlanEditEmpleado" name="form_of">
+    <div class="box-body">
+        <div class="form-group">
+            <div class="row">
+                <div class="col-md-10">
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="form-control no-border"> F. Planificación </label>
+                        </div>
+                        <div class="col-md-8">
+                            <input type="text" class="form-control" id="CTxPlanifica" disabled>
+                            <input type="text" id="CTxInicio" hidden  />
+                            <input type="text" id="CTxFin"  hidden/>
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="form-control no-border">Tipo Planificación:</label>
+                        </div>
+                        <div class="col-md-7 col-sm-7">
+                            <input type="text" id="txtSelectTpPlanifica" />
+                            <input type="text" id="NNuIdPlanTurnoProd" hidden />
+                            <input type="text" id="CCiModeloTurno" hidden />
+                            <input type="text" id="CTpPlanificacion"  hidden/>
+                        </div>
+                    </div>
+
+                    
+
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="form-control no-border">Cargos:</label>
+                        </div>
+                        <div class="col-md-7 col-sm-7">
+                            <input type="text" id="txtSelectCargo" />
+                            <input type="text" id="txtCargo" hidden />
+
+                        </div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="form-control no-border">Máquina:</label>
+                        </div>
+                        <div class="col-md-7 col-sm-7">
+                            <input type="text" id="txtSelectMaquina" />
+                            <input type="text" id="txtCCiMaquina" hidden />
+                            <input type="text" id="NNuIdPlanTurnoProdMaq" hidden />
+
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="form-control no-border">Turno:</label>
+                        </div>
+                        <div class="col-md-7 col-sm-7">
+                            <input type="text" id="txtSelectTurno" />
+                            <input type="text" id="txtTurno"  hidden/>
+
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="form-control no-border">Empleado:</label>
+                        </div>
+                        <div class="col-md-7 col-sm-7">
+                            <input type="text" id="txtSelectEmpleadoModal" />
+                            <input type="text" id="txtEmpleadoModal" hidden/>
+                            <input type="text" id="txtCCiDocumento" hidden/>
+
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="form-control no-border">Observación:</label>
+                        </div>
+                        <div class="col-md-7 col-sm-7">
+                            <textarea name="the-textarea" class="form-control" id="txtModalObservacion"
+                                      onKeyUp="count_it(this)" maxlength="254" rows="5" cols="30"
+                                      placeholder="Enter your message here... "></textarea>
+                            <span id="count" class="counter"> <label for="message_area">No more than 254 characters</label> </span>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+</form>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary" id="btnGrabar"
+            style="font-size:30px;">
+        <i class="fa fa-save"> </i>
+    </button>
+
+    <button type="button" class="btn btn-danger pull-right" data-dismiss="modal"
+            style="font-size:30px;">
+        <i class="fa fa-close"></i>
+    </button>
+
+    <div class="form-group">
+        <div class="col-md-7 col-sm-7">
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script type="text/javascript">
+    var iRow;
+    var rowIndexSelected;
+    var data;
+    var date = new Date();
+    var start = moment().subtract(29, 'days');
+    var end = moment();
+    var today = moment().format('DD/MM/YYYY');
+    let DFxPlanifica; 
+    $('#txtSelectMaquina').prop('disabled', true);
+
+    $(document).ready(function () {
+
+        CTxPlanifica = readCookie('CTxPlanifica');
+        $('#CTxPlanifica').val(CTxPlanifica);
+
+        $('#CTxInicio').val(readCookie('CTxInicio'));
+        $('#CTxFin').val(readCookie('CTxFin'));
+
+        $("#txtSelectTpPlanifica").on("select2-selecting", function (e) {
+            document.getElementById('NNuIdPlanTurnoProd').value = e.object.NNuIdPlanTurnoProd;
+
+            $('#CCiModeloTurno').val(e.object.CCiModeloTurno);
+            $('#CTpPlanificacion').val(e.object.CTpPlanificacion); 
+            //debugger;
+
+            //if (e.object.CCiModeloTurno != "") {
+            //    $('#txtSelectTurno').select2('data', {
+            //        id: e.object.CCiModeloTurno,
+            //        text: e.object.CDsModeloTurno
+            //    });
+            //   // document.getElementById('txtSelectTurno').value = e.object.CCiModeloTurno;
+            //}
+
+        });
+        $('#txtSelectTpPlanifica').on("change", function (e) {
+            if (e.val == "") {
+                $("#txtSelectTpPlanifica").select2("val", "");
+                document.getElementById('NNuIdPlanTurnoProd').value = null;
+                $('#CTpPlanificacion').val(null); 
+            }
+        });
+        $('#txtSelectTpPlanifica').select2({
+            width: '100%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Seleccione Tipo Planificacion",
+
+            ajax: {
+                url: '/Nomina/GetTipoPlanificacionModal',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        CTxInicio: $('#CTxInicio').val(), 
+                        CTxFin: $('#CTxFin').val()
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.planEmplProd };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+
+        $("#txtSelectCargo").on("select2-selecting", function (e) {
+            $('#txtSelectMaquina').select2('enable', false);
+
+            if (e.val == 'DPLAN1') {
+                $('#txtSelectMaquina').select2('enable');
+            }
+
+            document.getElementById('txtCargo').value = e.val;
+        });
+        $('#txtSelectCargo').on("change", function (e) {
+
+            if (e.val == "") {
+                $("#txtSelectCargo").select2("val", "");
+                document.getElementById('txtCargo').value = null;
+
+                //$('#txtSelectMaquina').prop('disabled', true);
+
+                $("#txtSelectMaquina").select2("val", "");
+                document.getElementById('txtCCiMaquina').value = null;
+
+
+                $('#txtSelectMaquina').select2('enable', false);
+                // $('#txtSelectMaquina').select2('disabled');
+            }
+
+            if (e.val == 'DPLAN1') {
+
+                // $('#txtSelectMaquina').prop('enabled', true);
+                $('#txtSelectMaquina').select2('enable');
+            }
+
+
+
+        });
+        $('#txtSelectCargo').select2({
+            width: '100%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Seleccione Cargo",
+
+            ajax: {
+                url: '/Nomina/DetCargosPlanificaEmplProd',
+                dataType: 'json',
+
+                data: function (term, page) {
+
+                    return {
+                        CDsCargo: term
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.detaCargosDefinicion };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+
+        $("#txtSelectMaquina").on("select2-selecting", function (e) {
+            // document.getElementById('txtCCiMaquina').value = e.val;
+
+            document.getElementById('txtCCiMaquina').value = e.val;
+            $('#NNuIdPlanTurnoProdMaq').val(e.object.NNuIdPlanTurnoProd); 
+            
+        });
+        $('#txtSelectMaquina').on("change", function (e) {
+            if (e.val == "") {
+                $("#txtSelectMaquina").select2("val", "");
+                document.getElementById('txtCCiMaquina').value = null;
+                $('#NNuIdPlanTurnoProdMaq').val(null); 
+            }
+        });
+        $('#txtSelectMaquina').select2({
+            width: '100%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Seleccione una Máquina",
+
+            ajax: {
+                url: '/Nomina/GetMaquinaPend',
+                dataType: 'json',
+
+                data: function (term, page) {
+
+                   // let NNuIdPlanTurnoProd = $('#NNuIdPlanTurnoProd').val();
+                    let CTxInicio = readCookie('CTxInicio');
+                    let CTxFin = readCookie('CTxFin');
+
+                    return {
+                        CTxDFInicio: CTxInicio,
+                        CTxDFFin: CTxFin, 
+                        CDsMaquina: term
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+
+        $("#txtSelectTurno").on("select2-selecting", function (e) {
+            document.getElementById('txtTurno').value = e.val;
+        });
+        $('#txtSelectTurno').on("change", function (e) {
+            if (e.val == "") {
+                $("#txtSelectTurno").select2("val", "");
+                document.getElementById('txtTurno').value = null;
+            }
+        });
+        $('#txtSelectTurno').select2({
+            width: '100%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Seleccione Turno",
+
+            ajax: {
+                url: '/Nomina/GetDetTurnos2',
+                dataType: 'json',
+
+                data: function (term, page) {
+
+                    let CCiModeloTurno = $('#CCiModeloTurno').val();
+
+                    return {
+                        CDsModeloTurno: term,
+                        CCiModeloTurno: CCiModeloTurno
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.cabe };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+
+        $("#txtSelectEmpleadoModal").on("select2-selecting", function (e) {
+            document.getElementById('txtEmpleadoModal').value = e.val;
+           
+            $('#txtCCiDocumento').val(e.object.CCiDocumento);
+
+
+        });
+        $('#txtSelectEmpleadoModal').on("change", function (e) {
+            if (e.val == "") {
+                $("#txtSelectEmpleadoModal").select2("val", "");
+                document.getElementById('txtEmpleadoModal').value = null;
+                documento.getElementById('txtCCiDocumento').value = null;
+            }
+        });
+
+        $('#txtSelectEmpleadoModal').select2({
+            width: '100%',
+            allowClear: true,
+            // minimumInputLength: 3,
+            placeholder: "Seleccione Empleado",
+
+            ajax: {
+                url: '/Nomina/GetEmpleadoModal',
+                dataType: 'json',
+
+                data: function (term, page) {
+
+                    return {
+                        CDsEmpleado: term,
+                        CCiRegistro: null
+
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.Empleado };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+
+    });
+
+    $('#btnGrabar').click(function () {
+        event.preventDefault()
+
+        // let CCiModeloTurno
+
+        //NNuIdPlanTurnoProd
+        let NNuIdPlanTurnoProd = $('#NNuIdPlanTurnoProd').val();
+        let NNuIdPlanTurnoProdMaq = $('#NNuIdPlanTurnoProdMaq').val();
+        let CCiCargo = $('#txtCargo').val();
+        let CCiMaquina = $('#txtCCiMaquina').val();
+        let CCiModeloTurno = $('#CCiModeloTurno').val();
+        let CTxTurno = $('#txtTurno').val();
+        let CCiDetModeloTurno = "";
+
+        let splitModeloTurno = CTxTurno.split("|");
+        if (CCiModeloTurno == "") { CCiModeloTurno = splitModeloTurno[0]; }
+        if (CCiDetModeloTurno == "") { CCiDetModeloTurno = splitModeloTurno[1]; }
+
+        let NNuIdContratoEmpl = $('#txtEmpleadoModal').val();
+        let CTxObservacion = $('#txtModalObservacion').val();
+        let CTpPlanificacion = $('#CTpPlanificacion').val();
+
+
+        let CTxFechaPlanifica = readCookie('CTxFechaPlanifica');
+
+        let CTxInicio = readCookie('CTxInicio');
+        let CTxFin = readCookie('CTxFin');
+
+
+        if (NNuIdPlanTurnoProdMaq == "") { NNuIdPlanTurnoProdMaq = 0;}
+
+        var text = "¿Desea grabar la planificación?";
+        var type = "info";
+
+
+
+        var myJsonData = {
+            NNuIdPlanTurnoProd: NNuIdPlanTurnoProd, 
+            NNuIdPlanTurnoProdMaq: NNuIdPlanTurnoProdMaq, 
+            CCiCargo: CCiCargo, 
+            CCiMaquina: CCiMaquina, 
+            CTpPlanificacion: CTpPlanificacion,
+            CCiModeloTurno: CCiModeloTurno, 
+            CCiDetModeloTurno: CCiDetModeloTurno, 
+            NNuIdContratoEmpl: NNuIdContratoEmpl,
+            CTxObservacion: CTxObservacion, 
+            CTxInicio: CTxInicio, 
+            CTxFin: CTxFin
+        };
+        var previousWindowKeyDown = window.onkeydown;
+
+     
+
+        swal({
+            title: "Agregar Planificación de Empleado Producción",
+            text: text,
+            type: type,
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true,
+
+        }, function (isConfirm) {
+                window.onkeydown = previousWindowKeyDown;
+
+                if (isConfirm)
+                {
+                   $.ajax({
+                       url: "/Nomina/GrabaPlanificaEmplProdModal/",
+                       type: "POST",
+                       data: JSON.stringify(myJsonData),
+                       contentType: "application/json; charset=utf-8",
+                       dataType: "json",
+                       error: function (xhr, result, status) {
+                           alert('pilas ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
+                           console.log(xhr.statusText);
+                           console.log(xhr.responseText);
+                           console.log(xhr.status);
+
+                           swal.close();
+                       }
+                       
+
+                   }).done(function (result)
+                   {
+
+                       swal.close();
+                       if (result.bResultado == false) {
+                           
+                           toastr.error(result.Message, 'Planificación Empleado Producción');
+                           return;
+                        }
+                       else {
+                           //swal.close();
+                           toastr.success("Datos Grabados Correctamente", 'Planificación Empleado Producción');
+                           $('#AgregaPlanificaEmplModal').modal('hide');
+                           return;
+                       }
+
+                     
+                   });
+
+                }
+               
+        });
+        
+        
+        
+
+
+
+
+    });
+
+
+
+</script>

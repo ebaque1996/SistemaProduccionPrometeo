@@ -1,0 +1,262 @@
+﻿
+<script src="~/Scripts/DetRegParadaMaquina.js"></script>
+
+<h2>Registro de Paradas de Máquina</h2>
+
+
+
+<div class="content">
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Registro de Paradas de Máquina </h3>
+            </div>
+            <div class="box-body">
+                <div class="row form-group">
+                    <div class="col-sm-6">
+                        <input type="text" id="txtSelectMaquina" />
+                        <input type="text" id="txtMaquina" name="txtMaquina" hidden />
+                    </div>
+                </div>
+            </div>
+            <div class="box-footer">
+                <div class="col-md-1">
+                    <input type="button" class="btn btn-primary"
+                           id="btnConsultar" value="Consultar" />
+                </div>
+                <div class="col-md-1">
+                    <input type="button" class="btn btn-primary"
+                           id="btnNuevo" value="Nuevo" />
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default" id="boxDetParadaMaquina">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Detalle Parada de Máquina </h3>
+                    <div class="box-tools pull-right">
+                        <!-- Collapse Button -->
+                        <button type="button" class="btn btn-box-tool" id="btnCollapseCortes">
+                            <i class="fa fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="box-body clsBoxDetParadaMaquina">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <table id="tblDetParadaMaquia" class="display" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Id Parada Máquina</th>
+                                        <th> F. Inio </th>
+                                        <th> F. FIn </th>
+                                        <th> Motivo parada </th>
+                                        <th> Causa parada </th>
+                                        <th> F. Inicio </th>
+                                        <th> F. Fin </th>
+                                        <th> Estado </th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default" id="boxRegParadaMaquina">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Registro Parada de Máquina </h3>
+                    <div class="box-tools pull-right">
+                        <!-- Collapse Button -->
+                        <button type="button" class="btn btn-box-tool" id="btnCollapseCortes">
+                            <i class="fa fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="box-body clsBoxRegParadaMaquina">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <div class="form-group" style="display:none">
+                                        <div class="col-md-3">
+                                            <label class="form-control no-border">Id Parada Máquina:</label>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" id="txtNNuIdParadaMaquina" disabled>
+                                            <input type="text" id="txtNNuIdParadaMaquina2" hidden />
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <div class="form-group">
+                                        <div class="col-md-3">
+                                            <label class="form-control no-border">OF SAP:</label>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" id="txtSelectOFArt" />
+                                        </div>
+                                        <div class="col-md-1">
+                                            <input type="checkbox" name="chkEstado" id="cboxCons" data-toggle="toggle"
+                                                   data-on="Cerradas" data-off="Abiertas" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <div class="form-group">
+                                        <div class="col-md-3">
+                                            <label class="form-control no-border">Turno:</label>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" id="txtSelectTurno" />
+                                        </div>
+                                        <div class="col-md-2">
+                                            <input type="text" class="form-control" id="txtModTurno" placeholder="Mod Turno" disabled />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <div class="form-group">
+                                        <div class="col-md-3">
+                                            <label class="form-control no-border">Causa Parada Máquina:</label>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" id="txtSelectDetMotivoParada" />
+                                            <input type="text" id="txtCCiMotivoParada" hidden />
+                                            <input type="text" id="txtCDsMotivoParada" hidden />
+                                            <input type="text" id="txtDetMotivoParada" hidden />
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <div class="form-group">
+                                        <div class="col-md-3">
+                                            <label class="form-control no-border">Mot. Parada Máquina:</label>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" id="txtSelectCabMotivoParada" disabled />
+                                            <input type="text" id="txtCabMotivoParada" hidden />
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <div class="form-group">
+                                        <div class="col-md-3">
+                                            <label class="form-control no-border">Maquinista:</label>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" id="txtSelectOperador" />
+                                            <input type="text" id="txtDetMotivoParada" hidden />
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <div class="form-group">
+                                        <div class="col-md-3">
+                                            <label class="form-control no-border">Ayudante:</label>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" id="txtSelectAyudante" disabled />
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <div class="form-group">
+                                        <div class="col-lg-2">
+                                            <label class="form-control no-border">F. Ini Proceso:</label>
+                                        </div>
+                                        <div class="col-lg-2">
+                                            <input type="date" class="form-control" id="txtFechaIni" placeholder="Fecha" />
+                                        </div>
+                                        <div class="col-lg-2">
+                                            <input type="time" class="form-control" id="txtHoraIniPr" placeholder="Hora" min="00:00" max="23:59" />
+                                        </div>
+
+                                        <div class="col-lg-2">
+                                            <label class="form-control no-border">F. Fin Proceso:</label>
+                                        </div>
+                                        <div class="col-lg-2">
+                                            <input type="date" class="form-control" id="txtFechaFin" placeholder="Fecha" />
+                                        </div>
+                                        <div class="col-lg-2">
+                                            <input type="time" class="form-control" id="txtHoraFinPr" placeholder="Hora" min="00:00" max="23:59" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-9">
+                                    <div class="form-group">
+                                        <div class="col-md-3">
+                                            <label class="form-control no-border">Comentarios:</label>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <textarea class="form-control" id="txtComentarios" rows="3" autocomplete="off"
+                                                      onKeyUp="count_it()" maxlength="500"></textarea>
+                                            <span id="count" class="counter" style="color:mediumseagreen"> <label for="message_area">No mas de 500 Caracteres</label> </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnGenerar" value="Grabar" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

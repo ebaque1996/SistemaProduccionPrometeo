@@ -1,5 +1,6 @@
 ﻿using Newtonsoft.Json;
 using Prometeo;
+using Sap.Data.Hana;
 using SAPbobsCOM;
 using System;
 using System.Collections.Generic;
@@ -8,6 +9,7 @@ using System.Data;
 using System.Data.Entity;
 using System.Data.SqlClient;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Web;
 using System.Web.Mvc;
@@ -21,9 +23,19 @@ namespace wAppPrometeoV2.Controllers
 
         string error = "";
         string errorSap = "";
-        int docEntryBorr = 0;
+        //int docEntryBorr = 0;
         bool startTran = false;
         PrometeoEntities db = new PrometeoEntities();
+        private Company oCompanyReq = new Company();
+
+        private string ServerSap = string.Empty;
+        private string CompanyDB = string.Empty;
+        private string DbServerType = string.Empty;
+        private string DbUserName = string.Empty;
+        private string DbPassword = string.Empty;
+        private string UserName = string.Empty;
+        private string Password = string.Empty;
+        private string LicenseServer = string.Empty;
 
         // GET: Requisicion
         public ActionResult Index()
@@ -42,7 +54,8 @@ namespace wAppPrometeoV2.Controllers
             string sValue = q;
 
             var ordenesFab = new List<object>().Select(t => new {
-                id = default(int),
+                //id = default(int),
+                id = default(long),
                 DocEntry = default(long?),
                 text = default(string)
             }).ToList();
@@ -189,7 +202,8 @@ namespace wAppPrometeoV2.Controllers
                 var detsOF = GetDynDetsOF();
                 var listDatosInv = new List<dynamic>();
 
-                List<TblPrCabRequisicion> consReq = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdOF == idof && x.CTpRequisicion == tiporeq.ToString()).ToList();
+                //Consulto solo las requisiciones activas (Modificación)
+                List<TblPrCabRequisicion> consReq = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdOF == idof && x.CTpRequisicion == tiporeq.ToString() && x.CCeRequisicion == "A").ToList();
 
                 if (consReq.Count() == 0)
                 {
@@ -937,35 +951,62 @@ namespace wAppPrometeoV2.Controllers
         [HttpPost]
         public JsonResult GenerarRequisicion(TblPrCabRequisicion objCabReq, TblProDatosProduccionReq objDatProdReq, List<TblPrDetRequisicion> listDet, decimal totCantReq)
         {
-            if (GlobalSQL.objSQL == null) { ConnectSQL(); }
-            string username = Request.Cookies["UserCode"].Value;
+            
             string strResult = string.Empty;
             bool bResult = false;
-            var ip = Globals.GetIpAddressClient();
+            ObjRespuesta objRespCreateTxt = new ObjRespuesta();
+            LogFileModel objLogFile = new LogFileModel();
+            string errorcdb = string.Empty;
+
+            SqlConnection con = new SqlConnection();
 
             try
             {
 
-                if (listDet == null)
-                {
-                    listDet = new List<TblPrDetRequisicion>();
-                }
+                string strConnSQL = string.Empty;
+                strConnSQL = ConfigurationManager.ConnectionStrings["Prometeo"].ConnectionString;
 
-                bool registroVal = esValido(objCabReq, listDet.OrderBy(x => x.LineNum).ToList(), totCantReq);
-
-                if (registroVal)
+                //using (var con = new SqlConnection(strConnSQL))
+                using (con = new SqlConnection(strConnSQL))
                 {
 
-                    if (GenerarTransSap(objCabReq, listDet.OrderBy(x => x.LineNum).ToList(), username))
+                    long DocNumSap = Convert.ToInt64(db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == objCabReq.NNuIdOF).FirstOrDefault().DocNum);
+                    objLogFile.TipoTrans = "REQ";
+                    objLogFile.DocNumSap = DocNumSap;
+                    objLogFile.TipoMat = objCabReq.CTpRequisicion;
+                    objLogFile.LogDefin = "RUT_LOG_REQ";
+                    objRespCreateTxt = Globals.CreateLogFile(objLogFile);
+
+                    if (objRespCreateTxt.CodError != 1)
                     {
-                        objCabReq.DocEntryBorrador = docEntryBorr;
+                        return Json(new { Message = objRespCreateTxt.Mensaje, bResultado = false }, JsonRequestBehavior.AllowGet);
+                    }
 
+                    //Log: Se inicia transacción
+                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se inicia transacción");
+
+                    if (GlobalSQL.objSQL == null) { ConnectSQL(); }
+                    string username = Request.Cookies["UserCode"].Value;
+                    var ip = Globals.GetIpAddressClient();
+
+                    if (listDet == null)
+                    {
+                        listDet = new List<TblPrDetRequisicion>();
+                    }
+                    
+                    bool registroVal = esValido(objCabReq, listDet.OrderBy(x => x.LineNum).ToList(), totCantReq, objRespCreateTxt.MensajeAdic, username);
+
+                    if (registroVal)
+                    {
+                        
+                        //Log: Se inicia proceso de grabado en Prometeo
+                        Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se inicia proceso de grabado en Prometeo");
+                        
                         objCabReq.CTxComentarios = objCabReq.CTxComentarios != null ? objCabReq.CTxComentarios : "";
                         objCabReq.Remarks = objCabReq.Remarks != null ? objCabReq.Remarks : "";
 
                         if (objCabReq.NNuIdRequisicion == 0)
                         {
-                            objCabReq.NNuIdRequisicion = db.TblPrCabRequisicion.Count() == 0 ? 1 : db.TblPrCabRequisicion.AsNoTracking().Max(x => x.NNuIdRequisicion) + 1;
                             objCabReq.DFxRegistro = DateTime.Now;
                             objCabReq.CCiUsuarioRegistro = username;
                             objCabReq.CTxEstacionRegistro = ip.ip + "/" + ip.ComputerName;
@@ -983,87 +1024,603 @@ namespace wAppPrometeoV2.Controllers
 
                         //Guardo datos de produccion
                         objDatProdReq.NNuIdRequisicion = objCabReq.NNuIdRequisicion;
+                        var resultProc = "";
+                        
+                        con.Open();
+                        
+                        string sQuery = string.Empty;
 
-                        string strConnSQL = string.Empty;
-                        strConnSQL = ConfigurationManager.ConnectionStrings["Prometeo"].ConnectionString;
+                        sQuery = string.Concat("Declare @valor varchar(300) ");
+                        sQuery = string.Concat(sQuery, "Declare @NNuIdReq bigint ");
+                        sQuery = string.Concat(sQuery, "exec sppInsActReq ");
+                        sQuery = string.Concat(sQuery, "   @CabReq ");
+                        sQuery = string.Concat(sQuery, " , @ProdReq ");
+                        sQuery = string.Concat(sQuery, " , @DetReq ");
+                        sQuery = string.Concat(sQuery, " , @Result = @valor OUTPUT ");
+                        sQuery = string.Concat(sQuery, " , @NNuIdRequisicion = @NNuIdReq OUTPUT ");
+                        //sQuery = string.Concat(sQuery, " select @valor as valor, @NNuIdReq as NNuIdReq ");
 
-                        using (var con = new SqlConnection(strConnSQL))
+                        using (SqlCommand cmd = new SqlCommand(sQuery, con))
                         {
-                            con.Open();
+                            
+                            //Cabecera Requisición
+                            DataTable tableCabReq = Globals.CreateEmptyDataTable(typeof(TblPrCabRequisicion));
 
-                            using (SqlCommand cmd = new SqlCommand("exec sppInsActReq @CabReq, @ProdReq, @DetReq", con))
+                            tableCabReq.Rows.Add(objCabReq.NNuIdRequisicion, objCabReq.NNuIdOF, objCabReq.CTpRequisicion, objCabReq.WhsCodeOrigen
+                                                , objCabReq.WhsCodeDestino, objCabReq.NNuCantRequerida, objCabReq.NNuParada1, objCabReq.NNuKgParada1
+                                                , objCabReq.NVtKgParada1, objCabReq.NNuParada2, objCabReq.NNuKgParada2, objCabReq.NVtKgParada2
+                                                , objCabReq.NVtKgParada, objCabReq.DocEntryBorrador, objCabReq.DocEntryTrans, objCabReq.CTxComentarios
+                                                , objCabReq.Remarks, objCabReq.DFxDcoumento, objCabReq.DFxContabiliza, objCabReq.CCeRequisicion
+                                                , objCabReq.DFxRegistro, objCabReq.CCiUsuarioRegistro, objCabReq.CTxEstacionRegistro, objCabReq.DFxModificacion
+                                                , objCabReq.CCiUsuarioModifica, objCabReq.CTxEstacionModifica);
+
+                            var pCabReq = new SqlParameter("@CabReq", SqlDbType.Structured);
+                            pCabReq.TypeName = "dbo.CabReq";
+                            pCabReq.Value = tableCabReq;
+
+                            cmd.Parameters.Add(pCabReq);
+
+                            //Datos producción requisición
+                            DataTable tableProdReq = Globals.CreateEmptyDataTable(typeof(TblProDatosProduccionReq));
+
+                            if (objCabReq.CTpRequisicion == "TREQMA")
                             {
-
-                                //Cabecera Requisición
-                                DataTable tableCabReq = Globals.CreateEmptyDataTable(typeof(TblPrCabRequisicion));
-
-                                tableCabReq.Rows.Add(objCabReq.NNuIdRequisicion, objCabReq.NNuIdOF, objCabReq.CTpRequisicion, objCabReq.WhsCodeOrigen
-                                                    , objCabReq.WhsCodeDestino, objCabReq.NNuCantRequerida, objCabReq.NNuParada1, objCabReq.NNuKgParada1
-                                                    , objCabReq.NVtKgParada1, objCabReq.NNuParada2, objCabReq.NNuKgParada2, objCabReq.NVtKgParada2
-                                                    , objCabReq.NVtKgParada, objCabReq.DocEntryBorrador, objCabReq.DocEntryTrans, objCabReq.CTxComentarios
-                                                    , objCabReq.Remarks, objCabReq.DFxDcoumento, objCabReq.DFxContabiliza, objCabReq.CCeRequisicion
-                                                    , objCabReq.DFxRegistro, objCabReq.CCiUsuarioRegistro, objCabReq.CTxEstacionRegistro, objCabReq.DFxModificacion
-                                                    , objCabReq.CCiUsuarioModifica, objCabReq.CTxEstacionModifica);
-
-                                var pCabReq = new SqlParameter("@CabReq", SqlDbType.Structured);
-                                pCabReq.TypeName = "dbo.CabReq";
-                                pCabReq.Value = tableCabReq;
-
-                                cmd.Parameters.Add(pCabReq);
-
-                                //Datos producción requisición
-                                DataTable tableProdReq = Globals.CreateEmptyDataTable(typeof(TblProDatosProduccionReq));
-
-                                if (objCabReq.CTpRequisicion == "TREQMA")
-                                {
-                                    tableProdReq.Rows.Add(objDatProdReq.NNuIdRequisicion, objDatProdReq.NNuIdOF, objDatProdReq.NNuIdRecibo, objDatProdReq.NNuSecuencia
-                                                , objDatProdReq.ItemCode, objDatProdReq.ItmsGrpCod, objDatProdReq.ItmsGrpName, objDatProdReq.CCiMaquina
-                                                , objDatProdReq.NNuCantPlanificada, objDatProdReq.NNuCantFaltante, objDatProdReq.NNuCicloST, objDatProdReq.NNuPesoBrutoST
-                                                , objDatProdReq.NNuPesoNetST, objDatProdReq.NNuCicloAct, objDatProdReq.NNuPesoBrutoACt, objDatProdReq.NNuPesoNetAct
-                                                , objDatProdReq.NNuCantProdXdia, objDatProdReq.NNuDiasdeProduccion, objDatProdReq.NNuDiasProduccionFalta, objDatProdReq.NNuHorasProduccion
-                                                , objDatProdReq.NNuHorasProdFalta, objDatProdReq.NVtKgXDia, objDatProdReq.NVtHorasProduccion, objDatProdReq.NVtDiasProduccion
-                                                , objDatProdReq.NVtKgPlanificados, objDatProdReq.NVtKgFaltante);
-                                }
-                               
-                                var pProdReq = new SqlParameter("@ProdReq", SqlDbType.Structured);
-                                pProdReq.TypeName = "dbo.ProdReq";
-                                pProdReq.Value = tableProdReq;
-
-                                cmd.Parameters.Add(pProdReq);
-
-                                DataTable tableDetReq = Globals.CreateEmptyDataTable(typeof(TblPrDetRequisicion));
-
-                                int secParam = 1;
-                                foreach (var item in listDet.OrderBy(x => x.LineNum).ToList())
-                                {
-                                    tableDetReq.Rows.Add(objCabReq.NNuIdRequisicion, secParam, item.LineNum, item.NNuParada, item.ItemCode, item.ItemName, item.NNuCantBase, item.NNuSacos, item.NNuCantRequerida, item.CCeDetRequisicion);
-                                    secParam++;
-                                }
-
-                                var pDetReq = new SqlParameter("@DetReq", SqlDbType.Structured);
-                                pDetReq.TypeName = "dbo.DetReq";
-                                pDetReq.Value = tableDetReq;
-
-                                cmd.Parameters.Add(pDetReq);
-
-                                //Antes de grabar en SQL, se realiza commit en SAP (Esto por el problema de los usuarios donde hay diferencias entre Prometeo y SAP y la transferencia
-                                //se va directa)
-                                Globals.otherCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit);
-                                
-
-                                cmd.ExecuteReader();
+                                tableProdReq.Rows.Add(objDatProdReq.NNuIdRequisicion, objDatProdReq.NNuIdOF, objDatProdReq.NNuIdRecibo, objDatProdReq.NNuSecuencia
+                                            , objDatProdReq.ItemCode, objDatProdReq.ItmsGrpCod, objDatProdReq.ItmsGrpName, objDatProdReq.CCiMaquina
+                                            , objDatProdReq.NNuCantPlanificada, objDatProdReq.NNuCantFaltante, objDatProdReq.NNuCicloST, objDatProdReq.NNuPesoBrutoST
+                                            , objDatProdReq.NNuPesoNetST, objDatProdReq.NNuCicloAct, objDatProdReq.NNuPesoBrutoACt, objDatProdReq.NNuPesoNetAct
+                                            , objDatProdReq.NNuCantProdXdia, objDatProdReq.NNuDiasdeProduccion, objDatProdReq.NNuDiasProduccionFalta, objDatProdReq.NNuHorasProduccion
+                                            , objDatProdReq.NNuHorasProdFalta, objDatProdReq.NVtKgXDia, objDatProdReq.NVtHorasProduccion, objDatProdReq.NVtDiasProduccion
+                                            , objDatProdReq.NVtKgPlanificados, objDatProdReq.NVtKgFaltante);
                             }
 
-                            con.Close();
-                        }
+                            var pProdReq = new SqlParameter("@ProdReq", SqlDbType.Structured);
+                            pProdReq.TypeName = "dbo.ProdReq";
+                            pProdReq.Value = tableProdReq;
 
-                        bResult = true;
-                        strResult = "Datos Grabados Correctamente";
+                            cmd.Parameters.Add(pProdReq);
+
+                            DataTable tableDetReq = Globals.CreateEmptyDataTable(typeof(TblPrDetRequisicion));
+
+                            int secParam = 1;
+                            foreach (var item in listDet.OrderBy(x => x.LineNum).ToList())
+                            {
+                                tableDetReq.Rows.Add(objCabReq.NNuIdRequisicion, secParam, item.LineNum, item.NNuParada, item.ItemCode, item.ItemName, item.NNuCantBase, item.NNuSacos, item.NNuCantRequerida, item.CCeDetRequisicion);
+                                secParam++;
+                            }
+
+                            var pDetReq = new SqlParameter("@DetReq", SqlDbType.Structured);
+                            pDetReq.TypeName = "dbo.DetReq";
+                            pDetReq.Value = tableDetReq;
+
+                            cmd.Parameters.Add(pDetReq);
+                            
+                            SqlTransaction transaction;
+
+                            // Start a local transaction.
+                            transaction = con.BeginTransaction("RequisicionTransaction");
+
+                            cmd.Connection = con;
+                            cmd.Transaction = transaction;
+
+                            //Try catch para hacer rollback en caso de que en el grabado a Prometeo y Sap exista algun problema, se crea otro try catch debido a
+                            //que en el primero no puedo hacer rollback en catch
+
+                            long NNuIdRequisicion = 0;
+
+                            try
+                            {
+                                //Log: Se ejecuta comando para grabar requisición en Prometeo
+                                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se ejecuta comando para grabar requisición en Prometeo");
+                                SqlDataReader rdr = cmd.ExecuteReader();
+
+                                while (rdr.Read())
+                                {
+                                    //resultProc = rdr.GetString(0);
+                                    //NNuIdRequisicion = rdr.GetInt64(1);
+                                    resultProc = rdr["Result"].ToString();
+                                    NNuIdRequisicion = Convert.ToInt64(rdr["NNuIdRequisicion"].ToString());
+                                }
+
+                                if (!rdr.IsClosed)
+                                {
+                                    rdr.Close();
+                                }
+
+                                if (resultProc != "OK")
+                                {
+                                    if (transaction != null)
+                                    {
+                                        transaction.Rollback();
+                                    }
+
+                                    if (con.State == ConnectionState.Open)
+                                    {
+                                        con.Close();
+                                    }
+
+                                    //Log: Ocurrió un error al grabar el registro en Prometeo (Grabar mensaje)
+                                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Ocurrió un error al grabar el registro en Prometeo: " + resultProc);
+
+                                    bResult = false;
+                                    strResult = resultProc;
+
+                                    return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+                                }
+
+                                if (resultProc == "OK")
+                                {
+                                    //Log: Registro grabado en Prometeo, se procede a realizar commit en sap
+                                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Registro grabado en Prometeo (BeginTran), se procede a realizar grabado en Sap");
+
+                                    //Grabo en sap pero despues de grabar en Prometeo hago commit
+                                    RespuestaSapModel objRespSap = new RespuestaSapModel();
+                                    PrometeoAdminEntities dbAdmin = new PrometeoAdminEntities();
+                                    string passwnc = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CTxClaveSAP;
+
+                                    if (oCompanyReq != null)
+                                    {
+                                        if (!oCompanyReq.Connected)
+                                        {
+                                            //Log: Se inicia conexión
+                                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Valida inicio de conexión");
+                                            errorcdb = ConnectSapReq(oCompanyReq, username, passwnc);
+                                        }
+
+                                        else
+                                        {
+                                            DisconnectOCompanyReq(oCompanyReq, objRespCreateTxt.MensajeAdic);
+
+                                            //Log: Se inicia conexión
+                                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Valida inicio de conexión");
+                                            errorcdb = ConnectSapReq(oCompanyReq, username, passwnc);
+                                        }
+
+                                    }
+                                    else
+                                    {
+                                        //Log: Se inicia conexión
+                                        Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Valida inicio de conexión");
+                                        errorcdb = ConnectSapReq(oCompanyReq, username, passwnc);
+                                    }
+
+                                    if (errorcdb == "")
+                                    {
+                                        Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Conectado en Sap");
+                                        StockTransfer poTrans = oCompanyReq.GetBusinessObject(BoObjectTypes.oStockTransfer);
+                                        objRespSap = GenerarTransSap(objCabReq, listDet.OrderBy(x => x.LineNum).ToList(), username, objRespCreateTxt.MensajeAdic, poTrans);
+
+                                        Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Eliminación de objeto poTrans de memoria");
+                                        Marshal.ReleaseComObject(poTrans);
+
+                                        if (objRespSap.CodError == 1)
+                                        {
+                                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se procede a realizar commit en Prometeo");
+                                            transaction.Commit();
+                                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Commit realizado correctamente");
+
+                                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se procede a actualizar DocEntry de Requisicion en Prometeo");
+                                            //Actualizo docentry de sap en la requisicion de Prometeo
+                                            GlobalSQL.UpdDataSapReq(NNuIdRequisicion, objRespSap.DocEntry);
+
+                                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "DocEntry actualizado correctamente");
+
+                                            bResult = true;
+                                            strResult = "Datos Grabados Correctamente";
+                                        }
+                                        else
+                                        {
+                                            if (transaction != null)
+                                            {
+                                                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se procede a realizar rollback en Prometeo");
+                                                transaction.Rollback();
+                                                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Rollback realizado correctamente");
+                                            }
+
+                                            if (con.State == ConnectionState.Open)
+                                            {
+                                                con.Close();
+                                            }
+
+                                            bResult = false;
+                                            strResult = objRespSap.Mensaje;
+                                            
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (transaction != null)
+                                        {
+                                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se procede a realizar rollback en Prometeo");
+                                            transaction.Rollback();
+                                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Rollback realizado correctamente");
+                                        }
+
+                                        if (con.State == ConnectionState.Open)
+                                        {
+                                            con.Close();
+                                        }
+
+                                        //Log: Error al grabar el registro en Prometeo (Grabar mensaje)
+                                        Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Error al grabar el registro en Prometeo: " + errorcdb);
+                                        bResult = false;
+                                        strResult = "Error al grabar el registro: " + errorcdb;
+
+                                        return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+                                    }
+                                }
+
+                            }
+                            catch (Exception ex)
+                            {
+                                if (transaction != null)
+                                {
+                                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se procede a realizar rollback en Prometeo");
+                                    transaction.Rollback();
+                                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Rollback realizado correctamente");
+                                }
+
+                                if (con.State == ConnectionState.Open)
+                                {
+                                    con.Close();
+                                }
+
+                                DisconnectOCompanyReq(oCompanyReq, objRespCreateTxt.MensajeAdic);
+                                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Eliminación de objeto oCompanyReq de memoria");
+                                Marshal.ReleaseComObject(oCompanyReq);
+
+                                //Log: Error al grabar el registro en Prometeo (Grabar mensaje)
+                                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Error al grabar el registro en Prometeo: " + ex.Message);
+                                bResult = false;
+                                strResult = "Error al grabar el registro: " + ex.Message;
+
+                                return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+
+                            }
+                            
+                        }
+                      
                     }
                     else
                     {
-                        strResult = errorSap;
+                        strResult = "Error al grabar el registro: " + error;
                     }
+                    
+                    DisconnectOCompanyReq(oCompanyReq, objRespCreateTxt.MensajeAdic);
+                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Eliminación de objeto oCompanyReq de memoria");
+                    Marshal.ReleaseComObject(oCompanyReq);
+                    return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+                }
+
+                
+            }
+            catch (Exception ex)
+            {
+
+                if (con.State == ConnectionState.Open)
+                {
+                    con.Close();
+                }
+
+                //Log: Ocurrió un error al generar la transacción (Grabar mensaje)
+                if (objRespCreateTxt.CodError == 1)
+                {
+                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Ocurrió un error al generar la transacción: " + ex.Message);
+                }
+                
+                DisconnectOCompanyReq(oCompanyReq, objRespCreateTxt.MensajeAdic);
+                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Eliminación de objeto oCompanyReq de memoria");
+                Marshal.ReleaseComObject(oCompanyReq);
+
+                bResult = false;
+                strResult = "Error al grabar el registro: " + ex.Message;
+                return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+            }
+        }
+
+        [HttpPost]
+        public JsonResult GenerarRequisicion2(TblPrCabRequisicion objCabReq, TblProDatosProduccionReq objDatProdReq, List<TblPrDetRequisicion> listDet, decimal totCantReq)
+        {
+
+            string strResult = string.Empty;
+            bool bResult = false;
+            ObjRespuesta objRespCreateTxt = new ObjRespuesta();
+            LogFileModel objLogFile = new LogFileModel();
+            string errorcdb = string.Empty;
+
+
+            try
+            {
+                long DocNumSap = Convert.ToInt64(db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == objCabReq.NNuIdOF).FirstOrDefault().DocNum);
+                //ObjRespuesta objRespCreateTxt = Globals.CreateLogFile("REQ", DocNumSap, objCabReq.CTpRequisicion);
+                objLogFile.TipoTrans = "REQ";
+                objLogFile.DocNumSap = DocNumSap;
+                objLogFile.TipoMat = objCabReq.CTpRequisicion;
+                objLogFile.LogDefin = "RUT_LOG_REQ";
+                //objRespCreateTxt = Globals.CreateLogFile("REQ", DocNumSap, objCabReq.CTpRequisicion);
+                objRespCreateTxt = Globals.CreateLogFile(objLogFile);
+
+                if (objRespCreateTxt.CodError != 1)
+                {
+                    return Json(new { Message = objRespCreateTxt.Mensaje, bResultado = false }, JsonRequestBehavior.AllowGet);
+                }
+
+                //Log: Se inicia transacción
+                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se inicia transacción");
+
+                if (GlobalSQL.objSQL == null) { ConnectSQL(); }
+                string username = Request.Cookies["UserCode"].Value;
+                //string strResult = string.Empty;
+                //bool bResult = false;
+                var ip = Globals.GetIpAddressClient();
+
+                if (listDet == null)
+                {
+                    listDet = new List<TblPrDetRequisicion>();
+                }
+
+                //bool registroVal = esValido(objCabReq, listDet.OrderBy(x => x.LineNum).ToList(), totCantReq);
+                bool registroVal = esValido(objCabReq, listDet.OrderBy(x => x.LineNum).ToList(), totCantReq, objRespCreateTxt.MensajeAdic, username);
+
+                if (registroVal)
+                {
+
+                    //Grabo en sap pero despues de grabar en Prometeo hago commit
+                    RespuestaSapModel objRespSap = new RespuestaSapModel();
+                    //objRespSap = GenerarTransSap(objCabReq, listDet.OrderBy(x => x.LineNum).ToList(), username);
+                    PrometeoAdminEntities dbAdmin = new PrometeoAdminEntities();
+                    string passwnc = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CTxClaveSAP;
+
+                    //using (HanaCommand cmdHana = new HanaCommand())
+                    //{
+                    if (oCompanyReq != null)
+                    {
+                        if (!oCompanyReq.Connected)
+                        {
+                            //Log: Se inicia conexión
+                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Valida inicio de conexión");
+                            //errorcdb = Globals.Changedb(username, passwnc);
+                            errorcdb = ConnectSapReq(oCompanyReq, username, passwnc);
+                        }
+
+                        else
+                        {
+
+                            DisconnectOCompanyReq(oCompanyReq, objRespCreateTxt.MensajeAdic);
+
+                            //Log: Se inicia conexión
+                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Valida inicio de conexión");
+                            //errorcdb = Globals.Changedb(username, passwnc);
+                            errorcdb = ConnectSapReq(oCompanyReq, username, passwnc);
+                        }
+
+                    }
+                    else
+                    {
+                        //Log: Se inicia conexión
+                        Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Valida inicio de conexión");
+                        //errorcdb = Globals.Changedb(username, passwnc);
+                        errorcdb = ConnectSapReq(oCompanyReq, username, passwnc);
+                    }
+
+                    if (errorcdb == "")
+                    {
+                        Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Conectado en Sap");
+                        StockTransfer poTrans = oCompanyReq.GetBusinessObject(BoObjectTypes.oStockTransfer);
+                        objRespSap = GenerarTransSap(objCabReq, listDet.OrderBy(x => x.LineNum).ToList(), username, objRespCreateTxt.MensajeAdic, poTrans);
+
+                        Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Eliminación de objeto poTrans de memoria");
+                        Marshal.ReleaseComObject(poTrans);
+
+                        if (objRespSap.CodError == 0)
+                        {
+                            //Log: Se inicia proceso de grabado en Prometeo
+                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se inicia proceso de grabado en Prometeo");
+                            objCabReq.DocEntryBorrador = objRespSap.DocEntry;
+
+                            objCabReq.CTxComentarios = objCabReq.CTxComentarios != null ? objCabReq.CTxComentarios : "";
+                            objCabReq.Remarks = objCabReq.Remarks != null ? objCabReq.Remarks : "";
+
+                            if (objCabReq.NNuIdRequisicion == 0)
+                            {
+                                //objCabReq.NNuIdRequisicion = db.TblPrCabRequisicion.Count() == 0 ? 1 : db.TblPrCabRequisicion.AsNoTracking().Max(x => x.NNuIdRequisicion) + 1;
+                                objCabReq.DFxRegistro = DateTime.Now;
+                                objCabReq.CCiUsuarioRegistro = username;
+                                objCabReq.CTxEstacionRegistro = ip.ip + "/" + ip.ComputerName;
+                            }
+                            else
+                            {
+                                TblPrCabRequisicion consCab = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == objCabReq.NNuIdRequisicion).FirstOrDefault();
+                                objCabReq.DFxRegistro = consCab.DFxRegistro;
+                                objCabReq.CCiUsuarioRegistro = consCab.CCiUsuarioRegistro;
+                                objCabReq.CTxEstacionRegistro = consCab.CTxEstacionRegistro;
+                                objCabReq.DFxModificacion = DateTime.Now;
+                                objCabReq.CCiUsuarioModifica = username;
+                                objCabReq.CTxEstacionModifica = ip.ip + "/" + ip.ComputerName;
+                            }
+
+                            //Guardo datos de produccion
+                            objDatProdReq.NNuIdRequisicion = objCabReq.NNuIdRequisicion;
+
+                            string strConnSQL = string.Empty;
+                            strConnSQL = ConfigurationManager.ConnectionStrings["Prometeo"].ConnectionString;
+                            var resultProc = "";
+
+                            using (var con = new SqlConnection(strConnSQL))
+                            {
+                                con.Open();
+
+                                string sQuery = string.Empty;
+
+                                sQuery = string.Concat("Declare @valor varchar(300) ");
+                                sQuery = string.Concat(sQuery, "exec sppInsActReq ");
+                                sQuery = string.Concat(sQuery, "   @CabReq ");
+                                sQuery = string.Concat(sQuery, " , @ProdReq ");
+                                sQuery = string.Concat(sQuery, " , @DetReq ");
+                                sQuery = string.Concat(sQuery, " , @Result = @valor OUTPUT ");
+                                sQuery = string.Concat(sQuery, " select @valor ");
+
+                                using (SqlCommand cmd = new SqlCommand(sQuery, con))
+                                {
+
+                                    
+                                    //Cabecera Requisición
+                                    DataTable tableCabReq = Globals.CreateEmptyDataTable(typeof(TblPrCabRequisicion));
+
+                                    tableCabReq.Rows.Add(objCabReq.NNuIdRequisicion, objCabReq.NNuIdOF, objCabReq.CTpRequisicion, objCabReq.WhsCodeOrigen
+                                                        , objCabReq.WhsCodeDestino, objCabReq.NNuCantRequerida, objCabReq.NNuParada1, objCabReq.NNuKgParada1
+                                                        , objCabReq.NVtKgParada1, objCabReq.NNuParada2, objCabReq.NNuKgParada2, objCabReq.NVtKgParada2
+                                                        , objCabReq.NVtKgParada, objCabReq.DocEntryBorrador, objCabReq.DocEntryTrans, objCabReq.CTxComentarios
+                                                        , objCabReq.Remarks, objCabReq.DFxDcoumento, objCabReq.DFxContabiliza, objCabReq.CCeRequisicion
+                                                        , objCabReq.DFxRegistro, objCabReq.CCiUsuarioRegistro, objCabReq.CTxEstacionRegistro, objCabReq.DFxModificacion
+                                                        , objCabReq.CCiUsuarioModifica, objCabReq.CTxEstacionModifica);
+
+                                    var pCabReq = new SqlParameter("@CabReq", SqlDbType.Structured);
+                                    pCabReq.TypeName = "dbo.CabReq";
+                                    pCabReq.Value = tableCabReq;
+
+                                    cmd.Parameters.Add(pCabReq);
+
+                                    //Datos producción requisición
+                                    DataTable tableProdReq = Globals.CreateEmptyDataTable(typeof(TblProDatosProduccionReq));
+
+                                    if (objCabReq.CTpRequisicion == "TREQMA")
+                                    {
+                                        tableProdReq.Rows.Add(objDatProdReq.NNuIdRequisicion, objDatProdReq.NNuIdOF, objDatProdReq.NNuIdRecibo, objDatProdReq.NNuSecuencia
+                                                    , objDatProdReq.ItemCode, objDatProdReq.ItmsGrpCod, objDatProdReq.ItmsGrpName, objDatProdReq.CCiMaquina
+                                                    , objDatProdReq.NNuCantPlanificada, objDatProdReq.NNuCantFaltante, objDatProdReq.NNuCicloST, objDatProdReq.NNuPesoBrutoST
+                                                    , objDatProdReq.NNuPesoNetST, objDatProdReq.NNuCicloAct, objDatProdReq.NNuPesoBrutoACt, objDatProdReq.NNuPesoNetAct
+                                                    , objDatProdReq.NNuCantProdXdia, objDatProdReq.NNuDiasdeProduccion, objDatProdReq.NNuDiasProduccionFalta, objDatProdReq.NNuHorasProduccion
+                                                    , objDatProdReq.NNuHorasProdFalta, objDatProdReq.NVtKgXDia, objDatProdReq.NVtHorasProduccion, objDatProdReq.NVtDiasProduccion
+                                                    , objDatProdReq.NVtKgPlanificados, objDatProdReq.NVtKgFaltante);
+                                    }
+
+                                    var pProdReq = new SqlParameter("@ProdReq", SqlDbType.Structured);
+                                    pProdReq.TypeName = "dbo.ProdReq";
+                                    pProdReq.Value = tableProdReq;
+
+                                    cmd.Parameters.Add(pProdReq);
+
+                                    DataTable tableDetReq = Globals.CreateEmptyDataTable(typeof(TblPrDetRequisicion));
+
+                                    int secParam = 1;
+                                    foreach (var item in listDet.OrderBy(x => x.LineNum).ToList())
+                                    {
+                                        tableDetReq.Rows.Add(objCabReq.NNuIdRequisicion, secParam, item.LineNum, item.NNuParada, item.ItemCode, item.ItemName, item.NNuCantBase, item.NNuSacos, item.NNuCantRequerida, item.CCeDetRequisicion);
+                                        secParam++;
+                                    }
+
+                                    var pDetReq = new SqlParameter("@DetReq", SqlDbType.Structured);
+                                    pDetReq.TypeName = "dbo.DetReq";
+                                    pDetReq.Value = tableDetReq;
+
+                                    cmd.Parameters.Add(pDetReq);
+
+                                    try
+                                    {
+                                        //Log: Se ejecuta comando para grabar requisición en Prometeo
+                                        Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se ejecuta comando para grabar requisición en Prometeo");
+                                        SqlDataReader rdr = cmd.ExecuteReader();
+
+                                        while (rdr.Read())
+                                        {
+                                            resultProc = rdr.GetString(0);
+                                        }
+                                        
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        //Log: Error al grabar el registro en Prometeo (Grabar mensaje)
+                                        Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Error al grabar el registro en Prometeo: " + ex.Message);
+                                        bResult = false;
+                                        strResult = "Error al grabar el registro: " + ex.Message;
+                                        // Globals.otherCompany.EndTransaction(BoWfTransOpt.wf_RollBack);
+
+                                        if (oCompanyReq.InTransaction == true)
+                                        {
+                                            //Log: Se procede a realizar rollback de la requisición en sap
+                                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se procede a realizar rollback de la requisición en sap");
+
+                                            oCompanyReq.EndTransaction(BoWfTransOpt.wf_RollBack);
+
+                                            //Log: Rollback realizado correctamente
+                                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Rollback realizado correctamente");
+                                        }
+
+                                        //oCompanyReq.EndTransaction(BoWfTransOpt.wf_RollBack);
+                                        DisconnectOCompanyReq(oCompanyReq, objRespCreateTxt.MensajeAdic);
+                                        Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Eliminación de objeto oCompanyReq de memoria");
+                                        Marshal.ReleaseComObject(oCompanyReq);
+
+                                        return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+
+                                    }
+
+                                }
+
+                                con.Close();
+                            }
+
+                            if (resultProc == "OK")
+                            {
+                                //Log: Registro grabado en Prometeo, se procede a realizar commit en sap
+                                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Registro grabado en Prometeo, se procede a realizar commit en sap");
+
+                                if (oCompanyReq.InTransaction == true)
+                                {
+                                    //Globals.otherCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit);
+                                    oCompanyReq.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit);
+
+                                    //Log: Registro grabado en sap
+                                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Registro grabado en sap");
+                                }
+
+
+                                bResult = true;
+                                strResult = "Datos Grabados Correctamente";
+                                //Globals.DisconnectOtherCompany();
+                                //DisconnectOCompanyReq(oCompanyReq);
+                                //Marshal.ReleaseComObject(oCompanyReq);
+                            }
+                            else
+                            {
+                                //Log: Ocurrió un error al grabar el registro en Prometeo (Grabar mensaje)
+                                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Ocurrió un error al grabar el registro en Prometeo: " + resultProc);
+                                //if (Globals.otherCompany.InTransaction == true)
+                                if (oCompanyReq.InTransaction == true)
+                                {
+                                    //Log: Se procede a realizar rollback de la requisición en sap
+                                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se procede a realizar rollback de la requisición en sap");
+
+                                    // Globals.otherCompany.EndTransaction(BoWfTransOpt.wf_RollBack);
+                                    oCompanyReq.EndTransaction(BoWfTransOpt.wf_RollBack);
+
+                                    //Log: Rollback realizado correctamente
+                                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Rollback realizado correctamente");
+
+                                }
+
+                                bResult = false;
+                                strResult = resultProc;
+                                //DisconnectOCompanyReq(oCompanyReq);
+                                //Marshal.ReleaseComObject(oCompanyReq);
+                            }
+
+                        }
+                        else
+                        {
+                            //strResult = errorSap;
+                            strResult = objRespSap.Mensaje;
+                        }
+                    }
+                    else
+                    {
+                        //Error de conexión
+                        //Log: Ocurrió un error al conectar a sap (Grabar código y mensaje)
+                        strResult = "Error la realizar la conexión a sap: " + errorcdb;
+                        Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, strResult);
+                    }
+                    //}
 
                 }
                 else
@@ -1071,39 +1628,79 @@ namespace wAppPrometeoV2.Controllers
                     strResult = "Error al grabar el registro: " + error;
                 }
 
-                //if (bResult)
-                //{
-                //    Globals.otherCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_Commit);
-                //    Globals.DisconnectOtherCompany();
-                //}
-                Globals.DisconnectOtherCompany();
+                //Globals.DisconnectOtherCompany();
+                DisconnectOCompanyReq(oCompanyReq, objRespCreateTxt.MensajeAdic);
+                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Eliminación de objeto oCompanyReq de memoria");
+                Marshal.ReleaseComObject(oCompanyReq);
                 return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
             }
             catch (Exception ex)
             {
-                //if (startTran) { Globals.otherCompany.EndTransaction(BoWfTransOpt.wf_RollBack); }
-
-                if (Globals.otherCompany.InTransaction == true)
+                //Log: Ocurrió un error al generar la transacción (Grabar mensaje)
+                if (objRespCreateTxt.CodError == 1)
                 {
-                    Globals.otherCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack);
+                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Ocurrió un error al generar la transacción: " + ex.Message);
                 }
 
-                Globals.DisconnectOtherCompany();
+                //if (Globals.otherCompany.InTransaction == true)
+                //{
+                //    Globals.otherCompany.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack);
+                //}
+
+                //Globals.DisconnectOtherCompany();
+
+                if (oCompanyReq.InTransaction == true)
+                {
+                    oCompanyReq.EndTransaction(SAPbobsCOM.BoWfTransOpt.wf_RollBack);
+                }
+
+                DisconnectOCompanyReq(oCompanyReq, objRespCreateTxt.MensajeAdic);
+                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Eliminación de objeto oCompanyReq de memoria");
+                Marshal.ReleaseComObject(oCompanyReq);
+
                 bResult = false;
                 strResult = "Error al grabar el registro: " + ex.Message;
                 return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
             }
         }
 
-        public bool esValido(TblPrCabRequisicion objCabReq, List<TblPrDetRequisicion> listDet, decimal totCantReq)
+        public bool esValido(TblPrCabRequisicion objCabReq, List<TblPrDetRequisicion> listDet, decimal totCantReq, string RutaLog, string username)
         {
+
+            //Log: Se inicia proceso de validación
+            Globals.WriteLogFile(RutaLog, "Se inicia proceso de validación");
+
             if (objCabReq != null)
             {
 
                 if (listDet == null || listDet.Count() == 0)
                 {
                     error = "Debe ingresar al menos un material por requisición";
+                    //Log: Escribir error
+                    Globals.WriteLogFile(RutaLog, "Error al validar: " + error);
                     return false;
+                }
+
+                using (PrometeoEntities db = new PrometeoEntities())
+                {
+                    var listUsers = (from cabDef in db.TblGeCabDefinicion.AsNoTracking()
+                                     join detDef in db.TblGeDetDefinicion.AsNoTracking() on cabDef.CCiDefinicion equals detDef.CCiDefinicion
+                                     where cabDef.CCiDefinicion == "USERS_REQ" && detDef.CTxValor == username && cabDef.CCeDefinicon == "A" && detDef.CCeDetDefinicion == "A"
+                                     select new
+                                     {
+                                         detDef.NNuValor
+                                     }
+                                     ).ToList();
+
+                    if (listUsers.Count() <= 0)
+                    {
+                        error = "Error al grabar la requisición: El usuario " + username + " no tiene permitido grabar requisiciones en Prometeo ";
+                        //Log: Escribir error
+                        Globals.WriteLogFile(RutaLog, "Error al validar: " + error);
+                        return false;
+                    }
+
+
                 }
 
                 if (objCabReq.CTpRequisicion == "TREQMA")
@@ -1111,24 +1708,32 @@ namespace wAppPrometeoV2.Controllers
                     if (objCabReq.NNuCantRequerida <= 0)
                     {
                         error = "La cantidad requerida debe ser mayor a cero";
+                        //Log: Escribir error
+                        Globals.WriteLogFile(RutaLog, "Error al validar: " + error);
                         return false;
                     }
 
                     if (totCantReq < objCabReq.NNuCantRequerida)
                     {
                         error = "La cantidad requerida total debe ser igual o mayor a los Kg a requerir";
+                        //Log: Escribir error
+                        Globals.WriteLogFile(RutaLog, "Error al validar: " + error);
                         return false;
                     }
 
                     if (objCabReq.NNuParada1 < 1)
                     {
                         error = "La parada 1 debe ser igual o mayor a 1";
+                        //Log: Escribir error
+                        Globals.WriteLogFile(RutaLog, "Error al validar: " + error);
                         return false;
                     }
 
                     if (objCabReq.NNuKgParada1 <= 0 || objCabReq.NNuKgParada1 > 175)
                     {
                         error = "Los kg de la parada 1 deben estar entre 0 y 175";
+                        //Log: Escribir error
+                        Globals.WriteLogFile(RutaLog, "Error al validar: " + error);
                         return false;
                     }
 
@@ -1137,12 +1742,16 @@ namespace wAppPrometeoV2.Controllers
                         if (objCabReq.NNuParada2 < 1)
                         {
                             error = "La parada 2 debe ser igual o mayor a 1";
+                            //Log: Escribir error
+                            Globals.WriteLogFile(RutaLog, "Error al validar: " + error);
                             return false;
                         }
 
                         if (objCabReq.NNuKgParada2 <= 0 || objCabReq.NNuKgParada2 > 175)
                         {
                             error = "Los kg de la parada 2 deben estar entre 0 y 175";
+                            //Log: Escribir error
+                            Globals.WriteLogFile(RutaLog, "Error al validar: " + error);
                             return false;
                         }
                     }
@@ -1159,6 +1768,8 @@ namespace wAppPrometeoV2.Controllers
                             if ((item.NNuCantBase % 1) != 0)
                             {
                                 error = "Error en la línea: " + item.LineNum + ". La cantidad de los artículos tipo etiquetas y láminas deben ser números enteros";
+                                //Log: Escribir error
+                                Globals.WriteLogFile(RutaLog, "Error al validar: " + error);
                                 return false;
                             }
                         }
@@ -1173,153 +1784,238 @@ namespace wAppPrometeoV2.Controllers
                     if (estadoTrans == "Autorizado" || estadoTrans == "Generado")
                     {
                         error = "No es posible modificar una requisición cuya transferencia tenga estado Autorizado";
+                        //Log: Escribir error
+                        Globals.WriteLogFile(RutaLog, "Error al validar: " + error);
                         return false;
                     }
                 }
 
+                //Log: Validado correctamente
+                Globals.WriteLogFile(RutaLog, "Requisición validada correctamente");
                 return true;
+               
             }
 
+            //Log: Objeto de requisición nulo
+            Globals.WriteLogFile(RutaLog, "Objeto de requisición nulo");
             return false;
         }
 
-        public bool GenerarTransSap(TblPrCabRequisicion objCabReq, List<TblPrDetRequisicion> listDet, string username)
+        //public bool GenerarTransSap(TblPrCabRequisicion objCabReq, List<TblPrDetRequisicion> listDet, string username, ref int docEntryBorr)
+        //public RespuestaSapModel GenerarTransSap(TblPrCabRequisicion objCabReq, List<TblPrDetRequisicion> listDet, string username, string RutaLog, StockTransfer poTrans)
+        private RespuestaSapModel GenerarTransSap(TblPrCabRequisicion objCabReq, List<TblPrDetRequisicion> listDet, string username, string RutaLog, StockTransfer poTrans)
         {
+          
+            //PrometeoAdminEntities dbAdmin = new PrometeoAdminEntities();
+            RespuestaSapModel objResp = new RespuestaSapModel();
+            //StockTransfer poTrans = oCompanyReq.GetBusinessObject(BoObjectTypes.oStockTransfer);
 
-            PrometeoAdminEntities dbAdmin = new PrometeoAdminEntities();
-            string passwnc = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CTxClaveSAP;
-            bool grabaSap = false;
-
-            string errorcdb = "";
-
-            if (Globals.otherCompany != null)
+            try
             {
-                if (!Globals.otherCompany.Connected)
-                {
-                    errorcdb = Globals.Changedb(username, passwnc);
-                }
+                //Log: Se inicia transacción a sap, método: GenerarTransSap
+                Globals.WriteLogFile(RutaLog, "Se inicia transacción a sap, método: GenerarTransSap");
 
-                else
-                {
-                    Globals.DisconnectOtherCompany();
-                    errorcdb = Globals.Changedb(username, passwnc);
-                }
+                //PrometeoAdminEntities dbAdmin = new PrometeoAdminEntities();
+                //RespuestaSapModel objResp = new RespuestaSapModel();
 
-            }
-            else
-            {
-                errorcdb = Globals.Changedb(username, passwnc);
-            }
+                //string errorcdb = "";
+                //string passwnc = dbAdmin.tblAdUsuario.Where(x => x.CCiUsuario == username).FirstOrDefault().CTxClaveSAP;
 
-            //Consulto usuario que pueden grabar requisiciones en definiciones generales
+                ////Log: Valida conexión a sap
+                //Globals.WriteLogFile(RutaLog, "Valida conexión a sap");
 
-            using (PrometeoEntities db = new PrometeoEntities())
-            {
-                var listUsers = (from cabDef in db.TblGeCabDefinicion.AsNoTracking()
-                                 join detDef in db.TblGeDetDefinicion.AsNoTracking() on cabDef.CCiDefinicion equals detDef.CCiDefinicion
-                                 where cabDef.CCiDefinicion == "USERS_REQ" && detDef.CTxValor == username && cabDef.CCeDefinicon == "A" && detDef.CCeDetDefinicion == "A"
-                                 select new
-                                 {
-                                     detDef.NNuValor
-                                 }
-                                 ).ToList();
+                //if (Globals.otherCompany != null)
+                //{
+                //    if (!Globals.otherCompany.Connected)
+                //    {
+                //        //Log: Se inicia conexión
+                //        Globals.WriteLogFile(RutaLog, "Valida inicio de conexión");
+                //        errorcdb = Globals.Changedb(username, passwnc);
+                //    }
 
-                if (listUsers.Count() <= 0)
-                {
-                    errorSap = "Error al grabar la requisición: El usuario " + username + " no tiene permitido grabar requisiciones en Prometeo ";
-                    return false;
-                }
+                //    else
+                //    {
+                //        //Log: Desconecta compañia actual
+                //        Globals.WriteLogFile(RutaLog, " Desconecta compañia actual");
+
+                //        Globals.DisconnectOtherCompany();
+
+                //        //Log: Se inicia conexión
+                //        Globals.WriteLogFile(RutaLog, "Valida inicio de conexión");
+                //        errorcdb = Globals.Changedb(username, passwnc);
+                //    }
+
+                //}
+                //else
+                //{
+                //    //Log: Se inicia conexión
+                //    Globals.WriteLogFile(RutaLog, "Valida inicio de conexión");
+                //    errorcdb = Globals.Changedb(username, passwnc);
+                //}
+
+                //if (oCompanyReq != null)
+                //{
+                //    if (!oCompanyReq.Connected)
+                //    {
+                //        //Log: Se inicia conexión
+                //        Globals.WriteLogFile(RutaLog, "Valida inicio de conexión");
+                //        //errorcdb = Globals.Changedb(username, passwnc);
+                //        errorcdb = ConnectSapReq(oCompanyReq, username, passwnc);
+                //    }
+
+                //    else
+                //    {
+                //        //Log: Desconecta compañia actual
+                //        Globals.WriteLogFile(RutaLog, " Desconecta compañia actual");
+
+                //        DisconnectOCompanyReq(oCompanyReq);
+
+                //        //Log: Se inicia conexión
+                //        Globals.WriteLogFile(RutaLog, "Valida inicio de conexión");
+                //        //errorcdb = Globals.Changedb(username, passwnc);
+                //        errorcdb = ConnectSapReq(oCompanyReq, username, passwnc);
+                //    }
+
+                //}
+                //else
+                //{
+                //    //Log: Se inicia conexión
+                //    Globals.WriteLogFile(RutaLog, "Valida inicio de conexión");
+                //    //errorcdb = Globals.Changedb(username, passwnc);
+                //    errorcdb = ConnectSapReq(oCompanyReq, username, passwnc);
+                //}
+
+                //Consulto usuario que pueden grabar requisiciones en definiciones generales
+
+                //using (PrometeoEntities db = new PrometeoEntities())
+                //{
+                //    var listUsers = (from cabDef in db.TblGeCabDefinicion.AsNoTracking()
+                //                     join detDef in db.TblGeDetDefinicion.AsNoTracking() on cabDef.CCiDefinicion equals detDef.CCiDefinicion
+                //                     where cabDef.CCiDefinicion == "USERS_REQ" && detDef.CTxValor == username && cabDef.CCeDefinicon == "A" && detDef.CCeDetDefinicion == "A"
+                //                     select new
+                //                     {
+                //                         detDef.NNuValor
+                //                     }
+                //                     ).ToList();
+
+                //    if (listUsers.Count() <= 0)
+                //    {
+                //        objResp.CodError = -11;
+                //        objResp.Mensaje = "Error al grabar la requisición: El usuario " + username + " no tiene permitido grabar requisiciones en Prometeo ";
+                //        return objResp;
+                //    }
+
+
+                //}
+
+                //if (errorcdb == "")
+                //{
+                //Log: Conectado, Valida inicio de transacción (BeginTransactionSap)
+                //Globals.WriteLogFile(RutaLog, "Conectado, Valida inicio de transacción (BeginTransactionSap)");
+
+                //Globals.WriteLogFile(RutaLog, "Valida inicio de transacción (BeginTransactionSap)");
+
+                //if (Globals.otherCompany.InTransaction == false)
+                //{
+                //    Globals.otherCompany.StartTransaction();
+                //    //Log: Transacción iniciada 
+                //    Globals.WriteLogFile(RutaLog, "Transacción iniciada");
+                //}
+
+                //if (oCompanyReq.InTransaction == false)
+                //    {
+                //        oCompanyReq.StartTransaction();
+                //        //Log: Transacción iniciada 
+                //        Globals.WriteLogFile(RutaLog, "Transacción iniciada");
+                //    }
+
+                    //Recupero doc entry y docnum de of
+                    TblProDetOrdenFabricacion objOF = db.TblProDetOrdenFabricacion.Where(x => x.NNuIdOF == objCabReq.NNuIdOF).FirstOrDefault();
+
+                    //int error = 0;
+                    //StockTransfer poTrans = Globals.otherCompany.GetBusinessObject(BoObjectTypes.oStockTransfer);
+                    //StockTransfer poTrans = oCompanyReq.GetBusinessObject(BoObjectTypes.oStockTransfer);
+                    poTrans.FromWarehouse = objCabReq.WhsCodeOrigen;
+                    poTrans.ToWarehouse = objCabReq.WhsCodeDestino;
+                    poTrans.PriceList = -2;
+                    //poTrans.PriceList = 1;
+                    poTrans.UserFields.Fields.Item("U_NUM_ORDEN_FABRICACION").Value = objOF.DocNum.ToString();
+                    poTrans.UserFields.Fields.Item("U_TRANS_SAP").Value = "NO";
+                    poTrans.JournalMemo = objCabReq.CTxComentarios;
+                    poTrans.Comments = objCabReq.Remarks;
+                    poTrans.DocDate = objCabReq.DFxContabiliza;
+                    poTrans.TaxDate = objCabReq.DFxDcoumento;
+
+                    DataRow dtsNR = Globals.GetNROF(objOF.DocEntry.ToString()).Tables[0].Rows[0];
+                    
+                    int i = 0;
+                    foreach (var item in listDet)
+                    {
+                        if (i > 0) { poTrans.Lines.Add(); }
+                        poTrans.Lines.ItemCode = item.ItemCode;
+                        poTrans.Lines.FromWarehouseCode = objCabReq.WhsCodeOrigen;
+                        poTrans.Lines.WarehouseCode = objCabReq.WhsCodeDestino;
+                        //poTrans.Lines.WarehouseCode = "47865722";
+                        poTrans.Lines.Quantity = Convert.ToDouble(item.NNuCantRequerida);
+                        poTrans.Lines.DistributionRule = dtsNR["OcrCode"].ToString() == null ? "" : dtsNR["OcrCode"].ToString();
+                        poTrans.Lines.DistributionRule2 = dtsNR["OcrCode2"].ToString() == null ? "" : dtsNR["OcrCode2"].ToString();
+                        i++;
+                    }
+
+                    //Comentario que llega a Jorge al ver la notificacion para aprobar documento
+                    poTrans.GetApprovalTemplates();
+
+                    poTrans.StockTransfer_ApprovalRequests.SetCurrentLine(0);
+                    poTrans.StockTransfer_ApprovalRequests.Remarks = objCabReq.Remarks;
+
+                    int error = 0;
+                    string respuesta = "";
+                    //Log: Se procede a ejecutar metodo Add
+                    Globals.WriteLogFile(RutaLog, "Se procede a ejecutar método Add para grabar requisición en sap");
+                    error = poTrans.Add();
+                    
+                    if (error != 0)
+                    {
+                        //Globals.otherCompany.GetLastError(out error, out respuesta);
+                        oCompanyReq.GetLastError(out error, out respuesta);
+                        //Log: Transacción incorrecta (Grabar código y mensaje)
+                        Globals.WriteLogFile(RutaLog, "Ocurrió un error al grabar la requisición en sap. Código: " + error.ToString() + ". Mensaje: " + respuesta);
+                        objResp.CodError = error;
+                        objResp.Mensaje = respuesta;
+                    }
+                    else
+                    {
+                        //Obtener docentry de sap
+                        //Log: Transacción grabada correctamente
+                        Globals.WriteLogFile(RutaLog, "Requisición grabada correctamente en sap");
+                        objResp.CodError = 1;
+                        //objResp.DocEntry = int.Parse(Globals.otherCompany.GetNewObjectKey());
+                        objResp.DocEntry = int.Parse(oCompanyReq.GetNewObjectKey());
+                        objResp.Mensaje = "";
+
+                    }
+                //}
+                //else
+                //{
+                //    //Log: Ocurrió un error al conectar a sap (Grabar código y mensaje)
+                //    Globals.WriteLogFile(RutaLog, "Error la realizar la conexión a sap: " + errorcdb);
+                //    objResp.CodError = -15;
+                //    objResp.Mensaje = errorcdb;
+                //}
                 
-
             }
-
-            //if (username != "PROD04" && username != "PROD06")
-            //{
-            //    errorSap = "Error al grabar la requisición: El usuario actual no tiene permitido grabar requisiciones en Prometeo ";
-            //    return false;
-            //}
+            catch (Exception ex)
+            {
+                //Log: Ocurrió un error al generar la requisición a sap (Grabar código y mensaje)
+                Globals.WriteLogFile(RutaLog, "Error al grabar la requisición en sap: " + ex.Message);
+                objResp.CodError = -12;
+                objResp.Mensaje = ex.Message;
+                
+            }
             
-            //Globals.otherCompany.StartTransaction();
-            startTran = true;
-            string respuesta = "";
-
-            if (errorcdb == "")
-            {
-
-                if (Globals.otherCompany.InTransaction == false)
-                {
-                    Globals.otherCompany.StartTransaction();
-                }
-
-                //Recupero doc entry y docnum de of
-                TblProDetOrdenFabricacion objOF = db.TblProDetOrdenFabricacion.Where(x => x.NNuIdOF == objCabReq.NNuIdOF).FirstOrDefault();
-
-                int error = 0;
-                StockTransfer poTrans = Globals.otherCompany.GetBusinessObject(BoObjectTypes.oStockTransfer);
-                poTrans.FromWarehouse = objCabReq.WhsCodeOrigen;
-                poTrans.ToWarehouse = objCabReq.WhsCodeDestino;
-                poTrans.PriceList = -2;
-                //poTrans.PriceList = 1;
-                poTrans.UserFields.Fields.Item("U_NUM_ORDEN_FABRICACION").Value = objOF.DocNum.ToString();
-                poTrans.UserFields.Fields.Item("U_TRANS_SAP").Value = "NO";
-                poTrans.JournalMemo = objCabReq.CTxComentarios;
-                poTrans.Comments = objCabReq.Remarks;
-                poTrans.DocDate = objCabReq.DFxContabiliza;
-                poTrans.TaxDate = objCabReq.DFxDcoumento;
-
-                DataRow dtsNR = Globals.GetNROF(objOF.DocEntry.ToString()).Tables[0].Rows[0];
-                int i = 0;
-                foreach (var item in listDet)
-                {
-                    if (i > 0) { poTrans.Lines.Add(); }
-                    poTrans.Lines.ItemCode = item.ItemCode;
-                    poTrans.Lines.FromWarehouseCode = objCabReq.WhsCodeOrigen;
-                    poTrans.Lines.WarehouseCode = objCabReq.WhsCodeDestino;
-                    poTrans.Lines.Quantity = Convert.ToDouble(item.NNuCantRequerida);
-                    poTrans.Lines.DistributionRule = dtsNR["OcrCode"].ToString() == null ? "" : dtsNR["OcrCode"].ToString();
-                    poTrans.Lines.DistributionRule2 = dtsNR["OcrCode2"].ToString() == null ? "" : dtsNR["OcrCode2"].ToString();
-                    i++;
-                }
-
-                //Comentario que llega a Jorge al ver la notificacion para aprobar documento
-                poTrans.GetApprovalTemplates();
-
-                poTrans.StockTransfer_ApprovalRequests.SetCurrentLine(0);
-                poTrans.StockTransfer_ApprovalRequests.Remarks = objCabReq.Remarks;
-
-                error = poTrans.Add();
-
-                if (error != 0)
-                {
-                    Globals.otherCompany.GetLastError(out error, out respuesta);
-                    errorSap = "Error al grabar la transferencia en SAP: " + respuesta;
-                }
-                else
-                {
-                    //Obtener docentry de sap
-                    docEntryBorr = int.Parse(Globals.otherCompany.GetNewObjectKey());
-                    grabaSap = true;
-                }
-            }
-            else
-            {
-                errorSap = errorcdb;
-            }
-
-            return grabaSap;
+            return objResp;
         }
-
-        //[HttpGet]
-        //public PartialViewResult GetReqModal(int NNuIdOF)
-        //{
-
-        //    string PartialUrl = "~/Views/Partial/Requisicion/_ImportDet.cshtml";
-        //    ViewBag.NNuIdOf = NNuIdOF;
-
-        //    return PartialView(PartialUrl);
-
-        //}
-
+        
         [HttpGet]
         public PartialViewResult GetReqModal(int NNuIdOF/*, string CDsOrigen*/)
         {
@@ -1338,7 +2034,8 @@ namespace wAppPrometeoV2.Controllers
         {
 
             var list = new List<object>().Select(t => new {
-                NNuIdRequisicion = default(int),
+                //NNuIdRequisicion = default(int),
+                NNuIdRequisicion = default(long),
                 DocNum = default(long?),
                 DFxDcoumento = default(DateTime),
                 NVtKgParada = default(decimal),
@@ -1409,29 +2106,7 @@ namespace wAppPrometeoV2.Controllers
                         }
                     ).Distinct().ToList();
             }
-
-            //var list = (from of in db.TblProDetOrdenFabricacion.AsNoTracking()
-            //            join cab in db.TblPrCabRequisicion.AsNoTracking() on of.NNuIdOF equals cab.NNuIdOF
-            //            join det in db.TblPrDetRequisicion.AsNoTracking() on cab.NNuIdRequisicion equals det.NNuIdRequisicion
-            //            where of.ItemCode == ItemCode && cab.CTpRequisicion == "TREQMA" && cab.CCeRequisicion == "A"
-            //            group det by new
-            //            {
-            //                cab.NNuIdRequisicion,
-            //                of.DocNum,
-            //                cab.DFxDcoumento,
-            //                cab.NVtKgParada,
-            //            }
-            //            into grp
-            //            select new
-            //            {
-            //                grp.Key.NNuIdRequisicion,
-            //                grp.Key.DocNum,
-            //                grp.Key.DFxDcoumento,
-            //                grp.Key.NVtKgParada,
-            //                TotKgPed = grp.Sum(x => x.NNuCantRequerida)
-            //            }
-            //            ).Distinct().ToList();
-
+            
             var list2 = (from pad in list
                          orderby pad.NNuIdRequisicion descending
                          select new
@@ -1448,7 +2123,8 @@ namespace wAppPrometeoV2.Controllers
             return Json(new { list = list2, ItemCode, ItemName }, JsonRequestBehavior.AllowGet);
         }
 
-        public dynamic GetDetReq(int NNuIdRequisicion)
+        //public dynamic GetDetReq(int NNuIdRequisicion)
+        public dynamic GetDetReq(long NNuIdRequisicion)
         {
 
             var ListDetReq = (from det in db.TblPrDetRequisicion.AsNoTracking()
@@ -1467,58 +2143,7 @@ namespace wAppPrometeoV2.Controllers
 
             return ListDetReq;
         }
-
-        //[HttpGet]
-        //public JsonResult ImportDet(int NNuIdRequisicion)
-        //{
-
-        //    var detsReq = (from det in db.TblPrDetRequisicion.AsNoTracking()
-        //                   where det.NNuIdRequisicion == NNuIdRequisicion
-        //                   orderby det.LineNum
-        //                   select new
-        //                   {
-        //                       det.NNuIdRequisicion,
-        //                       det.ItemCode,
-        //                       det.ItemName,
-        //                   }
-        //                  ).Distinct().ToList();
-
-        //    string itemCodes = "'" + detsReq.Aggregate(new StringBuilder(),
-        //    (sb, v) => sb.Append(v.ItemCode).Append("','"),
-        //    sb => { if (0 < sb.Length) sb.Length--; return sb.ToString(); });
-
-        //    itemCodes = itemCodes != "" ? itemCodes.Substring(0, itemCodes.Length - 1) : "";
-        //    DataTable dtDatosInv = Globals.GetInvPorItemCode(itemCodes, "101").Tables[0];
-
-        //    var listDatosInv = ConvertDataInvToList(dtDatosInv);
-        //    var intu = 1;
-
-        //    var dets = (from row2 in detsReq
-        //                join inv in listDatosInv on row2.ItemCode equals inv.ItemCode
-        //                where inv.OnHand > 0
-        //                select new
-        //                {
-        //                    LineNum = intu++,
-        //                    row2.ItemCode,
-        //                    Articulo = row2.ItemName,
-        //                    inv.OnHand,
-        //                    inv.IsCommited,
-        //                    inv.Disp,
-        //                    inv.OnOrder,
-        //                    StCompDisCom = inv.OnHand + " | " + inv.IsCommited + " | " + inv.Disp + " | " + inv.OnOrder,
-        //                    NuPar = "1",
-        //                    CantBase = Convert.ToDecimal(1.00),
-        //                    AlmOr = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == row2.NNuIdRequisicion).FirstOrDefault().WhsCodeOrigen,
-        //                    AlmDes = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == row2.NNuIdRequisicion).FirstOrDefault().WhsCodeDestino
-        //                }).ToList();
-
-        //    //Para corregir numero de linea, vuelvo a generar la lista
-        //    string AlmOr = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == NNuIdRequisicion).FirstOrDefault().WhsCodeOrigen;
-        //    string AlmDes = db.TblPrCabRequisicion.AsNoTracking().Where(x => x.NNuIdRequisicion == NNuIdRequisicion).FirstOrDefault().WhsCodeOrigen;
-
-        //    return Json(new { detsOF = dets, detsOFNV = listDatosInv.Where(x => x.OnHand <= 0), AlmOr, AlmDes }, JsonRequestBehavior.AllowGet);
-        //}
-
+        
         [HttpGet]
         public JsonResult ImportDet(int NNuIdRequisicion, string CDsOrigen)
         {
@@ -1576,7 +2201,6 @@ namespace wAppPrometeoV2.Controllers
             }
             
         }
-
         private dynamic GetDynDetsOF()
         {
             return new List<object>().Select(t => new {
@@ -1609,5 +2233,88 @@ namespace wAppPrometeoV2.Controllers
                         OnOrder = row2.Field<decimal>("OnOrder"),
                     }).ToList();
         }
+
+        private string ConnectSapReq(Company oCompanyReq, string username, string password)
+        {
+            string error = string.Empty;
+            GetVariablesSapReq();
+
+            try
+            {
+
+                if (oCompanyReq == null)
+                {
+                    oCompanyReq = new Company();
+                }
+
+                //otherCompany.Server = "10.72.20.211:30015";
+                oCompanyReq.Server = ServerSap;
+                oCompanyReq.CompanyDB = CompanyDB;
+                oCompanyReq.UserName = username;
+                oCompanyReq.Password = password;
+                oCompanyReq.DbServerType = SAPbobsCOM.BoDataServerTypes.dst_HANADB;
+                //otherCompany.DbUserName = "SYSTEM";
+                oCompanyReq.DbUserName = DbUserName;
+                //otherCompany.DbPassword = "P1ApasA181409";
+                oCompanyReq.DbPassword = DbPassword;
+                oCompanyReq.UseTrusted = false;
+                oCompanyReq.language = SAPbobsCOM.BoSuppLangs.ln_English;
+
+                //int iErr;
+                //int lRetCode2 = otherCompany.Connect();
+
+                int lRetCode2 = 0;
+
+                if (!oCompanyReq.Connected)
+                {
+                    lRetCode2 = oCompanyReq.Connect();
+                }
+
+                if (lRetCode2 != 0)
+                {
+                    oCompanyReq.GetLastError(out lRetCode2, out error);
+                    
+                }
+             
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+            }
+
+            return error;
+        }
+
+        private void GetVariablesSapReq()
+        {
+            ServerSap = ConfigurationManager.AppSettings["Server"];
+            CompanyDB = ConfigurationManager.AppSettings["CompanyDB"];
+            DbServerType = ConfigurationManager.AppSettings["DbServerType"];
+            DbUserName = ConfigurationManager.AppSettings["DbUserName"];
+            DbPassword = ConfigurationManager.AppSettings["DbPassword"];
+            UserName = ConfigurationManager.AppSettings["UserName"];
+            Password = ConfigurationManager.AppSettings["Password"];
+            LicenseServer = ConfigurationManager.AppSettings["LicenseServer"];
+        }
+
+        private void DisconnectOCompanyReq(Company oCompanyReq, string RutaLog)
+        {
+
+            //Log: Desconecta compañia actual
+            Globals.WriteLogFile(RutaLog, "Desconecta compañia actual");
+
+            if (oCompanyReq != null)
+            {
+                if (oCompanyReq.Connected)
+                {
+                    //Log: Desconecta compañia actual
+                    Globals.WriteLogFile(RutaLog, "Desconecta compañia");
+                    oCompanyReq.Disconnect();
+                    oCompanyReq = null;
+                }
+            }
+
+        }
+
     }
 }

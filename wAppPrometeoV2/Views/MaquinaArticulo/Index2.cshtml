@@ -8,6 +8,12 @@
     Response.Redirect("~/Account/Login");
 }
 
+@{
+    string userName = Request.Cookies.Count > 0 ? Request.Cookies["UserCode"].Value.ToUpper() : "";
+}
+
+@if (userName == "JGASTEZZI" || userName == "SIST02")
+{
 
     <h2> Relación de Máquina - Molde</h2>
 
@@ -186,6 +192,12 @@
             </div>
         </div>
     </div>
+
+}
+else
+{
+    <h2> El usuario no tiene permisos para realizar esta operación </h2>
+}
 
 <script type="text/javascript">
     var txtCDsProducto = '';

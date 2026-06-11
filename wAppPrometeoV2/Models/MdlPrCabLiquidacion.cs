@@ -7,10 +7,11 @@ namespace wAppPrometeoV2.Models
 {
     public class MdlPrCabLiquidacion
     {
-        public int NNuIdLiquidacion { get; set; }
+        public long NNuIdLiquidacion { get; set; }
         public long? NNuIdOF { get; set; }
         public int? NVtUnidadLiquidaRec { get; set; }
         public decimal? NVtUnidadLiquidaReq { get; set; }
+        public decimal? NVtUnidadTransf { get; set; }
         public decimal? NVtKgLiquidacion { get; set; }
         public DateTime? DFxDocumento { get; set; }
         public DateTime? DFxContabilizacion { get; set; }

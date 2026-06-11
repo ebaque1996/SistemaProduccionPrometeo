@@ -1,0 +1,231 @@
+﻿<script src="~/Scripts/DetRegScraps.js"></script>
+
+
+<h2>Registro de Scraps / Unidades Malas </h2>
+
+
+<div class="content">
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Registro de Scraps / Unidades Malas </h3>
+            </div>
+            <div class="box-body">
+                <div class="row form-group">
+                    <div class="col-sm-6">
+                        <input type="text" id="txtSelectMaquina" />
+                        <input type="text" id="txtMaquina" name="txtMaquina" hidden />
+                    </div>
+                </div>
+            </div>
+            <div class="box-footer">
+                <div class="col-md-1">
+                    <input type="button" class="btn btn-primary"
+                           id="btnConsultar" value="Consultar" />
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default" id="boxOFs">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Ordenes de Fabricación</h3>
+                    <div class="box-tools pull-right">
+                        <!-- Collapse Button -->
+                        <button type="button" class="btn btn-box-tool" data-widget="collapse" id="btnCollapseOFs">
+                            <i class="fa fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="box-body clsBoxOFs">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <table id="tblDetOF" class="display" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Prioridad</th>
+                                        <th>DocNumSAP</th>
+                                        <th>NNuIdOF</th>
+                                        <th>ItemCode</th>
+                                        <th>ItemName</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default" id="boxDetScraps">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Detalle Unidades Malas / Scraps </h3>
+                    <div class="box-tools pull-right">
+                        <!-- Collapse Button -->
+                        <button type="button" class="btn btn-box-tool" id="btnCollapseScraps">
+                            <i class="fa fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="box-body clsBoxDetScraps">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <table id="tblDetScraps" class="display" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Id Recibo | Secuencia  </th>
+                                        <th> Motivo Scrap </th>
+                                        <th> Causa Scrap </th>
+                                        <th> Unidades </th>
+                                        <th> Peso (Kg) </th>
+                                        <th> Estados </th>
+                                        <th></th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default" id="boxRegScrap">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Registro Unidades Malas / Scraps </h3>
+                    <div class="box-tools pull-right">
+                        <!-- Collapse Button -->
+                        <button type="button" class="btn btn-box-tool" id="btnCollapseScraps">
+                            <i class="fa fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="box-body clsBoxRegParadaMaquina">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <div class="col-md-4">
+                                            <label class="form-control no-border">Id Scrap:</label>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" class="form-control" id="txtNNuSecuenicaId" disabled>
+                                            <input type="text" id="txtNNuSecuencia" hidden />
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <div class="col-md-4">
+                                            <label class="form-control no-border">Id OF:</label>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" class="form-control" id="txtNNuIdOF" disabled>
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <div class="col-md-4">
+                                            <label class="form-control no-border">Motivo Scrap:</label>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" id="txtSelectCabScrap" />
+                                            <input type="text" id="txtCabScrap" hidden />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <div class="col-md-4">
+                                            <label class="form-control no-border">Causa Scrap:</label>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" id="txtSelectDetScrap" />
+                                            <input type="text" id="txtDetScrap" hidden />
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <div class="col-md-4">
+                                            <label class="form-control no-border">Cantidad:</label>
+                                        </div>
+                                        <div class="col-md-5">
+                                            <input type="text" class="form-control" id="txtNNuCantidad" value="0" />
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <div class="col-md-2">
+                                            <label class="form-control no-border">Kg:</label>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" class="form-control" id="txtNNuKilosUMalas" value="0.00" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <div class="col-md-4">
+                                            <label class="form-control no-border">Comentarios:</label>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <textarea class="form-control" id="txtComentarios" rows="3" autocomplete="off"
+                                                      onKeyUp="count_it()" maxlength="50"></textarea>
+                                            <span id="count" class="counter" style="color:mediumseagreen"> <label for="message_area">No more than 50 characters</label> </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnGenerar" value="Grabar" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>

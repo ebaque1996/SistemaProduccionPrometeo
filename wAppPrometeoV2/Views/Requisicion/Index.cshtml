@@ -6,7 +6,6 @@
 }
 
 <div class="content" id="pag">
-
     <div class="row">
         <div class="col">
             <div class="box box-default">
@@ -1221,7 +1220,7 @@
             data: function (term, page) {
                 return {
                     //q: term/*, familias: document.getElementById('txtFam').value, tiporeq: document.getElementById('txtTipoReq').value*/ // search term
-                    q: term, familias: "'9','12','36'", tiporeq: document.getElementById('txtTipoReq').value, apil: document.getElementById('txtApilCom').value  // search term
+                    q: term, familias: "'9','12','36','82'", tiporeq: document.getElementById('txtTipoReq').value, apil: document.getElementById('txtApilCom').value  // search term
                 };
             },
             results: function (data, page) { // parse the results into the format expected by Select2.
@@ -1427,12 +1426,22 @@
             table.row($(this).parents('tr')).remove().draw();
         }
 
-        var data = table.rows().data();
-        data.each(function (value, index) {
-            var rowData = $('#example2').DataTable().row(index).data();
-            rowData.LineNum = +(parseInt(index) + 1);
-            $('#example2').DataTable().row(index).data(rowData).draw();
+        //var data = table.rows().data();
+        //data.each(function (value, index) {
+        //    var rowData = $('#example2').DataTable().row(index).data();
+        //    rowData.LineNum = +(parseInt(index) + 1);
+        //    $('#example2').DataTable().row(index).data(rowData).draw();
+        //});
+
+        var rowNum = 0;
+
+        table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+            rowNum = rowNum + 1;
+            var rowData = this.data();
+            rowData.LineNum = +(parseInt(rowNum));
+            $('#example2').DataTable().row(rowIdx).data(rowData).draw();
         });
+        
 
     });
 
@@ -1565,10 +1574,19 @@
         recalcularPar1();
         //Regenerar tabla
         var table = $('#example2').DataTable();
-        var ee = table.rows().data().toArray();
 
-        $.each(ee, function (index, value) {
-            recalcularSacKilDet(index, value);
+        //var ee = table.rows().data().toArray();
+        
+        //$.each(ee, function (index, value) {
+        //    recalcularSacKilDet(index, value);
+        //});
+        
+        table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+            //console.log(rowIdx, this.data());
+            var data = this.data();
+            //console.log(rowLoop);
+            //console.log(data);
+            recalcularSacKilDet(rowIdx, data);
         });
     });
 
@@ -1578,11 +1596,23 @@
         recalcularPar2();
         //Regenerar tabla
         var table = $('#example2').DataTable();
-        var ee = table.rows().data().toArray();
 
-        $.each(ee, function (index, value) {
-            recalcularSacKilDet(index, value);
+        //var ee = table.rows().data().toArray();
+
+        //$.each(ee, function (index, value) {
+        //    recalcularSacKilDet(index, value);
+        //});
+
+
+        table.rows().every(function (rowIdx, tableLoop, rowLoop) {
+            //console.log(rowIdx, this.data());
+            var data = this.data();
+            //console.log(rowLoop);
+            //console.log(data);
+            recalcularSacKilDet(rowIdx, data);
         });
+
+
     });
 
     $('#txtKgPar2').on("change", function (e) { recalcularPar2(); });
@@ -1637,8 +1667,10 @@
             }
         }
 
-        rowData.Sacos = +(((value["CantBase"]).toString().split(',').join('') * parada) / 25).toFixed(6);
-        rowData.CantReq = +((((value["CantBase"]).toString().split(',').join('') * parada) / 25) * 25).toFixed(6);
+        //rowData.Sacos = +(((value["CantBase"]).toString().split(',').join('') * parada) / 25).toFixed(6);
+        //rowData.CantReq = +((((value["CantBase"]).toString().split(',').join('') * parada) / 25) * 25).toFixed(6);
+        rowData.Sacos = +(((value["CantBase"]).toString().split(',').join('') * parada) / 25).toFixed(4);
+        rowData.CantReq = +((((value["CantBase"]).toString().split(',').join('') * parada) / 25) * 25).toFixed(4);
 
         $('#example2').DataTable().row(index).data(rowData).draw();
     }
@@ -2044,9 +2076,11 @@
                 objDet.NNuParada = 0;
                 objDet.ItemCode = value.ItemCode;
                 objDet.ItemName = value.Articulo;
-                objDet.NNuCantBase = value.CantBase;
+                //objDet.NNuCantBase = value.CantBase;
+                objDet.NNuCantBase = parseFloat(value.CantBase).toFixed(4);
                 objDet.NNuSacos = 0;
-                objDet.NNuCantRequerida = value.CantBase;
+                //objDet.NNuCantRequerida = value.CantBase;
+                objDet.NNuCantRequerida = parseFloat(value.CantBase).toFixed(4);
                 objDet.CCeDetRequisicion = "A";
                 listDet.push(objDet);
             });
@@ -2184,8 +2218,10 @@
 
                         rowData.CantBase = $(this).val();
 
-                        rowData.Sacos = +((($(this).val()).split(',').join('') * parada) / 25).toFixed(6);
-                        rowData.CantReq = +(((($(this).val()).split(',').join('') * parada) / 25) * 25).toFixed(6);
+                        //rowData.Sacos = +((($(this).val()).split(',').join('') * parada) / 25).toFixed(6);
+                        //rowData.CantReq = +(((($(this).val()).split(',').join('') * parada) / 25) * 25).toFixed(6);
+                        rowData.Sacos = +((($(this).val()).split(',').join('') * parada) / 25).toFixed(4);
+                        rowData.CantReq = +(((($(this).val()).split(',').join('') * parada) / 25) * 25).toFixed(4);
 
                         var index = $('#example2').DataTable().row($row).index();
                         $('#example2').DataTable().row(index).data(rowData).draw();
@@ -2211,16 +2247,20 @@
                 }, 0);
 
                 // Update footer
-                $(api.column(8).footer()).html((total).toFixed(2));
+                //$(api.column(8).footer()).html((total).toFixed(2));
+                $(api.column(8).footer()).html((total).toFixed(4));
 
-                $('#txtTotCantReq').val((total).toFixed(2));
+                //$('#txtTotCantReq').val((total).toFixed(2));
+                $('#txtTotCantReq').val((total).toFixed(4));
 
                 // Total over all pages
                 total2 = api.column(6).data().reduce(function (a, b) {
                     return intVal(a) + intVal(b);
                 }, 0);
 
-                $(api.column(6).footer()).html((total2).toFixed(2));
+                //$(api.column(6).footer()).html((total2).toFixed(2));
+                $(api.column(6).footer()).html((total2).toFixed(4));
+
             }
             ,
             "rowReorder": {
@@ -2309,7 +2349,8 @@
                 }, 0);
 
                 // Update footer
-                $(api.column(4).footer()).html((totalCant).toFixed(2));            
+                //$(api.column(4).footer()).html((totalCant).toFixed(2));  
+                $(api.column(4).footer()).html((totalCant).toFixed(4));
             }
             ,
             "rowReorder": {
@@ -2317,19 +2358,6 @@
                 , selector: 'td:not(:first-child):not(:nth-child(5)):not(:nth-child(11))'
                 , "orderable": false,
             },
-            //"columnDefs": [
-            //    {
-            //        "targets": "LineNum",
-            //        "orderable": false,
-            //    }
-            //    ,
-
-            //    {
-            //        "targets": 4,
-            //        "width": "5%"
-            //    },
-
-            //]
         });
     }
 

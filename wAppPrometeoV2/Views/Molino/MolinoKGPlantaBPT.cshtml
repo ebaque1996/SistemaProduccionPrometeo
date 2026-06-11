@@ -1,0 +1,180 @@
+﻿
+@using System
+@using System.Web.Helpers
+@using Microsoft.AspNet.Identity
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+<div class="row">
+    <div class="col-md-6" style="display: flex; justify-content: flex-end">
+        <div id="loader" style="display: none;">
+            <img src="~/Content/spinner/ajax-loader.gif" />
+        </div>
+    </div>
+</div>
+
+<body>
+    <div class="content">
+        <div class="row">
+            <div class="col">
+                <div class="box box-default">
+                    <div class="box-body">
+                        <div>
+                            <!-- Nav tabs -->
+                            <ul class="nav nav-tabs" role="tablist">
+                                <li role="presentation" class="active"><a href="#home" id="btnReciboProduccion" aria-controls="home" role="tab" data-toggle="tab">Nota de Crédito/Orden de Fabricación</a></li>
+                                @*<li role="presentation"><a href="#profile" id="btnScraps" aria-controls="profile" role="tab" data-toggle="tab">Orden de Fabricación</a></li>*@
+                            </ul>
+
+                            <!-- Tab panes -->
+                            <div class="tab-content">
+                                <div role="tabpanel" class="tab-pane active" id="home">
+
+                                    <div class="box box-default" id="boxRecibos">
+
+                                        <div class="box-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="row">
+                                                        <div class="form-group">
+                                                            <div class="col-md-3">
+                                                                <label class="form-control no-border">F. Inicio:</label>
+                                                            </div>
+                                                            <div class="col-md-4">
+                                                                <input type="date" class="form-control" id="txtFechaIni" placeholder="Fecha" />
+                                                            </div>
+
+
+                                                            
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <div class="form-group">
+                                                            <div class="col-md-3">
+                                                                <label class="form-control no-border">F. Fin:</label>
+                                                            </div>
+                                                            <div class="col-md-4">
+                                                                <input type="date" class="form-control" id="txtFechaFin" placeholder="Fecha" />
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <div class="col-md-3">
+                                                            <label class="form-control no-border">DocNum:</label>
+                                                        </div>
+                                                        <div class="col-md-5">
+                                                            <input type="text" id="txtDocNumNCOF" />
+                                                        </div>
+                                                    </div>
+
+                                                    <br />
+                                                    <div class="row">
+                                                        <button id="btnConsultarNCOF" class="btn btn-md btn-primary">
+                                                            <span class="glyphicon glyphicon-search" aria-hidden="true"></span> Consultar
+                                                        </button>
+                                                        <button id="btnNuevoNCOF" class="btn btn-md btn-primary">
+                                                            <span class="glyphicon glyphicon-plus" aria-hidden="true"></span> Nuevo
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-6">
+                                                    <table id="tblMolinoKgPlantaNCOFInf" class="table table-striped table-bordered dt-responsive nowrap">
+                                                        <thead>
+                                                            <tr>
+                                                                <th></th>
+                                                                <th>Id Mol</th>
+                                                                <th>Fecha Prod.</th>
+                                                                <th>Fecha Doc.</th>
+                                                                <th>Kg Molino BMP</th>
+                                                                <th>Kg Planta</th>
+                                                                <th></th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                    </table>
+                                                </div>
+
+                                                <div class="col-md-12">
+                                                    <div class="box-body">
+                                                        <div class="mt-10 mb-10">
+                                                            <button id="btnSelectTodo" class="btn btn-md btn-primary">
+                                                                <i class="fa fa-list" aria-hidden="true"></i>
+                                                                Seleccionar Todo
+                                                            </button>
+                                                            <button id="btnEliminarSeleccion" class="btn btn-md btn-danger"
+                                                                    data-toggle="modal" data-target="#modal-lg">
+                                                                <i class="glyphicon glyphicon-trash" aria-hidden="true"></i>
+                                                                Eliminar Selección
+                                                            </button>
+                                                        </div>
+
+                                                        <br /> <br />
+                                                        <table id="tblMolinoKgPlantaNCOF" class="display" style="width:100%">
+                                                            <thead>
+                                                                <tr>
+                                                                    @*<th style="display:none"></th>*@
+                                                                    @*<th style="display:none"></th>*@
+                                                                    @*<th style="display:none"></th>
+                                                                    <th style="display:none"></th>*@
+                                                                    <th style="display:none"></th>
+                                                                    <th style="display:none"></th>
+                                                                    <th style="display:none"></th>
+                                                                    <th style="display:none"></th>
+                                                                    <th style="display:none"></th>
+                                                                    <th style="display:none"></th>
+                                                                    <th style="display:none"></th>
+                                                                    <th style="display:none"></th>
+                                                                    <th>IdMolinoPand</th>
+                                                                    <th>Sec.</th>
+                                                                    <th>DocNum</th>
+                                                                    <th>ItemCode</th>
+                                                                    <th>ItemName</th>
+                                                                    <th>U. Molino</th>
+                                                                    <th>Causa</th>
+                                                                    <th>Saldo</th>
+                                                                    <th>U. Moler</th>
+                                                                    <th>Kg Unid. BPT </th>
+                                                                    <th>Kg Molido</th>
+                                                                    <th>Kg Planta </th>
+                                                                    <th>Pigmentado</th>
+                                                                </tr>
+                                                            </thead>
+                                                        </table>
+                                                    </div>
+
+                                                    <div class="row">
+                                                        <div class="box-body">
+                                                            @*<input type="button" class="btn btn-primary" id="btnGrabarNCOF" value="Grabar" />*@
+                                                            <button class="btn btn-primary" id="btnGrabarNCOF">
+                                                                <span class="glyphicon glyphicon-floppy-disk" aria-hidden="true"></span> Grabar
+                                                            </button>
+                                                            <button class="btn btn-success" id="btnActualizarNCOF">
+                                                                <span class="glyphicon glyphicon-floppy-disk" aria-hidden="true"></span> Actualizar
+                                                            </button>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+
+<script src="~/Scripts/Molino/RegMolino.js"></script>
+@*<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.8/js/select2.min.js" defer></script>*@

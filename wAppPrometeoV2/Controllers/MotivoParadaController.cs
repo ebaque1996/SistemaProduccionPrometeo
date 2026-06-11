@@ -243,7 +243,9 @@ namespace wAppPrometeoV2.Controllers
                         tblPrDetMotivoParada.CDsDetMotivoParada = CDsDetMotivoParada;
                         tblPrDetMotivoParada.CCeDetMotivoParada = CCeDetMotivoParada;
                         tblPrDetMotivoParada.CTpDetAfectaMotivo = CTpDetAfectaMotivo;
-                        tblPrDetMotivoParada.NNuSecuencia = NNuSecuencia ;
+                        tblPrDetMotivoParada.NNuSecuencia = NNuSecuencia;
+                        tblPrDetMotivoParada.CSnDetAfectaOEE = "N";
+                        tblPrDetMotivoParada.CSnDetAfectaMOD = "N";
                         db.TblPrDetMotivoParada.Add(tblPrDetMotivoParada);
                         db.SaveChanges();
 

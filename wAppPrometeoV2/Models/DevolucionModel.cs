@@ -8,9 +8,9 @@ namespace wAppPrometeoV2.Models
 {
     public class DevolucionModel
     {
-        public int NNuIdRequisicion { get; set; }
-        public int NNuIdReciboCorte { get; set; }
-        public int NNuIdOF { get; set; }
+        public long NNuIdRequisicion { get; set; }
+        public long NNuIdReciboCorte { get; set; }
+        public long NNuIdOF { get; set; }
         public int DocNum { get; set; }
         public string ItemCodeCab { get; set; }
         public string ItemNameCab { get; set; }

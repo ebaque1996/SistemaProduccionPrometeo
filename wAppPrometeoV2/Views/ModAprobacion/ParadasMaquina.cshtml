@@ -1,0 +1,184 @@
+﻿@using System
+@using System.Web.Helpers
+@using Microsoft.AspNet.Identity
+
+@*@if (!Request.IsAuthenticated)
+    {
+        Response.Redirect("~/Account/Login");
+    }*@
+
+<div class="row">
+     <div class="col-md-6" style="display: flex; justify-content: flex-end">
+        <div id="loader" style="display: none;">
+            <img src="~/Content/spinner/ajax-loader.gif" />
+        </div>
+    </div>
+</div>
+
+
+
+<body>
+    <div class="content">
+        <div class="row">
+            <div class="col">
+                <div class="box box-default">
+                    <div class="box-body">
+                        <input type="button" class="btn btn-primary" id="btnNuevo" value="Nuevo" />
+                        @*<input type="button" class="btn btn-primary" id="btnGenerar" value="Grabar" />*@
+                        @*<input type="button" class="btn btn-primary" id="btnKgRep" value="Ingresar Kg Rep" />*@
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <div class="box box-default" id="boxCons">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Consultar Paradas de Máquinas </h3>
+                    </div>
+
+                    <div class="box-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="form-group">
+                                        <div class="col-md-4">
+                                            <label class="form-control no-border">Máquina:</label>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <input type="text" id="txtSelectMaquina" />
+                                            <input type="text" id="txtMaquina" name="txtMaquina" value="" hidden />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="form-group">
+                                        <div class="col-md-4">
+                                            <label class="form-control no-border">OF SAP / Artículo:</label>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <input type="text" id="txtSelectOFArt" />
+                                            <input type="text" id="txtOFArt" value="0" hidden />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="form-group">
+                                        <div class="col-md-4">
+                                        <label class="form-control no-border">Visualizar OF:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="checkbox" name="chkEstado" id="cboxCons" data-toggle="toggle"
+                                               data-on="Cerradas" data-off="Abiertas" @*checked*@ />
+                                    </div>
+                                        @*<div class="col-md-1">
+                                            <label class="form-control no-border" id="lblOFC"><input type="checkbox" id="cboxCons"></label>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-control no-border" id="lblOFC2"> Visualizar OF Cerradas</label>
+                                        </div>*@
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="box-footer">
+                        <button type="button" id="btnConsultar" class="btn btn-primary"><i class="fa fas fa-search"></i> Consultar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <div class="box box-default">
+                    <div class="box-body">
+                        @*<input type="button" class="btn btn-primary" id="btnApruebaParadaMaquina" value="Aprueba Registro(s)" />*@
+                        <button type="button" id="btnApruebaParadaMaquina" class="btn btn-primary"><i class="glyphicon glyphicon-ok"></i> Aprueba Registro(s) </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row">
+            <div class="box box-default">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Paradas de Máquina no Aprobadas </h3>
+                </div>
+
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnSelectTodo" value="Seleccionar Todo" />
+                    <input type="button" class="btn btn-primary" id="btnBorrarSelec" value="Borrar Selección" />
+
+                    <br /> <br />
+                    <div class="form-group">
+                        <div class="table-responsive">
+                            <table id="tblParadas" class="display" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Id Parada</th>
+                                        <th>Id OF/DocNum</th>
+                                        <th>Fecha Inicio</th>
+                                        <th>Fecha Fin</th>
+                                        <th>Motivo Parada</th>
+
+                                        <th>Cód Causa Parada</th>
+
+                                        <th>Desc Causa Parada</th>
+                                        <th>Tiempo Transcurrido</th>
+                                        <th>Estado</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        @* Aprobados *@
+        <div class="row">
+            <div class="box box-default">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Paradas de Máquina Aprobadas</h3>
+                </div>
+
+                <div class="box-body">
+                    <div class="form-group">
+                        <div class="table-responsive">
+                            <table id="tblParadasAprobadas" class="display" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Id Parada</th>
+                                        <th>Id OF/DocNum</th>
+                                        <th>Fecha Inicio</th>
+                                        <th>Fecha Fin</th>
+                                        <th>Motivo Parada</th>
+
+                                        <th>Cód Causa Parada</th>
+
+                                        <th>Desc Causa Parada</th>
+                                        <th>Tiempo Transcurrido</th>
+                                        @*<th>Estado</th>*@
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</body>
+
+<script src="~/Scripts/ModAprobacion/ModApruebaParadaMaquina.js"></script>

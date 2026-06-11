@@ -138,6 +138,23 @@
                         <input type="text" class="" id="txtCDsMaquina" disabled value="@Model.CDsMaquina" hidden />
                     </div>
                 </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <div class="col-md-4">
+                            <label class="form-control no-border">N° Productos:</label>
+                        </div>
+                        <div class="col-md-8">
+                            @if (@Model.NNuLiquidacion > 0)
+                            {
+                                <input type="number" class="form-control" id="txtNNuNumProd" disabled value="@Model.NNuNumProd" />
+                            }
+                            else
+                            {
+                                <input type="number" class="form-control" id="txtNNuNumProd" value="@Model.NNuNumProd" />
+                            }
+                        </div>
+                    </div>
+                </div>                
             </div>
 
             <div class="row">
@@ -233,9 +250,7 @@
     //$(document).on('click', '#SavePartialOF', function (event) {
     $('#SavePartialOF').click(function () {
         event.preventDefault()
-
-
-
+        
         var txtNNuIdOF = document.getElementById("txtNNuIdOF").value;
         var txtDocNum = document.getElementById("txtDocNum").value;
         var txtModalMaquina = document.getElementById("txtModalMaquina").value;
@@ -243,6 +258,8 @@
         var txtModalNNuCantPlanificada = document.getElementById("txtModalNNuCantPlanificada").value;
         var txtModalObservacion = document.getElementById("txtModalObservacion").value;
         var txtItemCode = document.getElementById("txtCCiArticulo").value;
+
+        var txtNNuNumProd = document.getElementById("txtNNuNumProd").value;
 
         var txtFechaIniProd = document.getElementById("txtFechaIniProd").value;
         var txtFechainprod = document.getElementById("txtFechainprod").value;
@@ -278,6 +295,7 @@
             data: {
                 NNuIdOF: txtNNuIdOF,
                 CCiMaquina: txtModalMaquina,
+                NNuNumProd: txtNNuNumProd,
                 NNuCantPlanificada: txtModalNNuCantPlanificada,
                 CTxObservacion: txtModalObservacion,
                 bAnulaOf: bAnulaOf1,
@@ -285,7 +303,16 @@
 
             }
         }).done(function (response) {
-            $('#lista_productosModal').modal('hide');
+
+            if (response.bResultado == true) {
+                toastr.success(response.strResultado, 'Plapasa - Prometeo');
+                $('#lista_productosModal').modal('hide');
+            } else {
+                toastr.error(response.strResultado, 'Plapasa - Prometeo');
+            }
+
+            //toastr.error(response.strResultado, 'Plapasa - Prometeo');
+            //$('#lista_productosModal').modal('hide');
         });
     });
 

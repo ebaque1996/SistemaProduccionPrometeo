@@ -1,0 +1,175 @@
+﻿
+@model Prometeo.TblGeDetTipoFamilia
+
+<section class="content">
+    <div class="box-body">
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                <label class="form-control no-border">Tipo Familia</label>
+
+                <input type="text" id="NNuIdTipoFamiliaEdit" value="@ViewBag.NNuIdTipoFamilia" hidden />
+                <input type="text" id="NNuSecuenciaEdit" value="@ViewBag.NNuSecuencia" hidden />
+                <input type="text" class="form-control" name="txtCDsTipoFamilia" id="txtCDsTipoFamiliaEdit" value="@ViewBag.CDsTipoFamilia" disabled />
+
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                <label class="form-control no-border">Cod Det Tipo Familia</label>
+                <input type="text" class="form-control" name="txtCCiDetTipoFamilia" value="@Model.CCiDetTipoFamilia"
+                       id="txtCCiDetTipoFamiliaEdit" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                <label class="form-control no-border">ItemCode</label>
+                <input type="text" class="form-control" id="txtItemCodeEdit" value="@Model.ItemCode"
+                       name="txtItemCodeEdit" />
+
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                <label class="form-control no-border">ItemName</label>
+                <input type="text" class="form-control" id="txtItemNameEdit" value="@Model.ItemName"
+                       name="txtItemNameEdit" />
+
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group col-lg-2">
+                <label class="control-label">Estado:</label>
+            </div>
+            <div class="form-group col-lg-1">
+
+                @if (@Model.CCeDetTipoFamilia == "A")
+                {
+                    <input type="checkbox" name="chkEstadoEdit" checked data-toggle="toggle" data-on="Activo" data-off="Inactivo" id="chkEstadoModal">
+                }
+                else
+                {
+                    <input type="checkbox" name="chkEstadoEdit" data-toggle="toggle" data-on="Activo" data-off="Inactivo" id="chkEstadoModal">
+                }
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary"
+            id="SaveDetTipoFmlaEdit"
+            style="font-size:30px;">
+        <i class="fa fa-save"> </i>
+    </button>
+    <button type="button" class="btn btn-danger pull-right"
+            data-dismiss="modal"
+            style="font-size:30px;">
+        <i class="fa fa-close"></i>
+    </button>
+</div>
+
+<script>
+    $('#SaveDetTipoFmlaEdit').on('click', function () {
+
+        var NNuIdTipoFamilia = document.getElementById("NNuIdTipoFamiliaEdit").value;
+        var NNuSecuencia = document.getElementById("NNuSecuenciaEdit").value;
+        var CCiDetTipoFamilia = document.getElementById("txtCCiDetTipoFamiliaEdit").value;
+        var ItemCode = document.getElementById("txtItemCodeEdit").value;
+        var ItemName = document.getElementById("txtItemNameEdit").value;
+        var CCeDetTipoFamilia = "";
+
+        if (CCiDetTipoFamilia === "") {
+            swal(
+                'Error',
+                "Ingrese Código de Detalle",
+                'error'
+            );
+            return;
+        }
+
+        if (ItemCode === "") {
+            swal(
+                'Error',
+                "Ingrese ItemCode",
+                'error'
+            );
+            return;
+        }
+
+        if (ItemName === "") {
+            swal(
+                'Error',
+                "Ingrese ItemName",
+                'error'
+            );
+            return;
+        }
+
+        if (document.getElementById('chkEstadoModal').checked) {
+            CCeDetTipoFamilia = "A";
+        } else {
+            CCeDetTipoFamilia = "N";
+        }
+
+        var model = {
+            NNuIdTipoFamilia: NNuIdTipoFamilia,
+            NNuSecuencia: NNuSecuencia,
+            CCiDetTipoFamilia: CCiDetTipoFamilia,
+            ItemCode: ItemCode,
+            ItemName: ItemName,
+            CCeDetTipoFamilia: CCeDetTipoFamilia,
+            CTpRegistro: "U"
+        }
+
+        var previousWindowKeyDown = window.onkeydown;
+
+        swal({
+            title: "Detalle de Tipo de Familia ",
+            text: "¿Está Seguro de Grabar este Registro?",
+            type: "info",
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true
+        }, function (isConfirm) {
+            window.onkeydown = previousWindowKeyDown;
+            if (isConfirm) {
+                $.ajax({
+                    url: "/TipoFamilia/GrabaRegistroDetTipoFamilia",
+                    type: "POST",
+                    //data: model,
+                    data: JSON.stringify(model),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.bResultado === false) {
+                            swal(
+                                'error',
+                                data.Message,
+                                'error'
+                            );
+                            return;
+                        }
+
+                        $('#EditDetTipoFamilia').modal('hide');
+                        GeneraDetConsulta(NNuIdTipoFamilia);
+
+                        swal(
+                            'Exito!',
+                            data.Message,
+                            'success'
+                        );
+                    }
+                });
+            }
+        });
+
+    });
+
+</script>

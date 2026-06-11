@@ -39,31 +39,19 @@
             <label class="form-control no-border">Afectación Mtvo Parada</label>
             <input type="text" id="txtCTpDetAfectaMotivo" value="@Model.CTpDetAfectaMotivo" hidden />
 
+            <div class="custom-control custom-radio">
+                <input type="radio" id="optAfectaMaquina" value="MAQ" name="optCTpDetAfectaMotivo">
+                <label class="custom-control-label" for="optCTpfectaMotivo"> Máquina </label>
+            </div>
+            <div class="custom-control custom-radio">
+                <input type="radio" id="optAfectaMolde" name="optCTpDetAfectaMotivo" value="MOL">
+                <label class="custom-control-label" for="optCTpfectaMotivo">Molde</label>
+            </div>
+            <div class="custom-control custom-radio">
+                <input type="radio" id="optAfectaMolde" name="optCTpDetAfectaMotivo" value="MAQ|MOL">
+                <label class="custom-control-label" for="optCTpfectaMotivo">Máquina/Molde</label>
+            </div>
 
-            @if (Model.CTpDetAfectaMotivo == "MAQ")
-            {
-                Console.WriteLine(Model.CTpDetAfectaMotivo);
-
-                <div class="custom-control custom-radio">
-                    <input type="radio" id="optAfectaMaquina" value="MAQ" name="optCTpDetAfectaMotivo">
-                    <label class="custom-control-label" for="optCTpfectaMotivo"> Máquina </label>
-                </div>
-                <div class="custom-control custom-radio">
-                    <input type="radio" id="optAfectaMolde" name="optCTpDetAfectaMotivo" value="MOL">
-                    <label class="custom-control-label" for="optCTpfectaMotivo">Molde</label>
-                </div>
-            }
-            else
-            { <div class="custom-control custom-radio">
-                    <input type="radio" id="optAfectaMaquina" value="MAQ" name="optCTpDetAfectaMotivo">
-                    <label class="custom-control-label" for="optCTpfectaMotivo"> Máquina </label>
-                </div>
-                <div class="custom-control custom-radio">
-                    <input type="radio" id="optAfectaMolde" name="optCTpDetAfectaMotivo" value="MOL">
-                    <label class="custom-control-label" for="optCTpfectaMotivo">Molde</label>
-                </div>
-
-            }
         </div>
         <div class="form-group">
             <label class="control-label">Estado </label>
@@ -105,8 +93,11 @@
         if (txtCTpDetAfectaMotivo == "MAQ") {
             $('input[name="optCTpDetAfectaMotivo"][value="MAQ"]').prop('checked', true);
         }
-        else {
+        else if (txtCTpDetAfectaMotivo == "MOL") {
             $('input[name="optCTpDetAfectaMotivo"][value="MOL"]').prop('checked', true);
+        }
+        else {
+            $('input[name="optCTpDetAfectaMotivo"][value="MAQ|MOL"]').prop('checked', true);
         }
 
         if (txtCCeDetMotivoParada == "A") {

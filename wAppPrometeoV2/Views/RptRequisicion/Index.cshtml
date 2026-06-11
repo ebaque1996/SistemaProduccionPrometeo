@@ -1,7 +1,7 @@
 ﻿@*@using System
     @using System.Web.Helpers
-    @model IEnumerable<Prometeo.TblProDetOrdenFabricacion>
-    @using Microsoft.AspNet.Identity;*@
+    @model IEnumerable<Prometeo.TblProDetOrdenFabricacion>*@
+@using Microsoft.AspNet.Identity;
 
 @if (!Request.IsAuthenticated)
 {
@@ -97,8 +97,8 @@
                             </i> <label> Vista Previa </label>
                         </a>
                     </div>
-                </div>               
-                
+                </div>
+
             </div>
         </div>
     </div>
@@ -186,7 +186,7 @@
         //    //else {
         //    //if (sEstados == "") { sEstados = sEstados + e.val; }
         //    //else { sEstados = sEstados + ',' + e.val; }
-            
+
         //    //}
 
         //    //if (sEstados == "") { sEstados = sEstados + "'" + e.val + "'"; }

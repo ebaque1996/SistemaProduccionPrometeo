@@ -3,13 +3,16 @@
 @using Microsoft.AspNet.Identity
 
 @if (!Request.IsAuthenticated)
-    {
-        Response.Redirect("~/Account/Login");
-    }
+{
+    Response.Redirect("~/Account/Login");
+}
 
 <script src="~/Scripts/GeneraLiquidacionSAP.js"></script>
 <h2> Generar Liquidaciones </h2>
 <p> Este proceso actualiza orden de fabricación y genera Emisión y Recibo de Producción</p>
+<p> P: Pendiente. </p>
+<p> NA: No Aplica. </p>
+<p> <i class="fa fas fa-check" aria-hidden="true" style="color:green"></i> : Enviado. </p>
 
 <div class="content">
     <div class="row">
@@ -31,7 +34,12 @@
                                        <th>Peso Neto ST </th>
                                        <th>Peso Bruto Real - Buenas </th>
                                        <th>% Variacion</th>
-                                       <th></th>
+
+                                       <th>Estado EP</th>
+                                       <th>Estado RP</th>
+
+                                       @*<th></th>
+        <th></th>*@
                                    </tr>
                                </thead>
                            </table>
@@ -47,3 +55,40 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="lista_productosModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title"> Detalle de Requisiciones y Recibos</h4>
+            </div>
+            <div class="modal-body table-placeholder2"></div>
+        </div>
+    </div>
+</div>
+
+@*<script>
+    $('#tblDetLiquidacionSAP').DataTable({}).on('click', '.btnShowInfoReq', function () {
+        var table = $('#tblDetLiquidacionSAP').DataTable();
+        var data = table.row($(this).parents('tr')).data();
+
+        $.ajax({
+            type: 'GET',
+            url: "/Liquidacion/GetInfoSaldos",
+            //data: { NNuIdLiquidacion: data.NNuIdLiquidacion },
+            data: { NNuIdOF: data.NNuIdOF },
+            dataType: 'html',
+
+        }).done(function (response) {
+            $('.table-placeholder2').html(response);
+            $('#lista_productosModal').modal('show');
+
+        }
+        ).fail(function () {
+            alert("error");
+        });
+    });
+</script>*@

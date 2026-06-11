@@ -242,7 +242,7 @@ namespace wAppPrometeoV2.Controllers
         public JsonResult GetMolde()
         {
             List<SelectListItem> lstProdPadre = Globals.GetSelectMolde();
-           
+
 
             var FatherItem = (from maq in lstProdPadre
                               select new { id = maq.Value, text = maq.Text }
@@ -253,7 +253,7 @@ namespace wAppPrometeoV2.Controllers
 
             return Json(new { items = FatherItem }, JsonRequestBehavior.AllowGet);
         }
-      
+
         [HttpGet]
         public ActionResult ExportaDataMaquina()
         {

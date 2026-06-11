@@ -1,0 +1,145 @@
+﻿
+@using System
+@using System.Web.Helpers
+@using Microsoft.AspNet.Identity
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+<div class="row">
+    <div class="col-md-6" style="display: flex; justify-content: flex-end">
+        <div id="loader" style="display: none;">
+            <img src="~/Content/spinner/ajax-loader.gif" />
+        </div>
+    </div>
+</div>
+
+
+
+<body>
+    <div class="content">
+        <div class="row">
+            <div class="col">
+                <div class="box box-default">
+                    <div class="box-body">
+                        <input type="button" class="btn btn-primary" id="btnNuevo" value="Nuevo" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <div class="box box-default" id="boxCons">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Consultar Paradas de Máquinas </h3>
+                    </div>
+
+                    <div class="box-body">
+                        <div class="row">
+                            <div class="col-md-10">
+                                <div class="col-md-2">
+                                    <label class="form-control no-border">Rango de Fecha</label>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <div class='input-group date'>
+                                            <input type='text' name="daterange" id='txtDFxRangeFilter'
+                                                   class="form-control" autocomplete="off" />
+                                            <span class="input-group-addon">
+                                                <span class="glyphicon glyphicon-calendar"></span>
+                                            </span>
+                                            <input type="text" id="txtFechaInicio" placeholder="Fecha Inicio" hidden />
+                                            <input type="text" id="txtFechaFin" placeholder="Fecha Fin" hidden />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        @*<div class="row">
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="form-group">
+                                        <div class="col-md-4">
+                                            <label class="form-control no-border">Fecha Inicio:</label>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <input type="date" class="form-control" id="txtFechaInicio" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="form-group">
+                                        <div class="col-md-4">
+                                            <label class="form-control no-border">Fecha Fin:</label>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <input type="date" class="form-control" id="txtFechaFin" />
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>*@
+                    </div>
+                    <div class="box-footer">
+                        <button type="button" id="btnConsultar" class="btn btn-primary"><i class="fa fas fa-search"></i> Consultar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="box box-default">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Paradas de Máquina </h3>
+                </div>
+
+                <div class="box-body">
+                    @*<input type="button" class="btn btn-primary" id="btnSelectTodo" value="Seleccionar Todo" />
+                    <input type="button" class="btn btn-primary" id="btnBorrarSelec" value="Borrar Selección" />*@
+                    
+                    <a id="btnExportExcel" hidden >
+                        <i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:24px"> </i>
+                        <label> xlsx </label>
+                    </a>
+
+                    <br /> <br />
+                    <div class="form-group">
+                        <div class="table-responsive">
+                            <table id="tblParadaMaquina" class="display" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Id OF</th>
+                                        <th>DocNum</th>
+
+                                        <th>CCiDetTurno</th>
+                                        <th>Turno</th>
+
+                                        <th>Máquina</th>
+                                        <th>Motivo Parada</th>
+                                        <th>Cód Causa Parada</th>
+                                        <th>Desc Causa Parada</th>
+                                        <th>Hora Inicio</th>
+                                        <th>Hora Fin</th>
+                                        <th>Tiempo Transcurrido</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</body>
+
+<script src="~/Content/date.format.js"></script>
+<script src="~/Scripts/Consultas/DetParadaMaquina.js"></script>
+@*<script src="~/Scripts/Consulta.js"></script>*@

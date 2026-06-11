@@ -1,0 +1,154 @@
+﻿
+<section class="content">
+    <div class="box-body">
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                <label class="form-control no-border">Tipo Familia</label>
+
+                <input type="text" id="NNuIdTipoFamiliaAdd" value="@ViewBag.NNuIdTipoFamilia" hidden />
+                <input type="text" class="form-control" name="txtCDsTipoFamilia" id="txtCDsTipoFamiliaAdd" value="@ViewBag.CDsTipoFamilia" disabled />
+
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                <label class="form-control no-border">Cod Det Tipo Familia</label>
+                <input type="text" class="form-control" name="txtCCiDetTipoFamilia"
+                       id="txtCCiDetTipoFamiliaAdd" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                <label class="form-control no-border">ItemCode</label>
+                <input type="text" class="form-control" id="txtItemCodeAdd"
+                       name="txtItemCodeAdd" />
+
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                <label class="form-control no-border">ItemName</label>
+                <input type="text" class="form-control" id="txtItemNameAdd"
+                       name="txtItemNameAdd" />
+
+            </div>
+        </div>
+
+
+
+    </div>
+
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary"
+                id="SaveDetTipoFmla"
+                style="font-size:30px;">
+            <i class="fa fa-save"> </i>
+        </button>
+        <button type="button" class="btn btn-danger pull-right"
+                data-dismiss="modal"
+                style="font-size:30px;">
+            <i class="fa fa-close"></i>
+        </button>
+    </div>
+
+
+</section>
+
+<script>
+    $('#SaveDetTipoFmla').on('click', function () {
+
+        var NNuIdTipoFamilia = document.getElementById("NNuIdTipoFamiliaAdd").value;
+        var CCiDetTipoFamilia = document.getElementById("txtCCiDetTipoFamiliaAdd").value;
+        var ItemCode = document.getElementById("txtItemCodeAdd").value;
+        var ItemName = document.getElementById("txtItemNameAdd").value;
+        
+
+        if (CCiDetTipoFamilia === "") {
+            swal(
+                'Error',
+                "Ingrese Código de Detalle",
+                'error'
+            );
+            return;
+        }
+        
+        if (ItemCode === "") {
+            swal(
+                'Error',
+                "Ingrese ItemCode",
+                'error'
+            );
+            return;
+        }
+
+        if (ItemName === "") {
+            swal(
+                'Error',
+                "Ingrese ItemName",
+                'error'
+            );
+            return;
+        }
+
+        
+
+        var model = {
+            NNuIdTipoFamilia: NNuIdTipoFamilia,
+            NNuSecuencia: 0,
+            CCiDetTipoFamilia: CCiDetTipoFamilia,
+            ItemCode: ItemCode,
+            ItemName: ItemName,
+            CCeDetTipoFamilia: "A",
+            CTpRegistro: "I"
+        }
+
+        var previousWindowKeyDown = window.onkeydown;
+
+        swal({
+            title: "Detalle de Tipo de Familia ",
+            text: "¿Está Seguro de Grabar este Registro?",
+            type: "info",
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true
+        }, function (isConfirm) {
+            window.onkeydown = previousWindowKeyDown;
+            if (isConfirm) {
+                $.ajax({
+                    url: "/TipoFamilia/GrabaRegistroDetTipoFamilia",
+                    type: "POST",
+                    //data: model,
+                    data: JSON.stringify(model),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.bResultado === false) {
+                            Swal.fire(
+                                'error',
+                                data.Message,
+                                'error'
+                            );
+                            return;
+                        }
+
+                        $('#AddDetTipoFamilia').modal('hide');
+                        GeneraDetConsulta(NNuIdTipoFamilia);
+
+                        swal(
+                            'Exito!',
+                            data.Message,
+                            'success'
+                        );
+                    }
+                });
+            }
+        });
+        
+    });
+    
+</script>

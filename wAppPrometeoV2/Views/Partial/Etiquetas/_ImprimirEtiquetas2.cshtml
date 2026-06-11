@@ -1,0 +1,266 @@
+﻿
+<div class="modal-content">
+
+    <div class="form-group">
+        <label class="control-label">Desde:</label>
+        <input id="txtDesdeEt" class="form-control decimal" value="" autocomplete="off" />
+    </div>
+
+    <div class="form-group">
+        <label class="control-label">Hasta:</label>
+        <input id="txtHastaEt" class="form-control decimal" value="" autocomplete="off" />
+    </div>
+
+    <div class="form-group">
+        <label for="CCiMotivoScrap" class="form-control no-border">Parametros:</label>
+        @Html.DropDownList("IdParametros", (List<SelectListItem>)ViewBag.listarParametros, null, new { @class = "form-control" })
+    </div>
+
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary"
+            id="SaveDetParametros"
+            style="font-size:30px;">
+        <i class="fa fa-print"> </i>
+    </button>
+    <button type="button" id="btnCerrarModalEtiqueta" class="btn btn-danger pull-right"
+            data-dismiss="modal"
+            style="font-size:30px;">
+        <i class="fa fa-close"></i>
+    </button>
+</div>
+
+
+
+<script type="text/javascript">
+
+    $('.decimalPar').inputmask({ 'alias': 'decimal', rightAlign: false, 'groupSeparator': ',', 'autoGroup': true });
+
+    $(document).on('click', '#SaveDetParametros', function (event) {
+        var txtDesde = document.getElementById("txtDesdeEt").value;
+        var txtHasta = document.getElementById("txtHastaEt").value;
+        var NNuIdRecibo = document.getElementById('txtTipoRec').value;
+        var NNuIdOF = document.getElementById('txtOFArt').value;
+        var cantidad = document.getElementById('txNBultos').value;
+        var apilamiento = document.getElementById('txtNNuApilamiento').value;
+        var IdParametros = $("#IdParametros").val();
+
+        if (txtDesde === "") {
+            swal("error", "Ingrese Valor Inicial", "error");
+            return;
+        }
+
+        if (txtHasta === "") {
+            swal("error", "Ingrese Valor Final", "error");
+            return;
+        }
+
+        if (IdParametros === "") {
+            swal("error", "Seleccione Parametros", "error");
+            return;
+        }
+
+        if (Number(txtDesde) > Number(txtHasta)) {
+            swal("error", "Valor inicial no puede ser mayor al valor final", "error");
+            return;
+        }
+
+        if (Number(txtDesde) <= 0 || Number(txtHasta) <= 0) {
+            swal("error", "Ingrese un valor mayor a 0", "error");
+            return;
+        }
+
+        var table1 = $('#tblDetEtiquetas').DataTable();
+        var data = table1.rows().data().toArray();
+
+        for (var i = 0; i < data.length; i++) {
+            table1.row(i).nodes().to$().addClass('selected');
+        }
+
+        var dataSelected = table1.rows(".selected").data().toArray();
+        var nuevoDetalle = dataSelected.slice(txtDesde - 1, txtHasta);
+
+        if (dataSelected.length == 0) {
+            swal("Cancelled", "No existen registros seleccionados", "error");
+            return;
+        }
+
+        if (dataSelected.length < txtDesde) {
+            swal("Cancelled", "Valor inicial supera el máximo de registros en la tabla", "error");
+            return;
+        }
+
+        if (dataSelected.length < txtHasta) {
+            swal("Cancelled", "Valor final supera el máximo de registros en la tabla", "error");
+            return;
+        }
+
+        if (nuevoDetalle.length <= 1000) {
+            newData = new Array();
+            $.each(nuevoDetalle, function (index, value) {
+                var rp = {};
+                rp.NNuIdOF = value.NNuIdOF;
+                rp.DocNum = value.DocNum;
+                rp.NNuIdRecibo = value.NNuIdRecibo;
+                rp.NNuSecImpreso = value.NNuSecImpreso;
+                rp.NNuIdEtiquetaProduccion = value.NNuIdEtiquetaProduccion;
+                rp.NNuSecuencia = value.NNuSecuencia;
+                rp.CSnImpreso = value.CSnImpreso;
+                rp.NNuPeso = value.NNuPeso;
+                rp.NNuPesoBruto = value.NNuPesoBruto;
+                rp.NNuPesoSt = value.NNuPesoSt;
+                rp.NNuCicloST = value.NNuCicloST;
+                rp.NNuCiclo = value.NNuCiclo;
+                rp.ItemCode = value.ItemCode;
+                rp.ItemName = value.ItemName;
+                rp.CDsMaquinista = value.CDsMaquinista;
+                rp.NNuApilamiento = value.NNuApilamiento;
+                rp.NNuCantidadPlanificada = value.NNuCantEtiqPlanificada;
+                rp.NNuBultos = value.NNuBultos;
+                rp.NNuUnidadesBuenas = value.NNuUnidadesBuenas;
+                rp.NNuCantidadEtiqueta = value.NNuCantidadEtiqueta;
+                rp.CCiModTurno = value.CCiModTurno;
+                rp.DFxRegistro = moment(value.DFxRegistro).format('DD-MM-YYYY');
+                rp.DFxFechaProduccion = moment(value.DFxFechaProduccion).format('DD-MM-YYYY');
+                rp.CCiMaquina = value.CCiMaquina;
+                rp.NNuCantPlanificada = value.NNuCantPlanificada;
+                rp.NNuUnidadesBultos = value.NNuUnidadesBultos;
+                newData.push(rp);
+            });
+
+            var myJsonData = {
+                parametroEtiquetas: newData,
+                NNuIdOF: NNuIdOF,
+                NNuIdRecibo: NNuIdRecibo,
+                cantidad: cantidad,
+                NNuCiclo: newData[0].NNuCiclo,
+                NNuApilamiento: apilamiento,
+                Desde: txtDesde,
+                Hasta: txtHasta,
+                IdParametros: IdParametros,
+            };
+
+            for (var i = 0; i < newData.length; i++) {
+                if (newData[i].NNuSecImpreso >= 3) {
+                    swal("Error", "Etiqueta Nª: " + newData[i].NNuSecuencia + " ya se ha impreso!!!", "error");
+                    return;
+                }
+            }
+
+            swal({
+                title: "Imprimir Etiquetas de Producción",
+                text: "¿Está seguro de imprimir desde linea: " + txtDesde + ", hasta linea: " + txtHasta + "?",
+                type: "info",
+                showCancelButton: true,
+                closeOnConfirm: false,
+                showLoaderOnConfirm: true,
+            }, function (isConfirm) {
+                if (isConfirm) {
+                    $.ajax({
+                        type: "POST",
+                        url: "/Etiquetas/ImprimirEtiquetas",
+                        data: JSON.stringify(myJsonData),
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        error: function (xhr, result, status) {
+                            alert('pilas ' + xhr.statusText + ' ' + xhr.responseText + ' ' + xhr.status);
+                            console.log(xhr.statusText);
+                            console.log(xhr.responseText);
+                            console.log(xhr.status);
+                        }
+                    }).done(function (result) {
+                        if (!result.bResultado) {
+                            swal("Error", result.strResult, "error");
+                        }
+                        else {
+                            $("#btnGenerar").hide();
+                            $("#txtBultos").prop('disabled', true);
+                            $('#btnCerrarModalEtiqueta').click();
+
+                            var table1 = $('#tblDetEtiquetas').DataTable();
+                            table1.rows().deselect();
+
+                            ConsultaDatosEtiquetas(NNuIdRecibo, NNuIdOF);
+                            swal("success", result.strResult, "success");
+                        }
+                    });
+                }
+            });
+        }
+    });
+
+    function ConsultaDatosEtiquetas(NNuIdRecibo, NNuIdOF) {
+        $.ajax({
+            url: "/Etiquetas/ConsultaEtiquetasProd",
+            type: "GET",
+            dataType: "json",
+            data: { NNuIdRecibo: NNuIdRecibo, NNuIdOF: NNuIdOF },
+            success: function (data) {
+                $("#btnConsultar").prop('disabled', true);
+                $('#txtSelectOFArt, #txtSelectRecibo').select2('disable');
+                CargaDatos(data.listaEtiquetas);
+            }
+        });
+    }
+
+    function CargaDatos(detParametros) {
+
+        $('#tblDetEtiquetas').DataTable().destroy();
+        $('#tblDetEtiquetas').DataTable({
+            "order": [[14, "asc"]],
+            orderable: false,
+            retrieve: true,
+            searching: true,
+            fixedColumns: true,
+            paging: true,
+            select: { style: 'multi', selector: 'td:first-child' },
+            "data": detParametros,
+            "buttons": [
+                'selectAll',
+                'selectNone'
+            ],
+            language: {
+                buttons: {
+                    selectAll: "Select all items",
+                    selectNone: "Select none"
+                }
+            },
+            "columns": [
+                //Columnas ocultas
+                { "data": "NNuIdEtiquetaProduccion", "className": 'NNuIdEtiquetaProduccion', "title": "NNuIdEtiquetaProduccion", "width": "5%", "visible": false },
+                { "data": "DocNum", "className": 'DocNum', "title": "DocNum", "width": "5%", "visible": false },
+                { "data": "ItemCode", "className": 'ItemCode', "title": "ItemCode", "width": "5%", "visible": false },
+                { "data": "ItemName", "className": 'ItemName', "title": "ItemName", "width": "5%", "visible": false },
+                { "data": "CDsDetModeloTurno", "className": 'CDsDetModeloTurno', "title": "CDsDetModeloTurno", "width": "5%", "visible": false },
+                { "data": "CDsMaquinista", "className": 'CDsMaquinista', "title": "CDsMaquinista", "width": "5%", "visible": false },
+                { "data": "NNuIdRecibo", "className": 'NNuIdRecibo', "title": "NNuIdRecibo", "width": "5%", "visible": false },
+                { "data": "NNuApilamiento", "className": 'NNuApilamiento', "title": "NNuApilamiento", "width": "5%", "visible": false },
+                { "data": "NNuIdRecibo", "className": 'NNuIdRecibo', "title": "NNuIdRecibo", "width": "5%", "visible": false },
+                { "data": "NNuUnidadesBuenas", "className": 'NNuUnidadesBuenas', "title": "NNuUnidadesBuenas", "width": "5%", "visible": false },
+                {
+                    "data": "DFxRegistro", "className": 'DFxRegistro', "title": "DFxRegistro", "orderable": false, "visible": false,
+                    "render": function (data, type, row) {
+                        return moment(row.DFxRegistro).format('DD-MM-YYYY');
+                    }
+                },
+                { "data": "NNuBultos", "className": 'NNuBultos', "title": "NNuBultos", "width": "5%", "visible": false },
+                { "data": "DFxFechaProduccion", "className": 'DFxFechaProduccion', "title": "DFxFechaProduccion", "width": "5%", "visible": false },
+                { "data": "CCiModTurno", "className": 'CCiModTurno', "title": "CCiModTurno", "width": "5%", "visible": false },
+
+                //Solo mostramos estas columnas
+                { "data": "NNuSecuencia", "className": 'text-center', "title": "Nª", "width": "5%" },
+                { "data": "CSnImpreso", "className": 'text-center', "title": "Impreso", "width": "5%" },
+                { "data": "NNuSecImpreso", "className": 'text-center', "title": "Sec Imp", "width": "10%" },
+                { "data": "NNuCantEtiqPlanificada", "className": 'text-center', "title": "Cant Etiq Plan", "width": "20%" },
+                { "data": "NNuPeso", "className": 'text-center', "title": "Peso" },
+                { "data": "NNuPesoSt", "className": 'text-center', "title": "Peso St", "width": "10%", "visible": true },
+                { "data": "NNuCiclo", "className": 'text-center', "title": "Ciclo" },
+                { "data": "NNuCicloST", "className": 'text-center', "title": "Ciclo St", "width": "10%", "visible": true },
+                { "data": "NNuUnidadesBultos", "className": 'text-center', "title": "U Bultos", "width": "10%", "visible": true },
+            ]
+        });
+    }
+
+</script>
+

@@ -9,6 +9,11 @@ using Microsoft.Owin.Security;
 using wAppPrometeoV2.Models;
 using Prometeo;
 using System.Collections.Generic;
+using System.IO;
+using System.Data;
+using wAppPrometeoV2.Clases;
+using System.Data.SqlClient;
+using System.Configuration;
 
 namespace wAppPrometeoV2.Controllers
 {
@@ -17,10 +22,211 @@ namespace wAppPrometeoV2.Controllers
     {
         private ApplicationSignInManager _signInManager;
         private ApplicationUserManager _userManager;
+        private Prometeo.PrometeoAdminEntities dbAdmin = new Prometeo.PrometeoAdminEntities();
+        private PrometeoEntities dbPrometeo = new PrometeoEntities();
+        
+        public ManageController() { }
 
-        public ManageController()
+        private void ConnectSQL(string strBase)
         {
+            if (string.IsNullOrEmpty(strBase)) { strBase = "Prometeo"; }
+
+            GlobalSQL.InitializeSQL(strBase);
         }
+
+        private bool EliminarArchivo(string path)
+        {
+            try
+            {
+                if (System.IO.File.Exists(path))
+                    System.IO.File.Delete(path);
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.Write(ex.Message);
+                return false;
+            }
+        }
+
+        [HttpPost]
+        public ActionResult SubirArchivoFirma( HttpPostedFileBase file)
+        {
+            int iNNuPosicion = 0;
+            int iNNuArchivo = 0;
+            string CCiDocumento = Request.Cookies["CCiDocumento"].Value;
+            // string CCiDocumento = Request.Cookies["CCiDocumento_Firma"].Value;
+
+            if (file != null && file.ContentLength > 0)
+            {
+              
+                // Extraemos el contenido en Bytes del archivo subido.
+                var _contenido = new byte[file.ContentLength];
+                file.InputStream.Read(_contenido, 0, file.ContentLength);
+
+
+                // Separamos el Nombre del archivo de la Extensión.
+                int indiceDelUltimoPunto = file.FileName.LastIndexOf('.');
+                string _nombre = file.FileName.Substring(0, indiceDelUltimoPunto);
+                string _extension = file.FileName.Substring(indiceDelUltimoPunto + 1,
+                                    file.FileName.Length - indiceDelUltimoPunto - 1);
+
+                string sNombreArchivo = string.Concat(_nombre, ".", _extension);
+
+
+                var archivo = (from deta in dbPrometeo.TblGeArchivo
+                               where deta.CCiOpcion == "PROD"
+                               //  && deta.CCtArchivo == "I"
+                               && deta.CCiReferencia1 == "SIGN"
+                               && deta.CCiReferencia2 == CCiDocumento
+                               select deta).ToList();
+
+                string CDsSubRutaArchivo = @"\\10.72.20.212\Imagenes\Firmas\PLAN_PROD\";
+                string CDsNombreArchivo = string.Empty;
+                string CDsExtensionArchivo = string.Empty; 
+
+                string strConnSQL = string.Empty;
+                strConnSQL = ConfigurationManager.ConnectionStrings["Prometeo"].ConnectionString;
+
+
+                if (archivo.Count() == 0 || archivo == null)
+                {
+                    string Message = "";
+                    int Error = 0;
+
+
+                    List<TblGeArchivo> archivos = new List<TblGeArchivo>();
+
+                    archivo = (from deta in dbPrometeo.TblGeArchivo
+                               where deta.CCiOpcion == "PROD"
+                               && deta.CCiReferencia1 == CCiDocumento
+                               && deta.CCiReferencia2 == "SIGN"
+                               select deta).ToList();
+
+
+                    if (archivo.Count() != 0)
+                    {
+                        Json(new
+                        {
+                            Error= 1001,
+                            Message = "Error, ya existe el registro de firma."
+                        }, JsonRequestBehavior.AllowGet);
+                    }
+
+                    
+
+                    /* Grabo y consulto los archivos guardados */
+                    archivo = GlobalSQL.GEN_ARCHIVO_GRABA(file, "PROD", "I", CCiDocumento, "SIGN", "", 0, 0, 0, 1, "", CDsSubRutaArchivo, _extension);
+
+                    if (archivo.Count() > 0)
+                    {
+                        return Json(new
+                        {
+                            Error,
+                            Message,
+                            CDsSubRutaArchivo,
+                            CDsNombreArchivo,
+                            CDsExtensionArchivo,
+                            
+                        }, JsonRequestBehavior.AllowGet);
+                    }
+                    else
+                    {
+                        Json(new
+                        {
+                            Error,
+                            Message = "Error: " + Message
+                        }, JsonRequestBehavior.AllowGet);
+
+                    }
+
+
+                    //using (var con = new SqlConnection(strConnSQL))
+                    //{
+                    //    con.Open();
+
+                    //    string sQuery = string.Empty;
+                    //    sQuery = string.Concat(sQuery, " Declare @CodError int ", Environment.NewLine);
+                    //    sQuery = string.Concat(sQuery, " Declare @DscError varchar(254) ", Environment.NewLine);
+                    //    sQuery = string.Concat(sQuery, "exec sppGeGrabaArchivo");
+                    //    sQuery = string.Concat(sQuery, "  ");
+                    //    sQuery = string.Concat(sQuery, " @CCiOpcion = 'PROD' ", Environment.NewLine);
+                    //    sQuery = string.Concat(sQuery, ",@CCtArchivo = 'I' ", Environment.NewLine);
+                    //    sQuery = string.Concat(sQuery, ",@CCiReferencia1 = '", CCiDocumento, "'", Environment.NewLine);
+                    //    sQuery = string.Concat(sQuery, ",@CCiReferencia2 = 'SIGN' ", Environment.NewLine);
+                    //    sQuery = string.Concat(sQuery, ",@CCiReferencia3 = '' ", Environment.NewLine);
+                    //    sQuery = string.Concat(sQuery, ",@NNuReferencia1 = 0", Environment.NewLine);
+                    //    sQuery = string.Concat(sQuery, ",@NNuReferencia2 = 0", Environment.NewLine);
+                    //    sQuery = string.Concat(sQuery, ",@NNuReferencia3 = 0 ", Environment.NewLine);
+                    //    sQuery = string.Concat(sQuery, ",@NNuPosicion = 1 ", Environment.NewLine);
+                    //    sQuery = string.Concat(sQuery, ",@CDsSubRutaArchivo = '", CDsSubRutaArchivo, "'", Environment.NewLine);
+                    //    sQuery = string.Concat(sQuery, ",@CDsExtensionArchivo = '", _extension, "'", Environment.NewLine);
+
+                    //    sQuery = string.Concat(sQuery, " , @CodResult = @CodError OUTPUT ", Environment.NewLine);
+                    //    sQuery = string.Concat(sQuery, " , @Result = @DscError OUTPUT ", Environment.NewLine);
+
+
+
+                    //    using (SqlCommand cmd = new SqlCommand(sQuery, con))
+                    //    {
+                    //        SqlDataReader rdr = cmd.ExecuteReader();
+                    //        while (rdr.Read())
+                    //        {
+                    //            Error = Int32.Parse(rdr["CodResult"].ToString());  // .GetInt32(1);
+                    //            Message = rdr["Result"].ToString();
+                    //        }
+                    //        rdr.Close();
+                    //    }
+
+
+                    //    if (Error == 0)
+                    //    {
+                    //        archivo = (from deta in dbPrometeo.TblGeArchivo
+                    //                   where deta.CCiOpcion == "PROD"
+                    //                   && deta.CCiReferencia1 == CCiDocumento
+                    //                   && deta.CCiReferencia2 == "SIGN"
+                    //                   select deta).ToList();
+
+                    //        CDsSubRutaArchivo = archivo.FirstOrDefault().CDsSubRutaArchivo.ToString();
+                    //        CDsNombreArchivo = archivo.FirstOrDefault().CDsNombreArchivo.ToString();
+                    //        CDsExtensionArchivo = archivo.FirstOrDefault().CDsExtensionArchivo.ToString();
+
+
+
+                    //        string fileName = string.Concat(CDsNombreArchivo, ".", CDsExtensionArchivo);
+                    //        string sPathFile = string.Concat(CDsSubRutaArchivo, fileName); 
+
+                          
+                    //        System.IO.Directory.CreateDirectory(CDsSubRutaArchivo.Remove(CDsSubRutaArchivo.Length - 1));
+                    //        string fname = string.Empty;
+                    //        fname = file.FileName; 
+                    //        fname = Path.Combine(CDsSubRutaArchivo, fname);
+                    //        EliminarArchivo(fname.Replace(file.FileName, fileName));
+
+                    //        string sFileUpdate = fname.Replace(file.FileName, fileName); 
+
+                    //        file.SaveAs(sFileUpdate);
+
+                           
+                            
+                    //    }
+                        
+
+
+                    //}
+                    
+
+
+                }
+
+            }
+
+            // Redirigimos a la Acción 'Index' para mostrar
+            // Los archivos subidos al Servidor.
+            return RedirectToAction("Index");
+        }
+
 
         public ManageController(ApplicationUserManager userManager, ApplicationSignInManager signInManager)
         {

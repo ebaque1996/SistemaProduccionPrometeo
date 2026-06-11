@@ -32,7 +32,7 @@ namespace wAppPrometeoV2.Controllers
         {
 
 
-            Globals.InitializeCompany();
+            //Globals.InitializeCompany();
 
             //if(dbName != "")
             //{
@@ -428,7 +428,7 @@ namespace wAppPrometeoV2.Controllers
 
         public JsonResult GetProductoSAP(string CCiProducto)
         {
-            if (Globals.oCompany == null) { ConnectSAP(); }
+            //if (Globals.oCompany == null) { ConnectSAP(); }
             string ConnectionStrinHANA = ConfigurationManager.ConnectionStrings["Hana"].ConnectionString;
             HanaConnection conn = new HanaConnection(ConnectionStrinHANA);
             conn.Open();
@@ -441,9 +441,13 @@ namespace wAppPrometeoV2.Controllers
             sQuery = string.Concat(sQuery, "    ", '\u0022', "Code", '\u0022');
             sQuery = string.Concat(sQuery, "  , ", '\u0022', "Name", '\u0022');
             sQuery = string.Concat(sQuery, "  , ", '\u0022', "Code", '\u0022', " || ' - ' || ", '\u0022', "Name", '\u0022', " ", '\u0022', "ProdPadre", '\u0022');
-            sQuery = string.Concat(sQuery, " From ", '\u0022', Globals.CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, " From ", '\u0022', Globals.CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, " From ", '\u0022', "SBO_PLAPASA_PROD", '\u0022', ".");
             sQuery = string.Concat(sQuery, '\u0022', "@EXXCODPROD", '\u0022');
             sQuery = string.Concat(sQuery, " where 1=1");
+
+            sQuery = string.Concat(sQuery, " and ", '\u0022', "Code", '\u0022', " != ''");
+            sQuery = string.Concat(sQuery, " and ", '\u0022', "Name", '\u0022', " != ''");
 
             if (!string.IsNullOrEmpty(CCiProducto))
             {
@@ -492,7 +496,7 @@ namespace wAppPrometeoV2.Controllers
         public JsonResult BuscarArticulo(string term, int campo)
         {
 
-            if(Globals.oCompany == null) { ConnectSAP(); }
+            //if(Globals.oCompany == null) { ConnectSAP(); }
             List<Productos> productos = new List<Productos>();
 
 
@@ -507,7 +511,8 @@ namespace wAppPrometeoV2.Controllers
             sQuery = string.Concat(sQuery, "Select ");
             sQuery = string.Concat(sQuery, "    ", '\u0022', "ItemCode", '\u0022');
             sQuery = string.Concat(sQuery, "  , ", '\u0022', "ItemName", '\u0022');
-            sQuery = string.Concat(sQuery, " From ", '\u0022', Globals.CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, " From ", '\u0022', Globals.CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, " From ", '\u0022', "SBO_PLAPASA_PROD", '\u0022', ".");
             sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022');
             sQuery = string.Concat(sQuery, " where 1=1");
 
@@ -564,7 +569,7 @@ namespace wAppPrometeoV2.Controllers
         public JsonResult BuscarProducto(string term, int campo)
         {
 
-            if (Globals.oCompany == null) { ConnectSAP(); }
+            //if (Globals.oCompany == null) { ConnectSAP(); }
             List<Productos> productos = new List<Productos>();
 
 
@@ -579,7 +584,8 @@ namespace wAppPrometeoV2.Controllers
             sQuery = string.Concat(sQuery, "Select ");
             sQuery = string.Concat(sQuery, "    ", '\u0022', "ItemCode", '\u0022');
             sQuery = string.Concat(sQuery, "  , ", '\u0022', "ItemName", '\u0022');
-            sQuery = string.Concat(sQuery, " From ", '\u0022', Globals.CompanyDB, '\u0022', ".");
+            //sQuery = string.Concat(sQuery, " From ", '\u0022', Globals.CompanyDB, '\u0022', ".");
+            sQuery = string.Concat(sQuery, " From ", '\u0022', "SBO_PLAPASA_PROD", '\u0022', ".");
             sQuery = string.Concat(sQuery, '\u0022', "OITM", '\u0022');
             sQuery = string.Concat(sQuery, " where 1=1");
 

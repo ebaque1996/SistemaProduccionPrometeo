@@ -1,0 +1,200 @@
+﻿@using Microsoft.AspNet.Identity;
+<script src="~/Content/date.format.js"></script>
+
+<link href="~/Content/CircleProgressBar.css" rel="stylesheet" />
+
+
+@*@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}*@
+
+
+
+
+@*<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.3/Chart.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>*@
+
+<div class="content">
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title">Parametros de Consulta </h3>
+            </div>
+            <div class="box-body">
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="col-md-2">
+                                <label class="form-control no-border">Tipo de Consulta:</label>
+                            </div>
+                            <div class="col-md-5">
+                                <div class="form-group">
+                                    <input type="text" id="txtSelectCTpConsulta" placeholder="" />
+                                    <input type="text" id="txtCTpConsulta" hidden />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="col-md-2">
+                                <label class="form-control no-border">Buscar por:</label>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="checkbox" name="chkEstado" id="chkEstado" data-toggle="toggle"
+                                       data-on="Producto Padre" data-off="Molde" onchange="doalert(this)">
+
+                                @*<input type="checkbox" name="chkEstado" checked data-toggle="toggle"
+                                    data-on="Producto Padre" data-off="Molde" onchange="doalert(this)">*@
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="col-md-2">
+                                <label class="form-control no-border">Por Producto Padre:</label>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <input type="text" id="txtProductoPadre" placeholder="ProductoPadre" />
+                                    <input type="text" id="txtProdPadre" hidden />
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <input type="text" id="txtSelectMaquina" placeholder="Máquina" />
+                                    <input type="text" id="txtMaquina" hidden />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="col-md-2">
+                                <label class="form-control no-border">Por Molde:</label>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <input type="text" id="txtMolde" placeholder="Molde" />
+                                    <input type="text" id="txtMol" hidden />
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <input type="text" id="txtSelectMaquina2" placeholder="Máquina" />
+                                    <input type="text" id="txtMaquina2" hidden />
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <div class="col-md-2">
+                                <label class="form-control no-border">Rango de Fecha</label>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <div class='input-group date'>
+                                        <input type='text' name="daterange" id='txtDFxRangeFilter'
+                                               class="form-control" autocomplete="off" />
+                                        <span class="input-group-addon">
+                                            <span class="glyphicon glyphicon-calendar"></span>
+                                        </span>
+                                        <input type="text" id="txtFechaInicio" placeholder="Fecha Inicio" hidden />
+                                        <input type="text" id="txtFechaFin" placeholder="Fecha Fin" hidden />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <div class="box-footer">
+                <input type="button"
+                       class="btn btn-primary"
+                       id="btnBusqueda"
+                       value="Consultar" />
+            </div>
+        </div>
+
+    </div>
+
+
+
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Detalle General</h3>
+            </div>
+            <div class="box-body">
+                <div class="col-md-3 col-sm-6 col-xs-12">
+                    <div id="chartDisponibilidad">
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6 col-xs-12">
+                    <div id="chartRendimiento">
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6 col-xs-12">
+                    <div id="chartCalidad">
+                    </div>
+                </div>
+
+                <div class="col-md-3 col-sm-6 col-xs-12">
+                    <div id="chartOEE">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Detalle de Consulta</h3>
+                </div>
+                <div class="box-body">
+                    <table id="tblDetalleConsultaOEE" class="display" style="width:100%"></table>
+
+
+                    <div id="DetMaquina"></div>
+                </div>
+
+                
+
+            </div>
+        </div>
+    </div>
+
+  
+</div>
+
+
+<script src="~/Scripts/DashBoardsOEE.js"></script>
+<script>
+
+</script>

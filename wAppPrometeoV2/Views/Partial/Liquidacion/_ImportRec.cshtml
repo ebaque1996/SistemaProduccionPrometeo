@@ -51,7 +51,19 @@
                 <th>Tot a Liq</th>
             </tr>
         </thead>
+
+        <tfoot>
+            <tr>
+                <th colspan="7" style="text-align:right">Total:</th>
+                <th></th>
+                @*<th></th>
+                <th></th>
+                <th></th>*@
+            </tr>
+        </tfoot>
+
     </table>
+
 </div>
 
 
@@ -71,7 +83,8 @@
         $.ajax({
             type: "GET",
             url: "/Liquidacion/GetRecibosModal/",
-            data: { NNuIdOF: IdOf },
+            //data: { NNuIdOF: IdOf },
+            data: { NNuIdOF: IdOf, NNuIdLiq: $("#txtIdLiq2").val() },
             dataType: "json",
             success: function (dataRec) {
 
@@ -79,6 +92,7 @@
                 $("#lblItemNameModRec").text(dataRec.ItemName);
 
                 $('#tblModRec').DataTable({
+                    "order": [[0, "desc"]],
                     orderable: false,
                     paging: false,
                     "data": dataRec.tblLiqUni,
@@ -98,6 +112,42 @@
                         { "data": "NNuUniLiq", "className": 'NNuUniLiq', "title": "Unid Liq", "orderable": false },
                         { "data": "NNuTotal", "className": 'NNuTotal', "title": "Tot a Liq", "orderable": false },
                     ],
+
+                    "footerCallback": function (row, data, start, end, display) {
+                        var api = this.api(), data;
+
+                        // Remove the formatting to get integer data for summation
+                        var intVal = function (i) {
+                            return typeof i === 'string' ?
+                                i.replace(/[\$,]/g, '') * 1 :
+                                typeof i === 'number' ?
+                                    i : 0;
+                        };
+
+                        // Total over all pages
+                        totalCantLiq = api.column(7).data().reduce(function (a, b) {
+                            return intVal(a) + intVal(b);
+                        }, 0);
+
+                        // Update footer
+                        $(api.column(7).footer()).html((totalCantLiq).toFixed(2));
+
+                        //// Total over all pages
+                        //totalKgLiq = api.column(4).data().reduce(function (a, b) {
+                        //    return intVal(a) + intVal(b);
+                        //}, 0);
+
+                        //// Update footer
+                        //$(api.column(4).footer()).html((totalKgLiq).toFixed(2));
+
+                        //// Total over all pages
+                        //totalCantLiqReq = api.column(5).data().reduce(function (a, b) {
+                        //    return intVal(a) + intVal(b);
+                        //}, 0);
+
+                        //// Update footer
+                        //$(api.column(5).footer()).html((totalCantLiqReq).toFixed(2));
+                    }
 
                 });
             }
@@ -131,7 +181,8 @@
             {
                 type: 'GET',
                 url: "/Liquidacion/ImportRecLiq",
-                data: { strRec: strRec },
+                //data: { strRec: strRec },
+                data: { strRec: strRec, NNuIdLiq: $("#txtIdLiq2").val() },
                 dataType: 'json',
             }).done(function (data) {
 
@@ -150,12 +201,15 @@
 
                         "NNuUnMalas": value.NNuUnMalas,
                         "NNuKilosUMalas": value.NNuKilosUMalas,
+
+                        "DFxFinParcial": value.DFxFinParcial,
                         
                         "btnElim": '<button type="button" class="btn btn-danger btn-sm"><i class="fa fas fa-trash" aria - hidden="true" ></i ></button>'
                     }).draw(false);
 
                 });
 
+                //recalLiqEtiq();
                 $('#lista_productosModal2').modal('hide');
                 calcPesos();
             }).fail(function () {

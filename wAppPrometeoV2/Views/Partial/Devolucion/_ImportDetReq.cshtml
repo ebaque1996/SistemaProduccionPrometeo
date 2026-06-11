@@ -370,8 +370,10 @@
                                     return intVal(a) + intVal(b);
                                 }, 0);
 
-                                let sCad2 = "Total Dev (kg): " + (NVtCantCorte).toFixed(2);
-                                $(api.column(iRowCantCorte).footer()).html("Total Dev (kg): " + (NVtCantCorte).toFixed(2));
+                                //let sCad2 = "Total Dev (kg): " + (NVtCantCorte).toFixed(2);
+                                //$(api.column(iRowCantCorte).footer()).html("Total Dev (kg): " + (NVtCantCorte).toFixed(2));
+                                let sCad2 = "Total Dev (kg): " + (NVtCantCorte).toFixed(4);
+                                $(api.column(iRowCantCorte).footer()).html("Total Dev (kg): " + (NVtCantCorte).toFixed(4));
 
 
                                 TotalLine = api.column(iRowTotalLine).data().reduce(function (a, b) {
@@ -379,10 +381,15 @@
                                 }, 0);
 
 
-                                $('#txtNVtDevolucion').val(TotalLine.toFixed(2));
+                                //$('#txtNVtDevolucion').val(TotalLine.toFixed(2));
 
-                                let sCad3 = "TotalLine  (kg): " + (TotalLine).toFixed(2);
-                                $(api.column(iRowTotalLine).footer()).html("TotalLine (kg): " + (TotalLine).toFixed(2));
+                                //let sCad3 = "TotalLine  (kg): " + (TotalLine).toFixed(2);
+                                //$(api.column(iRowTotalLine).footer()).html("TotalLine (kg): " + (TotalLine).toFixed(2));
+
+                                $('#txtNVtDevolucion').val(TotalLine.toFixed(4));
+
+                                let sCad3 = "TotalLine  (kg): " + (TotalLine).toFixed(4);
+                                $(api.column(iRowTotalLine).footer()).html("TotalLine (kg): " + (TotalLine).toFixed(4));
 
                             }
 

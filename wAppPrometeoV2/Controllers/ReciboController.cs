@@ -39,6 +39,10 @@ namespace wAppPrometeoV2.Controllers
             return View();
         }
 
+        public ActionResult IndexNew()
+        {
+            return View();
+        }
 
         [HttpGet]
         public ActionResult ConsultarParametro(string tsCodArtMat)
@@ -46,9 +50,14 @@ namespace wAppPrometeoV2.Controllers
             return View();
         }
 
+
+
         [HttpGet]
         public JsonResult GetArticulo(int idrecibo)
         {
+            //TempData["EmployeeListObject"] = null;
+            //HttpContext.Session["listaParamRec"] = new List<TblProDetParamReciboProd>();
+
             Prometeo.PrometeoEntities db = new Prometeo.PrometeoEntities();
             List<TblProDetReciboProduccion> recibos = new List<TblProDetReciboProduccion>();
 
@@ -93,6 +102,8 @@ namespace wAppPrometeoV2.Controllers
             paramrecibos = db.TblProDetParamReciboProd.AsNoTracking().Where(x => x.NNuIdRecibo == idrecibo).ToList();
             unidadesMalas = db.TblProDetUnidadesMalas.AsNoTracking().Where(x => x.NNuIdRecibo == idrecibo).ToList();
 
+            //HttpContext.Session["listaParamRec"] = paramrecibos;
+
             List<UnidadesMalas> uMalas = new List<UnidadesMalas>();
             foreach (var item in unidadesMalas)
             {                
@@ -115,6 +126,18 @@ namespace wAppPrometeoV2.Controllers
                 uMalasObj.NNuCantidad = item.NNuCantidad;
                 uMalasObj.NNuKilosUMalas = item.NNuKilosUMalas;
 
+                uMalasObj.CCeAprobacion = item.CCeAprobacion;
+                uMalasObj.CTxMotivoRechazo = item.CTxMotivoRechazo;
+                uMalasObj.DFxRegistro = item.DFxRegistro;
+                uMalasObj.CTxUsuarioRegistro = item.CTxUsuarioRegistro;
+                uMalasObj.CTxEquipoRegistra = item.CTxEquipoRegistra;
+                uMalasObj.DFxModifica = item.DFxModifica;
+                uMalasObj.CTxUsuarioModifica = item.CTxUsuarioModifica;
+                uMalasObj.CTxEquipoModifica = item.CTxEquipoModifica;
+                uMalasObj.DFxAprobacion = item.DFxAprobacion;
+                uMalasObj.CTxUsuarioAprueba = item.CTxUsuarioAprueba;
+                uMalasObj.CTxEquipoAprueba = item.CTxEquipoAprueba;
+
                 uMalas.Add(uMalasObj);
             }
 
@@ -135,8 +158,10 @@ namespace wAppPrometeoV2.Controllers
             {
                 NNuIdRecibo = r.NNuIdRecibo,
                 DFxFechaProduccion = r.DFxFechaProduccion,
-                CCiModTurno = db.TblProModeloTurno.AsNoTracking().Where(x => x.CCiModeloTurno == r.CCiModTurno).FirstOrDefault().CDsModeloTurno,
-                CCiTurno = db.TblProDetModeloTurno.AsNoTracking().Where(x => x.CCiDetModeloTurno == r.CCiTurno).FirstOrDefault().NNuSecuencia.ToString(),
+                //CCiModTurno = db.TblProModeloTurno.AsNoTracking().Where(x => x.CCiModeloTurno == r.CCiModTurno).FirstOrDefault().CDsModeloTurno,
+                //CCiTurno = db.TblProDetModeloTurno.AsNoTracking().Where(x => x.CCiDetModeloTurno == r.CCiTurno).FirstOrDefault().NNuSecuencia.ToString(),
+                CCiModTurno = db.ZPLA_MANT_MODELOTURNOS.AsNoTracking().Where(x => x.CCiModeloTurno == r.CCiModTurno).FirstOrDefault().CDsModeloTurno,
+                CCiTurno = db.ZPLA_MANT_MODELOTURNOS.AsNoTracking().Where(x => x.CCiDetModeloTurno == r.CCiTurno).FirstOrDefault().NNuSecuencia.ToString(),
                 NNuCantProducida = r.NNuCantBuenas,
                 NNuCantidadesMalas = r.NVtUnidadesMalas
         });
@@ -265,7 +290,8 @@ namespace wAppPrometeoV2.Controllers
                 id = default(string),
                 text = default(string),
                 cdsarticulo = default(string),
-                nnuidof = default(int),
+                //nnuidof = default(int),
+                nnuidof = default(long),
                 maquina = default(string),
                 cciarticulo = default(string),
                 ccedetproduccion = default(string),
@@ -368,79 +394,57 @@ namespace wAppPrometeoV2.Controllers
 
 
         [HttpPost]
-        public JsonResult GeneraRecibo(List<TblProDetParamReciboProd> detParam, List<TblProDetUnidadesMalas> detUMal, TblProDetReciboProduccion recibo, string hora, string horafin, bool chkTP)
+        public JsonResult GeneraRecibo(List<TblProDetParamReciboProd> detParam
+            , List<TblProDetUnidadesMalas> detUMal
+            , TblProDetReciboProduccion recibo
+            , string hora, string horafin, bool chkTP)
         {
-
+            //List<TblProDetParamReciboProd> a = Constantes.listaParametrosRec;
             if (GlobalSQL.objSQL == null) { ConnectSQL(); }
             string username = Request.Cookies["UserCode"].Value;
             string strResult = string.Empty;
             bool bResult = false;
-            List<TblProDetUnidadesMalas> detUMal2 = new List<TblProDetUnidadesMalas>();
+            var resultProc = "";
+
+            ObjRespuesta objRespCreateTxt = new ObjRespuesta();
+            LogFileModel objLogFile = new LogFileModel();
+
+            int countParam = 0;
+            int countScraps = 0;
 
             try
             {
-                if (detUMal != null && recibo.CCiModTurno != "ModTur" && recibo.CCiTurno != "Turno")
+
+                long DocNumSap = Convert.ToInt64(db.TblProDetOrdenFabricacion.AsNoTracking().Where(x => x.NNuIdOF == recibo.NNuIdOF).FirstOrDefault().DocNum);
+                objLogFile.TipoTrans = "REC";
+                objLogFile.DocNumSap = DocNumSap;
+                //objLogFile.TipoMat = objCabReq.CTpRequisicion;
+                objLogFile.LogDefin = "RUT_LOG_REC";
+                objRespCreateTxt = Globals.CreateLogFile(objLogFile);
+
+                if (objRespCreateTxt.CodError != 1)
                 {
-                    foreach (var item in detUMal)
-                    {
-                        if (item.CTpRegistro != null && item.HrxInicio != null && item.HrxFin != null)
-                        {
-
-                            //Solo se ejecutara codigo para los turnos en los cuales su hora de fin pase de la
-                            //media noche                            
-
-                            if (item.CTpRegistro == "MPAR")
-                            {
-                                var horasModTur = (from detModTur in db.TblProDetModeloTurno.AsNoTracking()
-                                                   where detModTur.CCiDetModeloTurno == recibo.CCiTurno
-                                                   select new
-                                                   {
-                                                       HoraIni = detModTur.HrInicioTurno,
-                                                       HoraFin = detModTur.HrFinTurno,
-                                                   }).ToList();
-
-                                DateTime fechhrxiniTur = Convert.ToDateTime(horasModTur.FirstOrDefault().HoraIni);
-                                TimeSpan tshrxiniTur = fechhrxiniTur.TimeOfDay;
-
-                                DateTime fechhrxfinTur = Convert.ToDateTime(horasModTur.FirstOrDefault().HoraFin);
-                                TimeSpan tshrxfinTur = fechhrxfinTur.TimeOfDay;
-
-                                if (tshrxiniTur > tshrxfinTur)
-                                {
-                                    DateTime fechhrxini = Convert.ToDateTime(item.HrxInicio);
-                                    TimeSpan tshrxini = fechhrxini.TimeOfDay; //Obtengo hora de inicio ingresada en la fila de unid malas
-
-                                    DateTime fechhrxfin = Convert.ToDateTime(item.HrxFin);
-                                    TimeSpan tshrxfin = fechhrxfin.TimeOfDay; //Obtengo hora de fin ingresada en la fila de unid malas
-
-                                    TimeSpan start = new TimeSpan(0, 0, 0);
-
-                                    //DateTime hrfinturno = Convert.ToDateTime(db.TblProDetModeloTurno.AsNoTracking().Where(x => x.CCiModeloTurno == recibo.CCiModTurno && x.CCiDetModeloTurno == recibo.CCiTurno).FirstOrDefault().HrFinTurno);                                    
-                                    //TimeSpan end = hrfinturno.TimeOfDay;
-
-                                    if (tshrxini >= start && tshrxini <= tshrxfinTur)
-                                    {
-                                        item.HrxInicio = Convert.ToDateTime(item.HrxInicio).AddDays(1).Date + tshrxini;
-                                    }
-
-                                    if (tshrxfin >= start && tshrxfin <= tshrxfinTur)
-                                    {
-                                        item.HrxFin = Convert.ToDateTime(item.HrxFin).AddDays(1).Date + tshrxfin;
-                                    }
-
-                                }
-                            }
-
-                        }
-
-                        detUMal2.Add(item);
-                    }
+                    return Json(new { Message = objRespCreateTxt.Mensaje, bResultado = false }, JsonRequestBehavior.AllowGet);
                 }
 
-                bool registroVal = esValido(detParam, detUMal2, recibo, hora, horafin, chkTP, username);
+                //Log: Se inicia transacción
+                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se inicia transacción");
+
+                //Registro la cantidad de filas de los parámetros y scraps
+                countParam = detParam != null ? detParam.Count() : 0;
+                countScraps = detUMal != null ? detUMal.Count() : 0;
+
+                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se procede a grabar el recibo con ID: " + recibo.NNuIdRecibo.ToString());
+
+                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Filas Parámetros: " + countParam.ToString() + ". Filas Scraps: " + countScraps.ToString());
+
+                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se inicia validación");
+                bool registroVal = esValido(detParam, detUMal, recibo, hora, horafin, chkTP, username);
 
                 if (registroVal)
                 {
+                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Recibo validado correctamente");
+
                     recibo.NVtKgCorte = 0;
                     recibo.NNuCantBuenas = recibo.NNuCantBuenas == null ? 0 : recibo.NNuCantBuenas;
 
@@ -453,7 +457,8 @@ namespace wAppPrometeoV2.Controllers
                         recibo.CDsAyudante = db.View_Rh_Empleados.AsNoTracking().Where(x => x.CtrNro == recibo.NNuIdAyudante).FirstOrDefault().CDsEmpleado;
                     }
 
-                    if (recibo.NNuIdFamilia != null)
+                    //if (recibo.NNuIdFamilia != null)
+                    if (recibo.NNuIdFamilia > 0)
                     {
                         recibo.CDsFamilia = db.ZPLA_FMLA_SCRAPS.AsNoTracking().Where(x => x.Code == recibo.NNuIdFamilia.ToString()).FirstOrDefault().Name;
                     }
@@ -464,6 +469,12 @@ namespace wAppPrometeoV2.Controllers
                     {
                         recibo.ItemName = of.ItemName;
                     }
+
+                    //Registro una vez mas la cantidad de filas de los parámetros y scraps
+                    countParam = detParam != null ? detParam.Count() : 0;
+                    countScraps = detUMal != null ? detUMal.Count() : 0;
+
+                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Filas Parámetros: " + countParam.ToString() + ". Filas Scraps: " + countScraps.ToString());
 
                     //Si no hay recibos existentes relacionados a la of ingresada, la secuencia es 1, caso contrario consulto la ultima secuencia de recibo
                     //generada para esa of y le aumento 1
@@ -486,6 +497,7 @@ namespace wAppPrometeoV2.Controllers
                         recibo.CCiUsuarioRegistro = username;
                         recibo.CTxEstacionRegistro = string.Concat(IpAddress, "/", Globals.GetIpAddressClient().ComputerName);
                         //dbReciboContext.Entry(recibo).State = EntityState.Added;
+                        recibo.CCeAprueba = "P";
                     }
                     else
                     {
@@ -505,8 +517,36 @@ namespace wAppPrometeoV2.Controllers
                         // recibo.CTxEstacionModifica = ip + "/" + ComputerName;
 
                         //dbReciboContext.Entry(recibo).State = EntityState.Modified;
+                        //En el caso que sea edición, reviso si se modifico algun dato de la cabecera, si es asi, vuelvo a colocar el estado de aprobación P
+                        //Caso contrario no lo modifico
+
+                        if (recibo.NNuIdMaquinista != cons.NNuIdMaquinista || recibo.NNuIdAyudante != cons.NNuIdAyudante || recibo.NNuCantBuenas != cons.NNuCantBuenas ||
+                            recibo.DFxFechaProduccion != cons.DFxFechaProduccion || recibo.DFxIniProceso != cons.DFxIniProceso || recibo.DFxFinProceso != cons.DFxFinProceso ||
+                            recibo.DFxContabiliza != cons.DFxContabiliza /*|| recibo.NVtKgCorte != cons.NVtKgCorte || recibo.NNuIdFamilia != cons.NNuIdFamilia*/)
+                        {
+                            recibo.CCeAprueba = "P";
+                            recibo.DFxAprobacion = null;
+                            recibo.CCiUsuarioAprueba = null;
+                            recibo.CTxEstacionAprueba = null;
+                        }
+                        else
+                        {
+                            recibo.CCeAprueba = cons.CCeAprueba;
+                            recibo.DFxAprobacion = cons.DFxAprobacion;
+                            recibo.CCiUsuarioAprueba = cons.CCiUsuarioAprueba;
+                            recibo.CTxEstacionAprueba = cons.CTxEstacionAprueba;
+                        }
+
                     }
 
+                    //Registro una vez mas la cantidad de filas de los parámetros y scraps
+                    countParam = detParam != null ? detParam.Count() : 0;
+                    countScraps = detUMal != null ? detUMal.Count() : 0;
+
+                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Filas Parámetros: " + countParam.ToString() + ". Filas Scraps: " + countScraps.ToString());
+
+                    //Log: Se inicia proceso de grabado en Prometeo
+                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se inicia proceso de grabado en Prometeo");
 
                     string strConnSQL = string.Empty;
                     strConnSQL = ConfigurationManager.ConnectionStrings["Prometeo"].ConnectionString;
@@ -515,20 +555,36 @@ namespace wAppPrometeoV2.Controllers
                     {
                         con.Open();
 
-                        using (SqlCommand cmd = new SqlCommand("exec sppProGeneraDetRecibo @UDT_CabRecibo, @UDT_DetParamRecibo, @UDT_DetUnidRecibo, @TerminarProduccion", con))
+                        string sQuery = string.Empty;
+                        sQuery = string.Concat("Declare @valor varchar(300) ");
+                        sQuery = string.Concat(sQuery, " exec sppProGeneraDetRecibo ");
+                        sQuery = string.Concat(sQuery, " @UDT_CabRecibo ");
+                        sQuery = string.Concat(sQuery, " , @UDT_DetParamRecibo ");
+                        sQuery = string.Concat(sQuery, " , @UDT_DetUnidRecibo ");
+                        sQuery = string.Concat(sQuery, " , @TerminarProduccion ");
+                        sQuery = string.Concat(sQuery, " , @Result =   @valor OUTPUT ");
+                        sQuery = string.Concat(sQuery, " select @valor ");
+
+                        //using (SqlCommand cmd = new SqlCommand("exec sppProGeneraDetRecibo @UDT_CabRecibo, @UDT_DetParamRecibo, @UDT_DetUnidRecibo, @TerminarProduccion", con))
+                        using (SqlCommand cmd = new SqlCommand(sQuery, con))
                         {
 
                             //Cabecera Requisición
                             DataTable tableCabRec = Globals.CreateEmptyDataTable(typeof(TblProDetReciboProduccion));
+
+                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se llena DataSet de cabecera");
 
                             tableCabRec.Rows.Add(recibo.NNuIdRecibo, recibo.NNuIdOF, recibo.CCiMaquina, recibo.NNuSecuencia
                                                 , recibo.ItemCode, recibo.ItemName, recibo.CCiModTurno, recibo.CCiTurno
                                                 , recibo.NNuIdMaquinista, recibo.CDsMaquinista, recibo.NNuIdAyudante, recibo.CDsAyudante
                                                 , recibo.NNuIdFamilia, recibo.CDsFamilia, recibo.NNuCantBuenas, recibo.NVtKgReProcesados
                                                 , recibo.NVtKgSobrantes, recibo.NVtKgCorte, recibo.CTxObservacion, recibo.DFxFechaProduccion
-                                                , recibo.DFxIniProceso, recibo.DFxFinProceso, recibo.DFxContabiliza, recibo.CCeReciboProduccion
+                                                //, recibo.DFxIniProceso, recibo.DFxFinProceso, recibo.DFxContabiliza, recibo.CCeReciboProduccion, "P"
+                                                , recibo.DFxIniProceso, recibo.DFxFinProceso, recibo.DFxContabiliza, recibo.CCeReciboProduccion, recibo.CCeAprueba
                                                 , recibo.DFxRegistro, recibo.CCiUsuarioRegistro, recibo.CTxEstacionRegistro, recibo.DFxModificacion
-                                                , recibo.CCiUsuarioModifica, recibo.CTxEstacionModifica);
+                                                //, recibo.CCiUsuarioModifica, recibo.CTxEstacionModifica, null, null, null);
+                                                , recibo.CCiUsuarioModifica, recibo.CTxEstacionModifica, recibo.DFxAprobacion, recibo.CCiUsuarioAprueba, recibo.CTxEstacionAprueba);
+
 
                             var pCabRec = new SqlParameter("@UDT_CabRecibo", SqlDbType.Structured);
                             pCabRec.TypeName = "dbo.UDT_CabRecibo";
@@ -536,7 +592,14 @@ namespace wAppPrometeoV2.Controllers
 
                             cmd.Parameters.Add(pCabRec);
 
+                            //Registro una vez mas la cantidad de filas de los parámetros y scraps
+                            countParam = detParam != null ? detParam.Count() : 0;
+                            countScraps = detUMal != null ? detUMal.Count() : 0;
+
+                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Filas Parámetros: " + countParam.ToString() + ". Filas Scraps: " + countScraps.ToString());
+
                             //Detalle Parámetros
+                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se llena DataSet de parámetros");
                             DataTable tableParamRec = Globals.CreateEmptyDataTable(typeof(TblProDetParamReciboProd));
 
                             if (detParam == null)
@@ -544,11 +607,11 @@ namespace wAppPrometeoV2.Controllers
                                 detParam = new List<TblProDetParamReciboProd>();
                             }
 
-                            int secParam = 1;
+                            //int secParam = 1;
                             foreach (var item in detParam.OrderBy(x => x.NNuSecuencia).ToList())
                             {
-                                tableParamRec.Rows.Add(recibo.NNuIdRecibo, recibo.NNuIdOF, secParam, item.NNuPesoNeto, item.NNuPesoBruto, item.NNuCiclo);
-                                secParam++;
+                               tableParamRec.Rows.Add(recibo.NNuIdRecibo, recibo.NNuIdOF, item.NNuSecuencia, item.NNuPesoNeto, item.NNuPesoBruto, item.NNuCiclo, "I", item.CCeApruebaRechazo, item.CTxMotivoRechazo, item.DFxApruebaRechazo, item.CCiUsuarioApruebaRechazo, item.CTxEstacionApruebaRechazo);
+                               Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se llena la secuencia " + item.NNuSecuencia.ToString() + " de la tabla de parámetros con Peso Neto: " + item.NNuPesoNeto.ToString() + ". Peso Bruto: " + item.NNuPesoBruto.ToString() + ". Ciclo: " + item.NNuCiclo.ToString());
                             }
 
                             var pParamRec = new SqlParameter("@UDT_DetParamRecibo", SqlDbType.Structured);
@@ -558,6 +621,7 @@ namespace wAppPrometeoV2.Controllers
                             cmd.Parameters.Add(pParamRec);
 
                             //Detalle Unidades Malas
+                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se llena DataSet de scraps");
                             DataTable tableUnidMal = Globals.CreateEmptyDataTable(typeof(TblProDetUnidadesMalas));
 
                             if (detUMal == null)
@@ -565,14 +629,21 @@ namespace wAppPrometeoV2.Controllers
                                 detUMal = new List<TblProDetUnidadesMalas>();
                             }
 
-                            int secUMal = 1;
+                            //int secUMal = 1;
                             foreach (var item in detUMal.OrderBy(x => x.NNuSecuencia).ToList())
                             {
-                                tableUnidMal.Rows.Add(recibo.NNuIdRecibo, item.NNuIdOF, secUMal, item.CTpRegistro, RecuperaMotivosCab(item.CTpRegistro, item.CTpCausa), item.CTpCausa
-                                                     ,recibo.CCiMaquina, item.ItemCode, item.NNuCantidad, item.NNuKilosUMalas, item.NNuKilosRebaba
-                                                     , item.NNuKilosScrab, item.HrxInicio, item.HrxFin);
+                                string strCantidad = string.Empty;
+                                string strKilosUMalas = string.Empty;
 
-                                secUMal++;
+                                strCantidad = item.NNuCantidad != null ? item.NNuCantidad.ToString() : "0";
+                                strKilosUMalas = item.NNuKilosUMalas != null ? item.NNuKilosUMalas.ToString() : "0";
+
+                                tableUnidMal.Rows.Add(recibo.NNuIdRecibo, item.NNuIdOF, /*secUMal*/ item.NNuSecuencia, item.CTpRegistro, RecuperaMotivosCab(item.CTpRegistro, item.CTpCausa), item.CTpCausa
+                                                     , recibo.CCiMaquina, item.ItemCode, item.NNuCantidad, item.NNuKilosUMalas, item.NNuKilosRebaba
+                                                     , item.NNuKilosScrab, item.HrxInicio, item.HrxFin, "I", /*"P"*/ item.CCeAprobacion , item.CTxMotivoRechazo, recibo.DFxRegistro, recibo.CCiUsuarioRegistro, recibo.CTxEstacionRegistro, recibo.DFxModificacion
+                                                     , recibo.CCiUsuarioModifica, recibo.CTxEstacionModifica, item.DFxAprobacion, item.CTxUsuarioAprueba, item.CTxEquipoAprueba);
+
+                                Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se llena la secuencia " + item.NNuSecuencia.ToString() + " de la tabla de scraps con Unidades: " + strCantidad + ". Kg: " + strKilosUMalas);
                             }
 
                             var pUnidMal = new SqlParameter("@UDT_DetUnidRecibo", SqlDbType.Structured);
@@ -586,161 +657,37 @@ namespace wAppPrometeoV2.Controllers
 
                             cmd.Parameters.Add(pTP);
 
-                            cmd.ExecuteReader();
+                            Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Se ejecuta comando para grabar recibo en Prometeo");
+                            //cmd.ExecuteReader();
+                            SqlDataReader rdr = cmd.ExecuteReader();
+
+                            while (rdr.Read())
+                            {
+                                resultProc = rdr.GetString(0);
+                            }
                         }
 
                         con.Close();
                     }
 
-
-                    //Guardo cabecera en base
-                    //dbReciboContext.SaveChanges();
-
-                    //string strConnSQL = string.Empty;
-                    //strConnSQL = ConfigurationManager.ConnectionStrings["Prometeo"].ConnectionString;
-
-                    //using (var con = new SqlConnection(strConnSQL))
-                    //{
-                    //    con.Open();
-
-                    //    using (SqlCommand cmd = new SqlCommand("exec sppDelInsParamRecibProd @list", con))
-                    //    {
-                    //        using (var table = new DataTable())
-                    //        {
-                    //            table.Columns.Add("NNuIdRecibo", typeof(long));
-                    //            table.Columns.Add("NNuIdOF", typeof(long));
-                    //            table.Columns.Add("NNuSecuencia", typeof(int));
-                    //            table.Columns.Add("NNuPesoNeto", typeof(decimal));
-                    //            table.Columns.Add("NNuPesoBruto", typeof(decimal));
-                    //            table.Columns.Add("NNuCiclo", typeof(decimal));
-
-                    //            int secParam = 1;
-                    //            foreach (var item in detParam)
-                    //            {
-                    //                table.Rows.Add(recibo.NNuIdRecibo, recibo.NNuIdOF, secParam, item.NNuPesoNeto, item.NNuPesoBruto, item.NNuCiclo);
-                    //                secParam++;
-                    //            }
-     
-                    //            var pList = new SqlParameter("@list", SqlDbType.Structured);
-                    //            pList.TypeName = "dbo.ParamRecibProdList";
-                    //            pList.Value = table;
-
-                    //            cmd.Parameters.Add(pList);
-                               
-                    //            var dr = cmd.ExecuteReader();
-                    //        }
-                    //    }
-
-                    //    con.Close();
-                    //}
-
-
-                    ////Detalles
-                    ////Detalle parametros
-
-                    ////Borro todas los parametros del recibo
-                    //string query = "Delete from TblProDetParamReciboProd where NNuIdRecibo = " + recibo.NNuIdRecibo;
-                    //GlobalSQL.objSQL.TraerValorEscalarSql(query);
-
-                    ////Agrego todos los registros de la tabla
-                    //if (detParam != null)
-                    //{
-                    //    PrometeoEntities dbContextParam2 = new PrometeoEntities();
-
-                    //    int secParam = 1;
-                    //    foreach (var item in detParam)
-                    //    {
-                    //        item.NNuIdRecibo = recibo.NNuIdRecibo;
-                    //        item.NNuSecuencia = secParam;
-                    //        item.NNuIdOF = recibo.NNuIdOF;
-                    //        dbContextParam2.Entry(item).State = EntityState.Added;
-                    //        dbContextParam2.TblProDetParamReciboProd.Add(item);
-                    //        secParam++;
-                    //    }
-
-                    //    dbContextParam2.SaveChanges();
-                    //}
-
-
-                    //La funcionalidad sera la siguiente: Borro todos las uni malas existentes del recibo y vuelvo a agregar los que estan en pantalla
-                    //con el fin de regenerar las secuencias para cada registro
-
-                    //Si actualmente no hay uni malas para el recibo no borro nada, si las hay recorro la lista de las uni malas existentes y les voy
-                    //asignando el estado delete
-
-                    //Borro todas las umalas del recibo
-                    //string query2 = "Delete from TblProDetUnidadesMalas where NNuIdRecibo = " + recibo.NNuIdRecibo;
-                    //GlobalSQL.objSQL.TraerValorEscalarSql(query2);
-
-                    //if (detUMal2 != null)
-                    //{
-                    //    //Agrego todos los registros de la tabla
-                    //    PrometeoEntities dbContextUMalas2 = new PrometeoEntities();
-
-                    //    int secUMalas = 1;
-                    //    foreach (var item in detUMal2)
-                    //    {
-                    //        item.NNuIdRecibo = recibo.NNuIdRecibo;
-                    //        item.NNuSecuencia = secUMalas;
-                    //        item.CCiMotivo = RecuperaMotivosCab(item.CTpRegistro, item.CTpCausa);
-                    //        dbContextUMalas2.Entry(item).State = EntityState.Added;
-                    //        dbContextUMalas2.TblProDetUnidadesMalas.Add(item);
-                    //        secUMalas++;
-                    //    }
-
-                    //    dbContextUMalas2.SaveChanges();
-                    //}
-
-                    //Actualizo estado de la OF a Liberado (si se encuentra planificado)
-
-                    //if (of.CCeDetProduccion == "P")
-                    //{
-                    //    //Si es que en el primer recibo de la orden esta chequeado terminar produccion, no pasa a liberado si no que ya directamente a cerrado
-                    //    //Si no esta chequeado si pasa a liberado
-                    //    if (!chkTP)
-                    //    {
-                    //        PrometeoEntities dbContextOF = new PrometeoEntities();
-                    //        of.CCeDetProduccion = "R";
-                    //        dbContextOF.Entry(of).State = EntityState.Modified;
-                    //        dbContextOF.SaveChanges();
-                    //    }
-                    //}
-
-                    ////Si se coloca el check de termimar producción, actualizo estado de la OF a Cerrado
-                    //if (chkTP)
-                    //{
-                    //    PrometeoEntities dbContextOF2 = new PrometeoEntities();
-                    //    of.CCeDetProduccion = "L";
-                    //    dbContextOF2.Entry(of).State = EntityState.Modified;
-                    //    dbContextOF2.SaveChanges();
-
-                    //    try
-                    //    {
-                    //        if (!String.IsNullOrEmpty(recibo.CCiMaquina))
-                    //        {                                
-                    //            GlobalSQL.objSQL.TraerValorEscalarSql("EXEC sppActualizaPrioridadOF '" + recibo.CCiMaquina + "'");                              
-                    //        }
-                            
-                    //    }
-                    //    catch (Exception ex)
-                    //    {
-                    //        bResult = false;
-                    //        strResult = "Se grabó el recibo de producción pero ocurrio un error al actualizar las prioridades de las ordenes de fabricación de la máquina: " + ex.Message;
-
-                    //        return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
-                    //    }
-                    //}
-
-                    //dbContextOF.SaveChanges();
-                    //db.SaveChanges();
-
-                    bResult = true;
-                    strResult = "Datos Grabados Correctamente";
-
+                    if (resultProc == "OK")
+                    {
+                        Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Recibo grabado correctamente");
+                        bResult = true;
+                        strResult = "Datos Grabados Correctamente";
+                    }
+                    else
+                    {
+                        Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Error al grabar el recibo: " + resultProc);
+                        bResult = false;
+                        strResult = resultProc;
+                    }
+                    
                     return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
                 }
                 else
                 {
+                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Ocurió un error al realizar la validación: " + error);
                     bResult = false;
                     strResult = "Error al grabar el registro: " + error;
                     return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
@@ -748,13 +695,20 @@ namespace wAppPrometeoV2.Controllers
             }
             catch (Exception ex)
             {
+
+                //Log: Ocurrió un error al generar la transacción (Grabar mensaje)
+                if (objRespCreateTxt.CodError == 1)
+                {
+                    Globals.WriteLogFile(objRespCreateTxt.MensajeAdic, "Ocurrió un error al generar la transacción: " + ex.Message);
+                }
+
                 bResult = false;
                 strResult = "Error al grabar el registro: " + ex.Message;
                 return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
             }
 
         }
-
+        
         [HttpGet]
         public JsonResult GetTiposRegistros()
         {
@@ -776,10 +730,15 @@ namespace wAppPrometeoV2.Controllers
         {
             Prometeo.PrometeoEntities db = new Prometeo.PrometeoEntities();
 
-            var Maquina = (from maq in db.TblProModeloTurno
-                           where maq.CCeModeloTurno == "A"
+            //var Maquina = (from maq in db.TblProModeloTurno
+            //               where maq.CCeModeloTurno == "A"
+            //               select new { id = maq.CCiModeloTurno, text = maq.CDsModeloTurno }
+            //  ).ToList();
+
+            var Maquina = (from maq in db.ZPLA_MANT_MODELOTURNOS
+                            where maq.CCeModeloTurno == "A" && maq.CTpAfectaTurno == "OPER"
                            select new { id = maq.CCiModeloTurno, text = maq.CDsModeloTurno }
-              ).ToList();
+             ).Distinct().ToList();
 
             Maquina.RemoveAll(item => item == null);
 
@@ -793,8 +752,13 @@ namespace wAppPrometeoV2.Controllers
         {
             Prometeo.PrometeoEntities db = new Prometeo.PrometeoEntities();
 
-            var Maquina = (from maq in db.TblProDetModeloTurno
-                           where maq.CCiModeloTurno == idmodturno && maq.CCeModeloTurno == "A"
+            //var Maquina = (from maq in db.TblProDetModeloTurno
+            //               where maq.CCiModeloTurno == idmodturno && maq.CCeModeloTurno == "A"
+            //               select new { id = maq.CCiDetModeloTurno, text = maq.CDsDetModeloTurno }
+            //              ).ToList();
+
+            var Maquina = (from maq in db.ZPLA_MANT_MODELOTURNOS
+                            where maq.CCiModeloTurno == idmodturno && maq.CCeModeloTurno == "A"
                            select new { id = maq.CCiDetModeloTurno, text = maq.CDsDetModeloTurno }
                           ).ToList();
 
@@ -809,6 +773,8 @@ namespace wAppPrometeoV2.Controllers
         public JsonResult GetNewId()
         {
             Prometeo.PrometeoEntities db = new Prometeo.PrometeoEntities();
+            //TempData["EmployeeListObject"] = null;
+            //HttpContext.Session["listaParamRec"] = new List<TblProDetParamReciboProd>();
 
             int count = db.TblProDetReciboProduccion.Count();
             long maxsec = 0;
@@ -931,6 +897,24 @@ namespace wAppPrometeoV2.Controllers
             if (recibo != null)
             {
 
+
+                var articulo = (from item in db.ZPLA_PRODUCTO_ARTICULOS_2
+                                where item.ItemCode == recibo.ItemCode
+                                select new {
+                                    item.validFor,
+                                    item.CDsvalidFor,
+                                    item.frozenFor,
+                                    item.CDsfrozenFor
+                                }).ToList().FirstOrDefault();
+
+
+                if (articulo.validFor == "N")
+                {
+                    error = string.Concat("Artículo [", recibo.ItemCode, "] se encuentra inactivo. Favor solicite revisión.") ;
+                    return false;
+
+                }
+
                 if (recibo.NNuCantBuenas < 0)
                 {
                     error = "La cantidad producida debe ser igual o mayor a cero";
@@ -1003,7 +987,8 @@ namespace wAppPrometeoV2.Controllers
                     return false;
                 }
 
-                TblProDetModeloTurno turno = db.TblProDetModeloTurno.Where(x => x.CCiModeloTurno == recibo.CCiModTurno && x.CCiDetModeloTurno == recibo.CCiTurno).FirstOrDefault();
+                //TblProDetModeloTurno turno = db.TblProDetModeloTurno.Where(x => x.CCiModeloTurno == recibo.CCiModTurno && x.CCiDetModeloTurno == recibo.CCiTurno).FirstOrDefault();
+                ZPLA_MANT_MODELOTURNOS turno = db.ZPLA_MANT_MODELOTURNOS.Where(x => x.CCiModeloTurno == recibo.CCiModTurno && x.CCiDetModeloTurno == recibo.CCiTurno).FirstOrDefault();
 
                 horainiciotur = Convert.ToDateTime(turno.HrInicioTurno);
                 horafintur = Convert.ToDateTime(turno.HrFinTurno);
@@ -1290,7 +1275,8 @@ namespace wAppPrometeoV2.Controllers
                 //    ).ToList();
 
                 var consrec4 = (from rec in db.TblProDetReciboProduccion.AsNoTracking()
-                                join mod in db.TblProDetModeloTurno.AsNoTracking() on rec.CCiTurno equals mod.CCiDetModeloTurno
+                                //join mod in db.TblProDetModeloTurno.AsNoTracking() on rec.CCiTurno equals mod.CCiDetModeloTurno
+                                join mod in db.ZPLA_MANT_MODELOTURNOS.AsNoTracking() on rec.CCiTurno equals mod.CCiDetModeloTurno
                                 where rec.NNuIdOF == recibo.NNuIdOF && rec.DFxFechaProduccion >= recibo.DFxFechaProduccion
                                    && rec.CCeReciboProduccion == "A" && rec.DFxIniProceso != null
                                 select new { rec.DFxFechaProduccion, rec.CCiTurno, mod.NNuSecuencia }
@@ -1301,7 +1287,8 @@ namespace wAppPrometeoV2.Controllers
                     foreach (var item in consrec4)
                     {
 
-                        int secModTur = db.TblProDetModeloTurno.AsNoTracking().Where(x => x.CCiDetModeloTurno == recibo.CCiTurno).FirstOrDefault().NNuSecuencia;
+                        //int secModTur = db.TblProDetModeloTurno.AsNoTracking().Where(x => x.CCiDetModeloTurno == recibo.CCiTurno).FirstOrDefault().NNuSecuencia;
+                        int secModTur = db.ZPLA_MANT_MODELOTURNOS.AsNoTracking().Where(x => x.CCiDetModeloTurno == recibo.CCiTurno).FirstOrDefault().NNuSecuencia;
 
                         if (recibo.DFxFechaProduccion < item.DFxFechaProduccion)
                         {
@@ -1394,77 +1381,77 @@ namespace wAppPrometeoV2.Controllers
                         }
 
                     }
-                    else
-                    {
-                        if (item.HrxInicio == null)
-                        {
-                            error = "Error en la fila " + item.NNuIdRecibo + " de la tabla de unidades malas. Debe ingresar una hora de inicio válida";
-                            return false;
-                        }
-                        else
-                        {
-                            bool validhrxini = validarfechaIniMax(Convert.ToDateTime(recibo.DFxFechaProduccion), recibo.CCiTurno, Convert.ToDateTime(item.HrxInicio));
+                    //else
+                    //{
+                    //    if (item.HrxInicio == null)
+                    //    {
+                    //        error = "Error en la fila " + item.NNuIdRecibo + " de la tabla de unidades malas. Debe ingresar una hora de inicio válida";
+                    //        return false;
+                    //    }
+                    //    else
+                    //    {
+                    //        bool validhrxini = validarfechaIniMax(Convert.ToDateTime(recibo.DFxFechaProduccion), recibo.CCiTurno, Convert.ToDateTime(item.HrxInicio));
 
-                            if (!validhrxini)
-                            {
+                    //        if (!validhrxini)
+                    //        {
 
-                                error = "Error en la fila " + item.NNuIdRecibo + " de la tabla de unidades malas. La hora de inicio debe estar en el rango de " + tshoraini.ToString() + " - " + tshorafin.ToString();
-                                return false;
-                            }
+                    //            error = "Error en la fila " + item.NNuIdRecibo + " de la tabla de unidades malas. La hora de inicio debe estar en el rango de " + tshoraini.ToString() + " - " + tshorafin.ToString();
+                    //            return false;
+                    //        }
 
-                        }
+                    //    }
 
-                        if (item.HrxFin == null)
-                        {
-                            error = "Error en la fila " + item.NNuIdRecibo + " de la tabla de unidades malas. Debe ingresar una hora de fin válida";
-                            return false;
-                        }
-                        else
-                        {
-                            bool validhrxfin = validarfechaIniMax(Convert.ToDateTime(recibo.DFxFechaProduccion), recibo.CCiTurno, Convert.ToDateTime(item.HrxFin));
+                    //    if (item.HrxFin == null)
+                    //    {
+                    //        error = "Error en la fila " + item.NNuIdRecibo + " de la tabla de unidades malas. Debe ingresar una hora de fin válida";
+                    //        return false;
+                    //    }
+                    //    else
+                    //    {
+                    //        bool validhrxfin = validarfechaIniMax(Convert.ToDateTime(recibo.DFxFechaProduccion), recibo.CCiTurno, Convert.ToDateTime(item.HrxFin));
 
-                            if (!validhrxfin)
-                            {
-                                error = "Error en la fila " + item.NNuIdRecibo + " de la tabla de unidades malas. La hora de fin debe estar en el rango de " + tshoraini.ToString() + " - " + tshorafin.ToString();
-                                return false;
-                            }
-                        }
+                    //        if (!validhrxfin)
+                    //        {
+                    //            error = "Error en la fila " + item.NNuIdRecibo + " de la tabla de unidades malas. La hora de fin debe estar en el rango de " + tshoraini.ToString() + " - " + tshorafin.ToString();
+                    //            return false;
+                    //        }
+                    //    }
 
-                        if (item.HrxInicio > item.HrxFin)
-                        {
-                            error = "Error en la fila " + item.NNuIdRecibo + " de la tabla de unidades malas. La hora de inicio debe ser menor a la hora de fin";
-                            return false;
-                        }
+                    //    if (item.HrxInicio > item.HrxFin)
+                    //    {
+                    //        error = "Error en la fila " + item.NNuIdRecibo + " de la tabla de unidades malas. La hora de inicio debe ser menor a la hora de fin";
+                    //        return false;
+                    //    }
 
-                        //Validar que no se crucen las horas (Mejora por si se necesita)
+                    //    //Validar que no se crucen las horas (Mejora por si se necesita)
 
-                        //if (horaslist.Count() > 0)
-                        //{
-                        //    foreach (var item2 in horaslist)
-                        //    {                                
+                    //    //if (horaslist.Count() > 0)
+                    //    //{
+                    //    //    foreach (var item2 in horaslist)
+                    //    //    {                                
 
-                        //        if ((item.HrxInicio <= item2.HrxInicio && item.HrxFin >= item2.HrxInicio) || (item.HrxInicio >= item2.HrxInicio && item.HrxInicio <= item2.HrxFin))
-                        //        {
-                        //            error = "Error en la fila " + item.NNuIdRecibo + " de la tabla de unidades malas. Ya existe un motivo de parada con una parte de este rango de horas";
-                        //            return false;
-                        //        }
-                        //    }
+                    //    //        if ((item.HrxInicio <= item2.HrxInicio && item.HrxFin >= item2.HrxInicio) || (item.HrxInicio >= item2.HrxInicio && item.HrxInicio <= item2.HrxFin))
+                    //    //        {
+                    //    //            error = "Error en la fila " + item.NNuIdRecibo + " de la tabla de unidades malas. Ya existe un motivo de parada con una parte de este rango de horas";
+                    //    //            return false;
+                    //    //        }
+                    //    //    }
 
-                        //    TblProDetUnidadesMalas horasobj = new TblProDetUnidadesMalas();
-                        //    horasobj.HrxInicio = item.HrxInicio;
-                        //    horasobj.HrxFin = item.HrxFin;
-                        //    horaslist.Add(horasobj);
+                    //    //    TblProDetUnidadesMalas horasobj = new TblProDetUnidadesMalas();
+                    //    //    horasobj.HrxInicio = item.HrxInicio;
+                    //    //    horasobj.HrxFin = item.HrxFin;
+                    //    //    horaslist.Add(horasobj);
 
-                        //}
-                        //else
-                        //{
-                        //    TblProDetUnidadesMalas horasobj = new TblProDetUnidadesMalas();
-                        //    horasobj.HrxInicio = item.HrxInicio;
-                        //    horasobj.HrxFin = item.HrxFin;
-                        //    horaslist.Add(horasobj);
-                        //}
+                    //    //}
+                    //    //else
+                    //    //{
+                    //    //    TblProDetUnidadesMalas horasobj = new TblProDetUnidadesMalas();
+                    //    //    horasobj.HrxInicio = item.HrxInicio;
+                    //    //    horasobj.HrxFin = item.HrxFin;
+                    //    //    horaslist.Add(horasobj);
+                    //    //}
 
-                    }
+                    //}
 
                     bool codigo = validarCodigoUMalas(item.CTpRegistro, item.CTpCausa);
 
@@ -1481,9 +1468,7 @@ namespace wAppPrometeoV2.Controllers
 
         public bool validarCodigoUMalas(string codigo, string tipocausa)
         {
-            //TblGeDetDefinicion definicion = new TblGeDetDefinicion();
-            //definicion = db.TblGeDetDefinicion.AsNoTracking().Where(x => x.CCiDetDefinicion == tipocausa && x.CCiDefinicion == codigo /*&& x.CCeDetDefinicion == "A"*/).FirstOrDefault();
-
+            
             View_Causas_Recibos pooObj = db.View_Causas_Recibos.AsNoTracking().Where(x => x.IdDet == tipocausa && x.IdTipReg == codigo).FirstOrDefault();
 
             //if (definicion != null)
@@ -1520,7 +1505,8 @@ namespace wAppPrometeoV2.Controllers
             TimeSpan tsmin = new TimeSpan();
             TimeSpan tsmax = new TimeSpan();
 
-            TblProDetModeloTurno horas = db.TblProDetModeloTurno.AsNoTracking().Where(x => x.CCiDetModeloTurno == tscciturno).FirstOrDefault();
+            //TblProDetModeloTurno horas = db.TblProDetModeloTurno.AsNoTracking().Where(x => x.CCiDetModeloTurno == tscciturno).FirstOrDefault();
+            ZPLA_MANT_MODELOTURNOS horas = db.ZPLA_MANT_MODELOTURNOS.AsNoTracking().Where(x => x.CCiDetModeloTurno == tscciturno).FirstOrDefault();
             DateTime horainicio = Convert.ToDateTime(horas.HrInicioTurno);
             DateTime horafin = Convert.ToDateTime(horas.HrFinTurno);
 
@@ -1555,37 +1541,24 @@ namespace wAppPrometeoV2.Controllers
 
         }
 
+        //[HttpGet]
+        //public PartialViewResult IngresarParam(int? NNuIdRecibo)
+        //{
+            
+        //    string PartialUrl = "~/Views/Partial/Recibo/_ParametrosRecibo.cshtml";
+        //    return PartialView(PartialUrl/*, list*/);
+
+        //}
+
         [HttpPost]
         public JsonResult GrabarKgRep(List<TblProDetKgRepReciboProd> detKgRep, int idrecibo)
         {
             string strResult = string.Empty;
             bool bResult = false;
-            //long NNuIdRecibo = idrecibo;
 
             try
             {
-                //if (GlobalSQL.objSQL == null) { ConnectSQL(); }
-                ////Borro todas los parametros del recibo
-                //string query = "Delete from TblProDetKgRepReciboProd where NNuIdRecibo = " + NNuIdRecibo;
-                //GlobalSQL.objSQL.TraerValorEscalarSql(query);
-
-                ////Agrego todos los registros de la tabla
-                //if (detKgRep != null)
-                //{
-                //    PrometeoEntities dbContextParam2 = new PrometeoEntities();
-
-                //    int secParam = 1;
-                //    foreach (var item in detKgRep)
-                //    {
-                //        item.NNuSecuencia = secParam;
-                //        dbContextParam2.Entry(item).State = EntityState.Added;
-                //        dbContextParam2.TblProDetKgRepReciboProd.Add(item);
-                //        secParam++;
-                //    }
-
-                //    dbContextParam2.SaveChanges();
-                //}
-
+          
                 string strConnSQL = string.Empty;
                 strConnSQL = ConfigurationManager.ConnectionStrings["Prometeo"].ConnectionString;
 
@@ -1629,6 +1602,401 @@ namespace wAppPrometeoV2.Controllers
 
             return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
         }
+
+        //[HttpPost]
+        //public ActionResult UpdateTempParam(List<TblProDetParamReciboProd> listParam)
+        //{
+        //    bool result = true;
+
+        //    try
+        //    {
+        //        HttpContext.Session["listaParamRec"] = listParam;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        result = false;
+        //    }
+
+        //    return Json(new { result }, JsonRequestBehavior.AllowGet);
+
+        //}
+
+        //[HttpPost]
+        //public ActionResult AgregarParametro(TblProDetParamReciboProd objParam)
+        //{
+
+        //    //string username = string.Empty;
+        //    string strResult = string.Empty;
+        //    bool bResult = false;
+        //    long NNuSecuencia = 0;
+
+        //    try
+        //    {
+        //        //username = Request.Cookies["UserCode"].Value;
+        //        var ip = Globals.GetIpAddressClient();
+        //        TblProDetReciboProduccion consRec = db.TblProDetReciboProduccion.AsNoTracking().Where(x => x.NNuIdRecibo == objParam.NNuIdRecibo).FirstOrDefault();
+
+        //        if (consRec != null)
+        //        {
+
+        //            //Consulto ultima secuencia y le agrego 1
+        //            TblProDetParamReciboProd consParam = db.TblProDetParamReciboProd.AsNoTracking().Where(x => x.NNuIdRecibo == objParam.NNuIdRecibo).FirstOrDefault();
+
+        //            if (consParam != null)
+        //            {
+        //                NNuSecuencia = db.TblProDetParamReciboProd.AsNoTracking().Where(x => x.NNuIdRecibo == objParam.NNuIdRecibo).Max(y => y.NNuSecuencia) + 1;
+        //            }
+        //            else
+        //            {
+        //                NNuSecuencia = 1;
+        //            }
+
+        //            objParam.NNuSecuencia = NNuSecuencia;
+        //            objParam.CCeParametro = "I";
+        //            objParam.CCeApruebaRechazo = "P";
+        //            objParam.CTxMotivoRechazo = "";
+
+        //            db.Entry(objParam).State = EntityState.Added;
+        //            db.SaveChanges();
+
+        //            //Actualizo datos de auditoría de modificación de recibo
+        //            //consRec.DFxModificacion = DateTime.Now;
+        //            //consRec.CCiUsuarioModifica = username;
+        //            //consRec.CTxEstacionModifica = ip.ip + "/" + ip.ComputerName;
+        //            //db.Entry(consRec).State = EntityState.Modified;
+
+        //            //db.SaveChanges();
+
+        //            bResult = true;
+        //            strResult = "Parámetros grabados correctamente";
+        //        }
+        //        else
+        //        {
+        //            bResult = false;
+        //            strResult = "Error al grabar el parámetro: El recibo de producción no existe";
+        //        }
+
+        //        return Json(new { Message = strResult, bResultado = bResult, NNuSecuencia }, JsonRequestBehavior.AllowGet);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        bResult = false;
+        //        strResult = "Error al grabar el parámetro: " + ex.Message;
+        //        return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+        //    }
+
+        //}
+
+        //[HttpPost]
+        //public ActionResult EditarParametro(TblProDetParamReciboProd objParam)
+        //{
+
+        //    //string username = string.Empty;
+        //    string strResult = string.Empty;
+        //    bool bResult = false;
+
+        //    try
+        //    {
+        //        //username = Request.Cookies["UserCode"].Value;
+        //        TblProDetReciboProduccion consRec = db.TblProDetReciboProduccion.AsNoTracking().Where(x => x.NNuIdRecibo == objParam.NNuIdRecibo).FirstOrDefault();
+
+        //        if (consRec != null)
+        //        {
+
+        //            //Si el parámetro existe, edito
+        //            TblProDetParamReciboProd consParam = db.TblProDetParamReciboProd.AsNoTracking().Where(x => x.NNuIdRecibo == objParam.NNuIdRecibo && x.NNuSecuencia == objParam.NNuSecuencia).FirstOrDefault();
+
+        //            if (consParam != null)
+        //            {
+        //                //objParam.NNuSecuencia = 10;
+        //                objParam.CCeParametro = "I";
+        //                objParam.CCeApruebaRechazo = "P";
+        //                objParam.CTxMotivoRechazo = "";
+
+        //                db.Entry(objParam).State = EntityState.Modified;
+        //                db.SaveChanges();
+
+        //                bResult = true;
+        //                strResult = "Parámetros editados correctamente";
+        //            }
+        //            else
+        //            {
+        //                bResult = false;
+        //                strResult = "Error al editar el parámetro: El parámetro de producción no existe";
+        //            }
+                    
+        //        }
+        //        else
+        //        {
+        //            bResult = false;
+        //            strResult = "Error al editar el parámetro: El recibo de producción no existe";
+        //        }
+
+        //        return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        bResult = false;
+        //        strResult = "Error al editar el parámetro: " + ex.Message;
+        //        return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+        //    }
+
+        //}
+
+        //[HttpPost]
+        //public ActionResult EliminarParametro(TblProDetParamReciboProd objParam)
+        //{
+
+        //    //string username = string.Empty;
+        //    string strResult = string.Empty;
+        //    bool bResult = false;
+
+        //    try
+        //    {
+        //        //username = Request.Cookies["UserCode"].Value;
+        //        TblProDetReciboProduccion consRec = db.TblProDetReciboProduccion.AsNoTracking().Where(x => x.NNuIdRecibo == objParam.NNuIdRecibo).FirstOrDefault();
+
+        //        if (consRec != null)
+        //        {
+
+        //            //Consulto si existe el parametro
+        //            TblProDetParamReciboProd consParam = db.TblProDetParamReciboProd.AsNoTracking().Where(x => x.NNuIdRecibo == objParam.NNuIdRecibo && x.NNuSecuencia == objParam.NNuSecuencia).FirstOrDefault();
+
+        //            if (consParam != null)
+        //            {
+        //                //objParam.NNuSecuencia = 30;
+        //                //Si el parámetro esta aprobado, no es posible eliminar
+        //                if (consParam.CCeApruebaRechazo != "A")
+        //                {
+        //                    db.Entry(objParam).State = EntityState.Deleted;
+        //                    db.SaveChanges();
+
+        //                    bResult = true;
+        //                    strResult = "Parámetros eliminados correctamente";
+        //                }
+        //                else
+        //                {
+        //                    bResult = false;
+        //                    strResult = "No es posible eliminar un parámetro aprobado";
+        //                }
+                        
+        //            }
+        //            else
+        //            {
+        //                bResult = false;
+        //                strResult = "Error al eliminar el parámetro: El parámetro de producción no existe";
+        //            }
+
+        //        }
+        //        else
+        //        {
+        //            bResult = false;
+        //            strResult = "Error al eliminar el parámetro: El recibo de producción no existe";
+        //        }
+
+        //        return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        bResult = false;
+        //        strResult = "Error al eliminar el parámetro: " + ex.Message;
+        //        return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+        //    }
+
+        //}
+        
+        //[HttpPost]
+        //public ActionResult AgregarUnidMalas(TblProDetUnidadesMalas objUnidMalas)
+        //{
+
+        //    string username = string.Empty;
+        //    string strResult = string.Empty;
+        //    bool bResult = false;
+        //    long NNuSecuencia = 0;
+
+        //    try
+        //    {
+        //        username = Request.Cookies["UserCode"].Value;
+        //        var ip = Globals.GetIpAddressClient();
+        //        TblProDetReciboProduccion consRec = db.TblProDetReciboProduccion.AsNoTracking().Where(x => x.NNuIdRecibo == objUnidMalas.NNuIdRecibo).FirstOrDefault();
+
+        //        if (consRec != null)
+        //        {
+
+        //            //Consulto ultima secuencia y le agrego 1
+        //            TblProDetUnidadesMalas consUnid = db.TblProDetUnidadesMalas.AsNoTracking().Where(x => x.NNuIdRecibo == objUnidMalas.NNuIdRecibo).FirstOrDefault();
+
+        //            if (consUnid != null)
+        //            {
+        //                NNuSecuencia = db.TblProDetUnidadesMalas.AsNoTracking().Where(x => x.NNuIdRecibo == objUnidMalas.NNuIdRecibo).Max(y => y.NNuSecuencia) + 1;
+        //            }
+        //            else
+        //            {
+        //                NNuSecuencia = 1;
+        //            }
+
+        //            objUnidMalas.CCiMotivo = RecuperaMotivosCab(objUnidMalas.CTpRegistro, objUnidMalas.CTpCausa);
+        //            objUnidMalas.NNuSecuencia = NNuSecuencia;
+        //            objUnidMalas.CCeUnidadesMalas = "I";
+        //            objUnidMalas.CCeAprobacion = "P";
+        //            objUnidMalas.CTxMotivoRechazo = "";
+        //            objUnidMalas.DFxRegistro = DateTime.Now;
+        //            objUnidMalas.CTxUsuarioRegistro = username;
+        //            objUnidMalas.CTxEquipoRegistra = ip.ip + "/" + ip.ComputerName;
+
+        //            db.Entry(objUnidMalas).State = EntityState.Added;
+        //            db.SaveChanges();
+                    
+        //            bResult = true;
+        //            strResult = "Scrap grabado correctamente";
+        //        }
+        //        else
+        //        {
+        //            bResult = false;
+        //            strResult = "Error al grabar el scrap: El recibo de producción no existe";
+        //        }
+
+        //        return Json(new { Message = strResult, bResultado = bResult, NNuSecuencia }, JsonRequestBehavior.AllowGet);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        bResult = false;
+        //        strResult = "Error al grabar el scrap: " + ex.Message;
+        //        return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+        //    }
+
+        //}
+
+        //[HttpPost]
+        //public ActionResult EditarUnidMalas(TblProDetUnidadesMalas objUnidMalas)
+        //{
+
+        //    string username = string.Empty;
+        //    string strResult = string.Empty;
+        //    bool bResult = false;
+
+        //    try
+        //    {
+        //        username = Request.Cookies["UserCode"].Value;
+        //        var ip = Globals.GetIpAddressClient();
+        //        TblProDetReciboProduccion consRec = db.TblProDetReciboProduccion.AsNoTracking().Where(x => x.NNuIdRecibo == objUnidMalas.NNuIdRecibo).FirstOrDefault();
+
+        //        if (consRec != null)
+        //        {
+
+        //            //Si el registro de scrap existe, edito
+        //            TblProDetUnidadesMalas consUnid = db.TblProDetUnidadesMalas.AsNoTracking().Where(x => x.NNuIdRecibo == objUnidMalas.NNuIdRecibo && x.NNuSecuencia == objUnidMalas.NNuSecuencia).FirstOrDefault();
+
+        //            if (consUnid != null)
+        //            {
+        //                //objParam.NNuSecuencia = 10;
+
+        //                objUnidMalas.CTpRegistro = consUnid.CTpRegistro;
+        //                objUnidMalas.CCiMotivo = consUnid.CCiMotivo;
+        //                objUnidMalas.CTpCausa = consUnid.CTpCausa;
+        //                objUnidMalas.CCiMaquina = consUnid.CCiMaquina;
+        //                objUnidMalas.ItemCode = consUnid.ItemCode;
+        //                objUnidMalas.DFxRegistro = consUnid.DFxRegistro;
+        //                objUnidMalas.CTxUsuarioRegistro = consUnid.CTxUsuarioRegistro;
+        //                objUnidMalas.CTxEquipoRegistra = consUnid.CTxEquipoRegistra;
+
+        //                objUnidMalas.CCeUnidadesMalas = "I";
+        //                objUnidMalas.CCeAprobacion = "P";
+        //                objUnidMalas.CTxMotivoRechazo = "";
+        //                objUnidMalas.DFxModifica = DateTime.Now;
+        //                objUnidMalas.CTxUsuarioModifica = username;
+        //                objUnidMalas.CTxEquipoModifica = ip.ip + "/" + ip.ComputerName;
+
+        //                db.Entry(objUnidMalas).State = EntityState.Modified;
+        //                db.SaveChanges();
+        //                bResult = true;
+        //                strResult = "Scrap editado correctamente";
+        //            }
+        //            else
+        //            {
+        //                bResult = false;
+        //                strResult = "Error al editar el scrap: El registro de scrap no existe";
+        //            }
+
+        //        }
+        //        else
+        //        {
+        //            bResult = false;
+        //            strResult = "Error al editar el scrap: El recibo de producción no existe";
+        //        }
+
+        //        return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        bResult = false;
+        //        strResult = "Error al editar el parámetro: " + ex.Message;
+        //        return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+        //    }
+
+        //}
+
+        //[HttpPost]
+        //public ActionResult EliminarUnidMalas(TblProDetUnidadesMalas objUnidMalas)
+        //{
+
+        //    string username = string.Empty;
+        //    string strResult = string.Empty;
+        //    bool bResult = false;
+
+        //    try
+        //    {
+        //        username = Request.Cookies["UserCode"].Value;
+        //        TblProDetReciboProduccion consRec = db.TblProDetReciboProduccion.AsNoTracking().Where(x => x.NNuIdRecibo == objUnidMalas.NNuIdRecibo).FirstOrDefault();
+
+        //        if (consRec != null)
+        //        {
+
+        //            //Consulto si existe el scrap
+        //            TblProDetUnidadesMalas consUnid = db.TblProDetUnidadesMalas.AsNoTracking().Where(x => x.NNuIdRecibo == objUnidMalas.NNuIdRecibo && x.NNuSecuencia == objUnidMalas.NNuSecuencia).FirstOrDefault();
+
+        //            if (consUnid != null)
+        //            {
+        //                //objParam.NNuSecuencia = 30;
+        //                //Si el parámetro esta aprobado, no es posible eliminar
+        //                if (consUnid.CCeAprobacion != "A")
+        //                {
+        //                    db.Entry(objUnidMalas).State = EntityState.Deleted;
+        //                    db.SaveChanges();
+
+        //                    bResult = true;
+        //                    strResult = "Scrap eliminado correctamente";
+        //                }
+        //                else
+        //                {
+        //                    bResult = false;
+        //                    strResult = "No es posible eliminar un scrap aprobado";
+        //                }
+
+        //            }
+        //            else
+        //            {
+        //                bResult = false;
+        //                strResult = "Error al eliminar el scrap: El registro de scrap no existe";
+        //            }
+
+        //        }
+        //        else
+        //        {
+        //            bResult = false;
+        //            strResult = "Error al eliminar el parámetro: El recibo de producción no existe";
+        //        }
+
+        //        return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        bResult = false;
+        //        strResult = "Error al eliminar el scrap: " + ex.Message;
+        //        return Json(new { Message = strResult, bResultado = bResult }, JsonRequestBehavior.AllowGet);
+        //    }
+
+        //}
 
     }
 }

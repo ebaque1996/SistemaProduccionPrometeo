@@ -1,0 +1,331 @@
+﻿
+@using System
+@using System.Web.Helpers
+@using Microsoft.AspNet.Identity
+
+@*@if (!Request.IsAuthenticated)
+    {
+        Response.Redirect("~/Account/Login");
+    }*@
+
+<div class="row">
+    <div class="col-md-6" style="display: flex; justify-content: flex-end">
+        <div id="loader" style="display: none;">
+            <img src="~/Content/spinner/ajax-loader.gif" />
+        </div>
+    </div>
+</div>
+
+
+
+<body>
+    <div class="content">
+        <div class="row">
+            <div class="col">
+                <div class="box box-default">
+                    <div class="box-body">
+                        <input type="button" class="btn btn-primary" id="btnNuevo" value="Nuevo" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <div class="box box-default" id="boxCons">
+                    <div class="box-header with-border">
+                        <h3 class="box-title">Consultar Recibos, Scraps y Paradas de Máquinas </h3>
+                    </div>
+
+                    <div class="box-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="form-group">
+                                        <div class="col-md-4">
+                                            <label class="form-control no-border">Máquina:</label>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <input type="text" id="txtSelectMaquina" />
+                                            <input type="text" id="txtMaquina" name="txtMaquina" value="" hidden />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="form-group">
+                                        <div class="col-md-4">
+                                            <label class="form-control no-border">OF SAP / Artículo:</label>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <input type="text" id="txtSelectOFArt" />
+                                            <input type="text" id="txtOFArt" value="0" hidden />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="form-group">
+                                        <div class="col-md-4">
+                                            <label class="form-control no-border">Visualizar OF:</label>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <input type="checkbox" name="chkEstado" id="cboxCons" data-toggle="toggle"
+                                                   data-on="Cerradas" data-off="Abiertas" @*checked*@ />
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    @*<div class="box-footer">
+                        <button type="button" id="btnConsultar" class="btn btn-primary"><i class="fa fas fa-search"></i> Consultar</button>
+                    </div>*@
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                <div class="box box-default">
+                    <div class="box-body">
+                        <div>
+                            <!-- Nav tabs -->
+                            <ul class="nav nav-tabs" role="tablist">
+                                <li role="presentation" class="active"><a href="#home" id="btnReciboProduccion" aria-controls="home" role="tab" data-toggle="tab">Recibo Producción</a></li>
+                                <li role="presentation"><a href="#profile" id="btnScraps" aria-controls="profile" role="tab" data-toggle="tab">Scraps</a></li>
+                                <li role="presentation"><a href="#settings" id="btnParadaMaquina" aria-controls="settings" role="tab" data-toggle="tab">Parada Máquina</a></li>
+                            </ul>
+
+                            <!-- Tab panes -->
+                            <div class="tab-content">
+                                <div role="tabpanel" class="tab-pane active" id="home">
+
+                                    <div class="box box-default">
+                                        <div class="box-body">
+
+                                            <button type="button" id="btnApruebaRecibos" class="btn btn-primary"><i class="glyphicon glyphicon-ok"></i> Aprueba Recibo(s) </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="box box-default" id="boxRecibos">
+                                        <div class="box-header with-border">
+                                            <h3 class="box-title"> Recibos de Producción No Aprobados  </h3>
+                                        </div>
+
+                                        <div class="box-body">
+                                            <input type="button" class="btn btn-primary" id="btnSelectTodoReciboProduccion" value="Seleccionar Todo" />
+                                            <input type="button" class="btn btn-primary" id="btnBorrarSelecReciboProduccion" value="Borrar Selección" />
+
+                                            <br /> <br />
+                                            <table id="tblDetRPNoAprobados" class="display" style="width:100%">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Máquina</th>
+                                                        <th>Id OF</th>
+                                                        <th>DocNum</th>
+                                                        <th>Id Recibo</th>
+                                                        <th>Unidades Buenas</th>
+                                                        <th>Turno</th>
+                                                        <th>Operador</th>
+                                                        <th>Ayudante</th>
+                                                        <th>Fecha Registro</th>
+                                                        <th></th>
+                                                    </tr>
+                                                </thead>
+                                            </table>
+                                        </div>
+
+                                    </div>
+
+                                    @* Aprobados *@
+
+                                    <div class="box box-default" id="boxRecibos">
+                                        <div class="box-header with-border">
+                                            <h3 class="box-title"> Recibos de Producción Aprobados  </h3>
+                                        </div>
+
+                                        <div class="box-body">
+                                            <table id="tblDetRPAprobados" class="display" style="width:100%">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Máquina</th>
+                                                        <th>Id OF</th>
+                                                        <th>DocNum</th>
+                                                        <th>Id Recibo</th>
+                                                        <th>Unidades Buenas</th>
+                                                        <th>Turno</th>
+                                                        <th>Operador</th>
+                                                        <th>Ayudante</th>
+                                                        <th>Fecha Registro</th>
+                                                        <th></th>
+                                                    </tr>
+                                                </thead>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div role="tabpanel" class="tab-pane" id="profile">
+
+                                    <div class="box box-default">
+                                        <div class="box-body">
+                                            <button type="button" id="btnApruebaScraps" class="btn btn-primary"><i class="glyphicon glyphicon-ok"></i> Aprueba Scraps </button>
+                                        </div>
+                                    </div>
+
+                                    @*<div class="row">
+                                        <div class="col">*@
+                                    <div class="box box-default" id="boxRecibos">
+                                        <div class="box-header with-border">
+                                            <h3 class="box-title"> Unidades Malas(Scraps) No Aprobadas </h3>
+                                        </div>
+
+                                        <div class="box-body">
+                                            <input type="button" class="btn btn-primary" id="btnSelectTodoScraps" value="Seleccionar Todo" />
+                                            <input type="button" class="btn btn-primary" id="btnBorrarSelecScraps" value="Borrar Selección" />
+
+                                            <br /> <br />
+                                            <table id="tblDetScrapsNoAprobados" class="display" style="width:100%">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Id OF</th>
+                                                        <th>DocNum</th>
+                                                        <th>Id Recibo </th>
+                                                        <th>Sec.</th>
+                                                        <th>Motivo </th>
+                                                        <th>Causa </th>
+                                                        <th>Unidades </th>
+                                                        <th>Kilos </th>
+                                                        <th>Turno</th>
+                                                        <th>Fecha Registro</th>
+                                                        <th></th>
+                                                    </tr>
+                                                </thead>
+                                            </table>
+                                        </div>
+
+                                        @*</div>
+                                        </div>*@
+                                    </div>
+
+                                    @*<div class="row">
+                                        <div class="col">*@
+                                    <div class="box box-default" id="boxRecibos">
+                                        <div class="box-header with-border">
+                                            <h3 class="box-title">Unidades Malas(Scraps) Aprobadas</h3>
+                                        </div>
+
+                                        <div class="box-body">
+                                            <table id="tblDetScrapsAprobados" class="display" style="width:100%">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Id OF</th>
+                                                        <th>DocNum</th>
+                                                        <th>Id Recibo </th>
+                                                        <th>Sec.</th>
+                                                        <th>Motivo </th>
+                                                        <th>Causa </th>
+                                                        <th>Unidades </th>
+                                                        <th>Kilos </th>
+                                                        <th>Turno</th>
+                                                        <th>Fecha Registro</th>
+                                                        <th></th>
+                                                    </tr>
+                                                </thead>
+                                            </table>
+                                        </div>
+
+                                    </div>
+
+
+                                    @*</div>*@
+                                    @*</div>*@
+                                </div>
+
+                                <div role="tabpanel" class="tab-pane" id="settings">
+
+                                    <div class="box box-default">
+                                        <div class="box-body">
+                                            <button type="button" id="btnApruebaParadaMaquina" class="btn btn-primary"><i class="glyphicon glyphicon-ok"></i> Aprueba Registro(s) </button>
+                                        </div>
+                                    </div>
+
+                                    @*<div class="row">*@
+                                    <div class="box box-default">
+                                        <div class="box-header with-border">
+                                            <h3 class="box-title"> Paradas de Máquina no Aprobadas </h3>
+                                        </div>
+
+                                        <div class="box-body">
+                                            <input type="button" class="btn btn-primary" id="btnSelectTodoParadaMaquina" value="Seleccionar Todo" />
+                                            <input type="button" class="btn btn-primary" id="btnBorrarSelecParadaMaquina" value="Borrar Selección" />
+
+                                            <br /> <br />
+                                            <div class="form-group">
+                                                <div class="table-responsive">
+                                                    <table id="tblParadas" class="display" style="width:100%">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Id Parada</th>
+                                                                <th>Id OF/DocNum</th>
+                                                                <th>Motivo Parada</th>
+                                                                <th>Causa Parada</th>
+                                                                <th>Fecha Inicio</th>
+                                                                <th>Fecha Fin</th>
+                                                                <th>Tiempo Transcurrido</th>
+                                                                <th>Estado</th>
+                                                                <th></th>
+                                                            </tr>
+                                                        </thead>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        @*</div>*@
+                                    </div>
+
+                                    @*<div class="row">*@
+                                    <div class="box box-default">
+                                        <div class="box-header with-border">
+                                            <h3 class="box-title"> Paradas de Máquina Aprobadas</h3>
+                                        </div>
+
+                                        <div class="box-body">
+                                            <div class="form-group">
+                                                <div class="table-responsive">
+                                                    <table id="tblParadasAprobadas" class="display" style="width:100%">
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Id Parada</th>
+                                                                <th>Id OF/DocNum</th>
+                                                                <th>Motivo Parada</th>
+                                                                <th>Causa Parada</th>
+                                                                <th>Fecha Inicio</th>
+                                                                <th>Fecha Fin</th>
+                                                                <th>Tiempo Transcurrido</th>
+                                                                <th>Estado</th>
+                                                                <th></th>
+                                                            </tr>
+                                                        </thead>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    @*</div>*@
+                                </div>
+                            </div>
+
+                        </div> 
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+
+<script src="~/Scripts/ModAprobacion/Aprobacion.js"></script>

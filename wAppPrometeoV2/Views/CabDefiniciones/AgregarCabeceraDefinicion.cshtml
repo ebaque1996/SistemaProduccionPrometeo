@@ -1,0 +1,110 @@
+﻿@model Prometeo.TblGeCabDefinicion
+@using Microsoft.AspNet.Identity;
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+@{ 
+    Layout = null;
+}
+<h2>Crear Cabecera Definición</h2>
+
+    <div class="class=" col-md-6">
+        <div class="box box-info">
+            <div class="box-header with-border">
+                <h3 class="box-title">Registro Cabecera Definición</h3>
+            </div>
+
+            <form class="input-horizontal">
+                <div class="box-body">
+
+                    <div class="input-group">
+                        <label for="CCiDefinicion" class="control-label">Código</label>
+                        @Html.EditorFor(model => model.CCiDefinicion, new { htmlAttributes = new { @id = "txtCCIDefinicion", @class = "form-control" } })
+                    </div>
+
+                    <div class="input-group">
+                        <label for="CDsMaquina" class="control-label">Descripción</label>
+                        @Html.EditorFor(model => model.CDsDefinicion, new { htmlAttributes = new { @id = "txtCDSDefinicion", @class = "form-control" } })
+                    </div>
+
+                    @*<div class="checkbox">
+                        <label>
+                            <input id="chkEstado" type="checkbox" , checked> Activo
+                        </label>
+                    </div>*@
+
+                    <div>
+                        <input type="checkbox" name="chkEstado" checked data-toggle="toggle"
+                               data-on="Activo" data-off="Inactivo">
+                    </div>
+                </div>
+
+                <div class="box-footer">
+                    <input type="submit" onclick="return EjecutaGrabar();"
+                           value="Grabar" class="btn btn-primary" />
+                </div>
+            </form>
+        </div>
+    </div>
+
+<script type="text/javascript">
+    
+    function EjecutaGrabar() {
+
+        var CCiDefinicion = document.getElementById("txtCCIDefinicion").value;
+        var CDsDefinicion = document.getElementById("txtCDSDefinicion").value;
+        var CCeDetDefinicion = $('input[name="chkEstado"]').is(':checked')
+        var CDsCCeDetDefinicion = "A";
+
+        if (CCeDetDefinicion != false) {
+            CDsCCeDetDefinicion = "I";
+        }
+
+        var jsonCad = "{'Registro':'I', 'CCiDefinicion':'" + CCiDefinicion + "'";
+        jsonCad = jsonCad + ", 'CDsDefinicion': '" + CDsDefinicion + "'";
+        jsonCad = jsonCad + ", 'CCeDetDefinicion': '" + CDsCCeDetDefinicion + "'";
+        jsonCad = jsonCad + "}";
+
+        swal({
+            title: "Cabecera Definición ",
+            text: "Esta seguro que desea grabar los datos",
+            type: "info",
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true
+        }, function (isConfirm) {
+            if (isConfirm) {
+                $.ajax(
+                    {
+                        type: "POST",
+                        url: "/CabDefiniciones/Create/",
+                        data: jsonCad,
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        success: function (data) {
+
+                            if (data.bResultado) {
+                                swal({
+                                    title: "Saved",
+                                    Message: data.Message,
+                                    type: "success"
+                                }, function (isConfirm) {
+                                    if (isConfirm) {
+                                        location.href = '@Url.Action("Index", "CabDefiniciones")';
+                                    }
+                                });
+                            }
+                            else {
+                                swal("Cancelled", data.Message, "error");
+                            }
+                        }
+                    }
+                )
+            }
+            });
+        return false;
+    }
+</script>

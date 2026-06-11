@@ -1,0 +1,117 @@
+﻿
+<section class="content">
+    <div class="box-body">
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                <label class="form-control no-border">Cod Tipo Familia</label>
+                <input type="text" class="form-control" name="txtCCiTipoFamiliaAdd"
+                       id="txtCCiTipoFamiliaAdd" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                <label class="form-control no-border">Desc Tipo Familia</label>
+                <input type="text" class="form-control" id="txtCDsTipoFamiliaAdd"
+                       name="txtCDsTipoFamiliaAdd" />
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary"
+                id="SaveTipoFmlaAdd"
+                style="font-size:30px;">
+            <i class="fa fa-save"> </i>
+        </button>
+        <button type="button" class="btn btn-danger pull-right"
+                data-dismiss="modal"
+                style="font-size:30px;">
+            <i class="fa fa-close"></i>
+        </button>
+    </div>
+</section>
+
+
+
+<script>
+    $('#SaveTipoFmlaAdd').on('click', function () {
+        
+        var CCiTipoFamilia = document.getElementById("txtCCiTipoFamiliaAdd").value;
+        var CDsTipoFamilia = document.getElementById("txtCDsTipoFamiliaAdd").value;
+        
+        if (CCiTipoFamilia === "") {
+            swal(
+                'Error',
+                "Ingrese Código de Tipo de Familia",
+                'error'
+            );
+            return;
+        }
+
+        if (CDsTipoFamilia === "") {
+            swal(
+                'Error',
+                "Ingrese Descripción de Tipo de Familia",
+                'error'
+            );
+            return;
+        }
+
+        var model = {
+            NNuIdTipoFamilia: 0,
+            CCiTipoFamilia: CCiTipoFamilia,
+            CDsTipoFamilia: CDsTipoFamilia,
+            CCeTipoFamilia: "A",
+            CTpRegistro: "I"
+        }
+
+        var previousWindowKeyDown = window.onkeydown;
+
+        swal({
+            title: "Tipo de Familia ",
+            text: "¿Está Seguro de Grabar este Registro?",
+            type: "info",
+            showCancelButton: true,
+            closeOnConfirm: false,
+            showLoaderOnConfirm: true
+        }, function (isConfirm) {
+            window.onkeydown = previousWindowKeyDown;
+            if (isConfirm) {
+                $.ajax({
+                    url: "/TipoFamilia/GrabaRegistroCabTipoFamilia",
+                    type: "POST",
+                    data: JSON.stringify(model),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.bResultado === false) {
+                            Swal.fire(
+                                'error',
+                                data.Message,
+                                'error'
+                            );
+                            return;
+                        }
+                        
+                        swal(
+                            'Exito!',
+                            data.Message,
+                            'success'
+                        );
+
+                        var myUrl = '/TipoFamilia/TipoFamilia';
+                        window.setTimeout(function () {
+                            window.location.href = myUrl;
+                        }, 1000);
+
+                    }
+                });
+            }
+        });
+
+    });
+</script>

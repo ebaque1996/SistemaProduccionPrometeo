@@ -46,9 +46,9 @@
             </div>
             <div class="box-footer">
                 <input type="button"
-                        class="btn btn-primary"
-                        id="btnBusqueda"
-                        value="Consultar" />
+                       class="btn btn-primary"
+                       id="btnBusqueda"
+                       value="Consultar" />
             </div>
 
         </div>
@@ -77,6 +77,8 @@
                                 <th> Id OF SAP </th>
                                 <th> No. Articulo </th>
                                 <th> Descripción </th>
+                                <th> Stock 103.</th>
+
                                 <th> Cant. Plan</th>
                                 <th> Cant. Buenas</th>
                                 <th> Cant. Malas </th>
@@ -85,7 +87,7 @@
                                 <th> Kg Falta.</th>
 
                                 @*<th> Días Prod </th>
-                                    <th> Horas Prod.</th>*@
+        <th> Horas Prod.</th>*@
 
                                 <th> Kg/Día </th>
                                 <th> Prod Día </th>
@@ -102,6 +104,36 @@
             </div>
         </div>
     </div>
+
+
+
+    <div class="row">
+        <div class="box box-default ">
+            <div class="box-header with-border" style="text-align:center">
+                <label> Detalle por Productos Padre </label>
+            </div>
+
+            <div class="box-body">
+
+                <div class="table-responsive">
+                    <table id="tblDetProductos" class="display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Código Producto</th>
+                                <th>Descripción</th>
+                                <th> Horas Prod / Falta </th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
 </div>
 
 <div class="modal fade" id="lista_productosModal" tabindex="-1" role="dialog">
@@ -142,8 +174,7 @@
     var iRow;
 
     table = $('#tblDetOf').DataTable({});
-
-
+    
     $(document).ready(function () {
         $("#txtSelectMaquina").on("select2-selecting", function (e) {
             document.getElementById('txtMaquina').value = e.val;
@@ -377,6 +408,8 @@
 
         var table1 = $("#tblDetOf").dataTable();
 
+        var tableProd = $('#tblDetProductos').dataTable();
+
         var jdata;
 
         $.ajax({
@@ -393,6 +426,7 @@
             jdata = result.items
 
             table1.fnDestroy();
+            tableProd.fnDestroy();
 
             table1 = $('#tblDetOf').dataTable({
 
@@ -450,6 +484,7 @@
                     { "data": "DocNum", "className": 'DocNum', "title": "Id OF SAP ", orderable: false, "width": "5%" },
                     { "data": "ItemCode", "className": 'ItemCode', "title": "No. Articulo", orderable: false, "width": "5%" },
                     { "data": "ItemName", "className": 'ItemName', "title": "Descripción", orderable: false, "width": "5%" },
+                    { "data": "OnHand_103", "className": 'OnHand_103', "title": "OnHand_103", orderable: false, "width": "5%" },
                     { "data": "NNuCantPlanificada", "className": 'NNuCantPlanificada', "title": "Cant. Plan", orderable: false, "width": "5%" },
                     { "data": "NNuCantBuenas", "className": 'NNuCantBuenas', "title": "Cant. Buenas", orderable: false, "width": "5%" },
                     { "data": "NNuCantUnMalas", "className": 'NNuCantUnMalas', "title": "Cant. Malas", orderable: false, "width": "5%" },
@@ -534,8 +569,47 @@
                 , destroy: false
                 , iDisplayLength: 100
 
-            })
-                ;
+            });
+
+
+
+
+
+            tableProd = $('#tblDetProductos').dataTable({
+
+                orderable: false,
+                rowReorder: false,
+                retrieve: true,
+                searching: false,
+                scrollY: true,
+                scrollX: true,
+                scrollCollapse: false,
+                fixedColumns: true,
+                paging: false,
+                //select: { style: 'single' },
+
+                "data": result.listProductos,
+
+                "language": {
+                    "decimal": ".",
+                    "thousands": ","
+                },
+                responsive: true,
+
+                "columns": [
+                   
+                    { "data": "CCiProducto", "className": 'CCiProducto', "title": "Código Producto", orderable: false, "width": "20%" },
+                    { "data": "CDsProducto", "className": 'CDsProducto', "title": "Descripción", orderable: false, "width": "50%" },
+                    { "data": "NNuHorasProdFalta", "className": 'NNuHorasProdFalta', "title": "Horas Prod / Falta", orderable: false, "width": "30%" },
+                   
+                ]
+               
+                , fixedColumns: true
+                , destroy: false
+                , iDisplayLength: 100
+
+            });
+            
         });
     }
 

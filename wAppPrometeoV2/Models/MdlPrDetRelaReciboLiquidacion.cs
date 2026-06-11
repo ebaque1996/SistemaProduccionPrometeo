@@ -7,7 +7,7 @@ namespace wAppPrometeoV2.Models
 {
     public class MdlPrDetRelaReciboLiquidacion
     {
-        public int NNuIdLiquidacion { get; set; }
+        public long NNuIdLiquidacion { get; set; }
         public long NNuIdRecibo { get; set; }
         public long NNuIdOF { get; set; }
         public int NNuSecuencia { get; set; }
@@ -15,5 +15,7 @@ namespace wAppPrometeoV2.Models
         public decimal? NNuUnMalas { get; set; }
 
         public decimal? NNuKgMalas { get; set; }
+
+        public DateTime? DFxFinParcial { get; set; }
     }
 }

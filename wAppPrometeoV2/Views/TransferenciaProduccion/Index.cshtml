@@ -1,0 +1,98 @@
+﻿@using System
+@using System.Web.Helpers
+@using Microsoft.AspNet.Identity
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+<script src="~/Scripts/GeneraTransferenciaSAP.js"></script>
+
+<h2> Transferencia Producción </h2>
+<p> Este proceso genera la transferencia de stock de las unidades liquidadas de la bodega 109 a la 103 </p>
+
+
+<div class="content">
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Transferencias a procesar </h3>
+            </div>
+
+            <div class="box-body">
+                <div class="form-group">
+                    <div class="table-responsive">
+                        <table id="tblDetLiquidaciones" class="display" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Id Liquidación</th>
+                                    <th>Id OF / DocNumSAP</th>
+                                    <th>Fecha Liq</th>
+                                    <th>Código</th>
+                                    <th>Descripción</th>
+                                    @*<th>Saldo Uni.</th>*@
+                                    <th>Unid Liq</th>
+                                    <th>Unid Pend.</th>
+                                    <th>Unid Trans</th>
+                                    <th>Saldo Uni.</th>
+                                    <th>Unid a Trans</th>
+                                    @*<th></th>*@
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="box-footer">
+                <div class="form-group">
+                    <input type="button" class="btn btn-primary" id="btnGeneraTransferencia"
+                           value="Generar Transferencia" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="lista_productosModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h4 class="modal-title"> Detalle de Requisiciones y Recibos</h4>
+            </div>
+            <div class="modal-body table-placeholder2"></div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    $('#tblDetLiquidaciones').DataTable({}).on('click', '.btnShowInfoReq', function () {
+        var table = $('#tblDetLiquidaciones').DataTable();
+        var data = table.row($(this).parents('tr')).data();
+
+        $.ajax({
+            type: 'GET',
+            url: "/Liquidacion/GetInfoSaldos",
+            //data: { NNuIdLiquidacion: data.NNuIdLiquidacion },
+            data: { NNuIdOF: data.NNuIdOF },
+            dataType: 'html',
+
+        }).done(function (response) {
+            $('.table-placeholder2').html(response);
+            $('#lista_productosModal').modal('show');
+
+        }
+        ).fail(function () {
+            alert("error");
+        });
+    });
+    
+</script>
+
+
+

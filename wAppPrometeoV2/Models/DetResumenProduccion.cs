@@ -7,7 +7,7 @@ namespace wAppPrometeoV2.Models
 {
     public class DetResumenProduccion
     {
-        public int NNuIdOF { get; set; }
+        public long NNuIdOF { get; set; }
         public int DocNum { get; set; }
         public string CCiMaquina { get; set; }
         public string ItemCode { get; set; }

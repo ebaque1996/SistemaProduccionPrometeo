@@ -1,0 +1,176 @@
+﻿
+@using Microsoft.AspNet.Identity;
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+<h2> Consulta de Saldos de Requisiciones </h2>
+
+<div class="content">
+    <div class="row">
+        <div class="box box-default">
+
+            <div class="box-header with-border">
+                <h3 class="box-title"> Datos de Consulta </h3>
+            </div>
+            <div class="box-body">
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">OF Sap:</label>
+                            </div>
+
+                            <div class="col-md-8">
+                                <input type="text" id="txtSelectOFArt" />
+                                <input type="text" id="txtOFArt" hidden />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <div class="col-md-1">
+                            <label class="form-control no-border" id="lblOFC"><input type="checkbox" id="cboxCons"></label>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-control no-border" id="lblOFC2"> Visualizar OF Cerradas</label>
+                        </div>
+                    </div>
+                </div>
+
+                <br />
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">F. Desde:</label>
+                            </div>
+                            <div class="col-md-8">
+                                <input type="date" class="form-control" id="txtFechaDesde" placeholder="Fecha" />
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">F. Hasta:</label>
+                            </div>
+                            <div class="col-md-8">
+                                <input type="date" class="form-control" id="txtFechaHasta" placeholder="Fecha" />
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <br />
+
+            </div>
+
+            <div class="box-footer">
+                <div class="row">
+
+                    <div class="col-md-2">
+                        <a href="#" id="ExportPdfSt">
+                            <i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:24px"> </i>
+                            <label> xlsx </label>
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+<script>
+
+    $(document).ready(function () {
+        $("#txtSelectOFArt").on("select2-selecting", function (e) { document.getElementById('txtOFArt').value = e.val; });
+       
+        $('#txtSelectOFArt').select2({
+            width: '100%',
+            allowClear: true,
+            minimumInputLength: 3,
+            placeholder: "OF Sap | Artículo",
+
+            ajax: {
+                url: '/ConsultaSaldos/GetOFs',
+                dataType: 'json',
+
+                data: function (term, page) {
+                    return {
+                        q: term, cerr: document.getElementById("cboxCons").checked // search term
+                    };
+                },
+                results: function (data, page) { // parse the results into the format expected by Select2.
+                    // since we are using custom formatting functions we do not need to alter the remote JSON data
+                    return { results: data.items };
+                },
+                cache: true
+            },
+            dropdownCssClass: "bigdrop", // apply css that makes the dropdown taller
+            escapeMarkup: function (m) { return m; } // we do not want to escape markup since we are displaying html in results
+        });
+
+        toastr.options = {
+            "closeButton": false,
+            "debug": false,
+            "newestOnTop": false,
+            "positionClass": "toast-top-right",
+            "preventDuplicates": false,
+            "onclick": null,
+            "showDuration": "300",
+            "hideDuration": "1000",
+            "timeOut": "10000",
+            "extendedTimeOut": "1000",
+            "showEasing": "swing",
+            "hideEasing": "linear",
+            "showMethod": "fadeIn",
+            "hideMethod": "fadeOut"
+        };
+    });
+
+    $('#ExportPdfSt').click(function () { ExportaPDF() });
+
+    function ExportaPDF() {
+
+        if (document.getElementById('txtFechaDesde').value == '' || document.getElementById('txtFechaHasta').value == '') {
+            toastr.error('Debe ingresar fecha desde y hasta', 'Consulta de Saldos de Requisición');
+            return;
+        }
+
+        if (document.getElementById('txtFechaDesde').value > document.getElementById('txtFechaHasta').value) {
+            toastr.error('La fecha desde debe ser menor o igual a la fecha hasta', 'Consulta de Saldos de Requisición');
+            return;
+        }
+
+        var baseurl = '@Url.Action("ExportDataSaldos", "ConsultaSaldos")';
+        
+        document.getElementById('txtOFArt').value = document.getElementById('txtOFArt').value != '' ? document.getElementById('txtOFArt').value : 0;
+
+         var url = baseurl + '?NNuIdOF=' + document.getElementById('txtOFArt').value;
+         url = url + "&FechaDesde=" + document.getElementById('txtFechaDesde').value;
+         url = url + "&FechaHasta=" + document.getElementById('txtFechaHasta').value;
+         //url = url + "&sEstados=" + sEstados3;
+
+        location.href = url;
+
+    }
+
+</script>
+
+
+
+

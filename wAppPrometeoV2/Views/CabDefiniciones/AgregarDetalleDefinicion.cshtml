@@ -1,0 +1,136 @@
+﻿@model Prometeo.TblGeDetDefinicion
+@using Microsoft.AspNet.Identity;
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+@{
+    Layout = null;
+}
+
+    <div>
+        <div class="box-body">
+            <div class="form-group">
+                <label for="CCiCabDefinicion" class="control-label">Definición</label>
+                @Html.DropDownList("ddlCabDefiniciones", new SelectList(ViewBag.ListaCab, "CCiDefinicion", "CDsDefinicion"), "Select Definción", new { @class = "form-control" })
+            </div>
+
+            <div class="form-group">
+                <label for="CCiDetDefinicion" class="control-label">Código</label>
+                @Html.EditorFor(model => model.CCiDefinicion, new { htmlAttributes = new { @id = "txtCCiDetDefiniciones", @class = "form-control" } })
+            </div>
+
+            <div class="form-group">
+                <label for="CDsDetDefinición" class="control-label">Descripción</label>
+                @Html.EditorFor(model => model.CDsDetDefinicion, new { htmlAttributes = new { @id = "txtCDSDetDefiniciones", @class = "form-control" } })
+            </div>
+
+            <div class="form-group">
+                <label for="CTxValor" class="control-label">Valor Texto</label>
+                @Html.EditorFor(model => model.CTxValor, new { htmlAttributes = new { @id = "txtCTxValores", @class = "form-control" } })
+            </div>
+
+            <label for="CTxValor" class="form-group">Valor</label>
+            <div class="form-group">
+                @Html.EditorFor(model => model.NNuValor, new { htmlAttributes = new { @id = "NNuValores", @class = "form-control" } })
+            </div>
+
+            <div class="checkbox">
+                <label>
+                    <input id="chkEstado" type="checkbox"> Activo
+                </label>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button id="btnGrabarDetalleDefinicion" class="btn btn-sm btn-success">
+                <i class="glyphicon glyphicon-floppy-disk"></i> Grabar
+            </button>
+            <button id="btnCerrarModalDetalleDefiniciones" class="btn btn-sm btn-danger" data-dismiss="modal" aria-hidden="true">
+                <i class="glyphicon glyphicon-remove"></i> Cerrar
+            </button>
+        </div>
+</div>
+
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        $('#ddlCabDefinicion').change(function () {
+            var txtCCiDefincion = $('#ddlCabDefinicion :selected').val();
+            if (txtCCiDefincion != "") {
+
+                var json = "{'CCiDefinicion':'" + txtCCiDefincion + "'";
+                json = json + "}";
+
+                $.ajax({
+                    url: '/CabDefiniciones/GetLastSecDetDefincion/',
+                    type: 'POST',
+                    dataType: 'json',
+                    data: json,
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (data) {
+                        // get the result and do some magic with it
+                        if (data.NNuSecuencia != 0) {
+
+                            var iNNuSecuencia = 0;
+                            iNNuSecuencia = parseInt(data.NNuSeCuencia) + 1;
+
+                            document.getElementById('txtNNuSecuencia').value = iNNuSecuencia;
+                        } else {
+                            document.getElementById('txtNNuSecuencia').value = 0;
+
+                        }
+                    }
+                });
+            }
+        });
+    })
+
+    $("#btnGrabarDetalleDefinicion").click(function () {
+        var NNuValor = document.getElementById("NNuValores").value;
+        var CCeDetDefinicion = $('input[name="chkEstado"]').is(':checked')
+
+        if (CCeDetDefinicion != false) {
+            CDsCCeDetDefinicion = "I";
+        }
+
+        if (NNuValor == "") { NNuValor = 0; }
+
+        var model = {
+            Registro: "I",
+            CCiCabDefinicion: $('#ddlCabDefiniciones :selected').val(),
+            CCiDetDefinicion: document.getElementById("txtCCiDetDefiniciones").value,
+            NNuSecuencia: document.getElementById("txtNNuSecuencia").value,
+            CDSDetDefinicion: document.getElementById("txtCDSDetDefiniciones").value,
+            CTxValor: document.getElementById("txtCTxValores").value,
+            NNuValor: document.getElementById("NNuValores").value,
+            CCeDetDefinicion: "A",
+        }
+
+        $.ajax(
+            {
+                cache: false,
+                type: "POST",
+                url: '@Url.Action("GrabarDetDefincion", "CabDefiniciones")',
+                data: model,
+                success: function (data) {
+                    $("#divListaDefiniciones").html('');
+                    $("#divListaDefiniciones").html(data);
+                    toastr.success("Registro Ingresado Exitosamente", 'Plapasa - Prometeo');
+                    $("#btnCerrarModalDetalleDefiniciones").click();
+                },
+                error: function (xhr) {
+                    return false;
+                },
+                complete: function () {
+                },
+                beforeSend: function () {
+                }
+            });
+        return true;
+
+    });
+
+</script>

@@ -47,6 +47,8 @@
                 <th>Fecha Doc</th>
                 <th>NVtKgParada</th>
                 <th>TotKgPed</th>
+                <th>TotKgPigm</th>
+                <th>TotKgNoPigm</th>
                 <th></th>
             </tr>
         </thead>
@@ -144,6 +146,10 @@
 
                         { "data": "NVtKgParada", "className": 'NVtKgParada', "title": "Tot Kg Par", "orderable": false },
                         { "data": "TotKgPed", "className": 'TotKgPed', "title": "Tot Kg Ped", "orderable": false },
+                        { "data": "NVtKgPig", "className": 'NVtKgPig', "title": "Tot Kg Pigm", "orderable": false },
+                        { "data": "NVtKgNoPig", "className": 'NVtKgNoPig', "title": "Tot Kg No Pigm", "orderable": false },
+                        
+
                         {
                             "render": function (data, type, row) {
                                 var sCad = '<button type="button" class="btn btn-info btn-sm btnEditRow"> ';

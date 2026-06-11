@@ -1,0 +1,72 @@
+﻿
+@model IEnumerable<wAppPrometeoV2.Models.ViewModel>
+@using Microsoft.AspNet.Identity;
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+@{
+    Layout = null;
+}
+
+    @*<h2>Detalle de Definiciones</h2>*@
+<div class="table-responsive col-lg-12">
+    <table class="table table-striped table-bordered dataTable" id="tblDetalleDefiniciones"
+            style="width: 100%; float: left">
+        <thead>
+            <tr>
+                <th> Código Detalle </th>
+                <th> Descripción Detalle</th>
+                <th> Estado </th>
+                <th> Valor - Número </th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @*@if (Model.Count() > 0)
+                {*@
+
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td> @item.detDefinicion.CCiDetDefinicion </td>
+                    <td> @item.detDefinicion.CDsDetDefinicion </td>
+                    <td> @item.detDefinicion.CCeDetDefinicion </td>
+                    <td>@string.Format("{0:0.##}", @item.detDefinicion.NNuValor)</td>
+                    <td>
+                        <button class="btn btn-primary"
+                                id="btnEditarDetalleDefinicion"
+                                data-prop="@item.cabDefinicion.CCiDefinicion,@item.detDefinicion.CCiDetDefinicion"
+                                data-tooltip="tooltip"
+                                title="Editar Sección!"
+                                data-placement="top"
+                                data-toggle="modal"
+                                data-target="#ModalEditarDetalleDefinicion">
+                            <span class="fa fas fa-edit" aria-hidden="true"></span>
+                        </button>
+                    </td>
+                </tr>
+                @*}*@
+            }
+        </tbody>
+    </table>
+</div>
+@*<script src="~/Scripts/Definiciones.js"></script>*@
+<script type="text/javascript">
+
+    inicializarTablaGeneral("#tblDetalleDefiniciones");
+
+    $("#tblDetalleDefiniciones").on("click", "#btnEditarDetalleDefinicion", function () {
+        var CCiDefinicion = $(this).attr('data-prop');
+        var parametro = { CCiDefinicion: CCiDefinicion };
+        abrirModalEditarDefinicion(parametro);
+    });
+
+    $("#btnAgregarDetalleDefiniciones").click(function () {
+        abrirModalAgregarDefinicion();
+    });
+
+</script>
+

@@ -1,0 +1,225 @@
+﻿@using System
+@using System.Web.Helpers
+@using Microsoft.AspNet.Identity
+
+@*@if (!Request.IsAuthenticated)
+    {
+        Response.Redirect("~/Account/Login");
+    }*@
+
+<div class="row">
+    <div class="col-md-6">
+        <h2> Aprobación de Paradas de Máquina </h2>
+    </div>
+
+    <div class="col-md-6" style="display: flex; justify-content: flex-end">
+        <div id="loader" style="display: none;">
+            <img src="~/Content/spinner/ajax-loader.gif" />
+        </div>
+    </div>
+</div>
+
+
+
+<body>
+    <div class="content">
+        <div class="row">
+            <div class="box box-default">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Paradas de máquina </h3>
+                </div>
+
+                <div class="box-body">
+                    <div class="form-group">
+                        <div class="table-responsive">
+                            <table id="tblParadas" class="display" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Id Parada</th>
+                                        <th>Id OF / DocNum</th>
+                                        <th>Fecha Inicio</th>
+                                        <th>Fecha Fin</th>
+                                        <th>Motivo Parada</th>
+                                        <th>Causa Parada</th>
+                                        <th>Tiempo Transcurrido</th>
+                                        <th>Estado</th>
+                                        <th>Motivo Rechazo</th>
+
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</body>
+
+
+<script>
+
+    $(document).ready(function () {
+        
+        toastr.options = {
+            "closeButton": false,
+            "debug": false,
+            "newestOnTop": false,
+            "positionClass": "toast-top-right",
+            "preventDuplicates": false,
+            "onclick": null,
+            "showDuration": "300",
+            "hideDuration": "1000",
+            "timeOut": "2000",
+            "extendedTimeOut": "1000",
+            "showEasing": "swing",
+            "hideEasing": "linear",
+            "showMethod": "fadeIn",
+            "hideMethod": "fadeOut"
+        };
+
+        $.ajax({
+            type: "GET",
+            url: "/AprobacionParadas/GetParadasPendientes",
+            dataType: "json",
+            success: function (data) {
+
+                if (data.bResultado) {
+                    loadTblParadas(data.listParadas);
+                }
+            }
+
+        });
+        
+    });
+
+    function loadTblParadas(listParadas) {
+
+        $('#tblParadas').DataTable().destroy();
+
+        $('#tblParadas').DataTable({
+            orderable: false,
+            paging: false,
+            searching: false,
+            //deferRender: true,
+            data: listParadas,
+            //order: false,
+            "columns": [
+                { "data": "NNuIdParadaMaquina", "className": 'NNuIdParadaMaquina', "title": "Id Parada", "orderable": false },
+                { "data": "NNuIdOF", "className": 'NNuIdOF', "title": "Id OF / DocNum", "orderable": false },
+                {
+                    "data": "DFxInicio", "className": 'DFxInicio', "title": "Fecha Inicio", "orderable": false,
+                    "render": function (data, type, row) {
+                        return moment(row.DFxInicio).format('YYYY-MM-DD');
+                    }
+                },
+
+                {
+                    "data": "DFxFin", "className": 'DFxFin', "title": "Fecha Fin", "orderable": false,
+                    "render": function (data, type, row) {
+                        return moment(row.DFxFin).format('YYYY-MM-DD');
+                    }
+                },
+                
+                { "data": "CDsMotivoParada", "className": 'CDsMotivoParada', "title": "Motivo Parada", "orderable": false },
+                { "data": "CDsCausaParada", "className": 'CDsCausaParada', "title": "Causa Parada", "orderable": false },
+                { "data": "CDsTiempoTranscurrido", "className": 'CDsTiempoTranscurrido', "title": "Tiempo Transcurrido", "orderable": false },
+                {
+                    "data": "CDsAprobacion", "className": 'CDsAprobacion', "title": "Estado",  "orderable": false,
+
+                    "render": function (data, type, row) {
+                        var scad = ' <select id="CDsAprobacion" class="CDsAprobacion">' +
+                                    ' <option value="P">Pendiente</option>' +
+                                    ' <option value="A">Autorizado</option>' +
+                                    ' <option value="R">Rechazado</option>' +
+                                    ' </select >'
+                        return scad;
+                    }
+                    
+                },
+               
+                {
+                    "data": "CDsMotivoRechazado", "className": 'CDsMotivoRechazado', "title": "Motivo Rechazo", "orderable": false
+                    , "render": function (data, type, row) {
+
+                        return '<input type="text" id="CDsMotivoRechazado" class="form-control trackMotRech" name="CDsMotivoRechazado" value = "' + row.CDsMotivoRechazado + '" style="max-width: 160px;" autocomplete="off" />';
+                    }
+                },
+
+            ],
+            drawCallback: function () {
+
+                $(".CDsAprobacion").on("change", function (row, data) {
+                //$("#tblParadas tbody").off().on("change", "tr", function (row, data) {
+
+                    if ($(this).val() != '') {
+
+                        var $row = $(this).parents("tr");
+                        var rowData = $('#tblParadas').DataTable().row($row).data();
+                        rowData.CDsAprobacion = $(this).val();
+
+                        if ($(this).val() != 'R') {
+
+                            var myJsonData = { NNuIdParadaMaquina: rowData.NNuIdParadaMaquina, CCeAprobacion: rowData.CDsAprobacion, CTxMotivoRechazo: '' };
+                            UpdateEstadoParada(myJsonData);
+
+                        }
+
+                    }
+
+                })
+
+                $(".trackMotRech").on("change", function (row, data) {
+
+                    var $row = $(this).parents("tr");
+                    var rowData = $('#tblParadas').DataTable().row($row).data();
+
+                    var CDsAprobacion = rowData.CDsAprobacion;
+                    console.log(rowData);
+
+                    if (CDsAprobacion == 'R') {
+                        rowData.CDsMotivoRechazado = $(this).val();
+
+                        var myJsonData = { NNuIdParadaMaquina: rowData.NNuIdParadaMaquina, CCeAprobacion: rowData.CDsAprobacion, CTxMotivoRechazo: rowData.CDsMotivoRechazado };
+                        UpdateEstadoParada(myJsonData);
+                    }
+
+                })
+            }
+            
+
+        });
+        
+    }
+
+    function UpdateEstadoParada(myJsonData) {
+        $.ajax({
+            type: "POST",
+            url: "/AprobacionParadas/UpdateEstado",
+            data: JSON.stringify(myJsonData),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            beforeSend: function () {
+                $("#loader").show();
+                //console.log(1);
+            },
+            complete: function () {
+                $("#loader").hide();
+            },
+            success: function (data) {
+
+                if (data.bResultado) {
+                    toastr.success('Parada actualizada correctamente', 'Aprobación de Paradas de Máquina');
+                }
+                else {
+                    var msg = 'Error: ' + data.Message;
+                    toastr.error(msg, 'Aprobación de Paradas de Máquina');
+                }
+            }
+
+        });
+    }
+
+</script>

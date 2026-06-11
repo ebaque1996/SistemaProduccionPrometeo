@@ -1,0 +1,275 @@
+﻿@using Microsoft.AspNet.Identity;
+<script src="~/Content/date.format.js"></script>
+<script src="~/Scripts/Nomina/PlanificaEmpleadoProd.js"></script>
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+
+
+
+<div class="content">
+
+
+    <div class="row">
+        <h3> Planifiación de Producción de Personal </h3>
+    </div>
+
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Datos de Planificación </h3>
+            </div>
+            <div class="box-body">
+                
+                <div class="row">
+                    <div class="col-md-10">
+                        <div class="col-md-2">
+                            <label class="form-control no-border">Rango de Fecha</label>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class='input-group date'>
+                                    <input type='text' name="daterange" id='txtDFxRangeFilter'
+                                           class="form-control" autocomplete="off" />
+                                    <span class="input-group-addon">
+                                        <span class="glyphicon glyphicon-calendar"></span>
+                                    </span>
+                                    <input type="text" id="txtFechaInicio" placeholder="Fecha Inicio" hidden />
+                                    <input type="text" id="txtFechaFin" placeholder="Fecha Fin" hidden />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-10">
+                        <div class="col-md-2">
+                            <label class="form-control no-border">Mod Turno: </label>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <input type="text" id="txtSelectModTurno" placeholder="-- Modelo Turno -- " />
+                                <input type="text" id="txtModTurno" hidden />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!----div class="col-md-10">
+                        <div class="col-md-2">
+                            <label class="form-control no-border"> Turno: </label>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <input type="text" id="txtSelectDetTurno" placeholder="-- Turno -- " />
+                                <input type="text" id="txtDetTurno" hidden />
+                            </div>
+                        </div>
+                    </div -->
+
+                </div>
+
+
+                <div class="row">
+                    <div class="col-md-10">
+                        <div class="col-md-2">
+                            <label class="no-border">No. Turnos: </label>
+                        </div>
+
+                        <div class="col-md-2">
+                            <input type="text" class="form-control" id="lblNumTurnos" disabled>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="no-border">Horas Turnos: </label>
+                        </div>
+
+                        <div class="col-md-2">
+                            <input type="text" class="form-control" id="lblHorasTurno" disabled />
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="row">
+                    <br>
+                    <div class="col-md-10">
+                        <div class="col-md-2">
+                            <label class="form-control no-border">Tipo Registro: </label>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <input type="text" id="txtSelectTpPlanifica" placeholder="-- Tipo Registro -- " />
+                                <input type="text" id="txtCTpPlanifica" hidden />
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+            </div>
+
+            <div class="box-footer">
+                <input type="button"
+                       class="btn btn-primary"
+                       id="btnGeneraDetalle"
+                       value="Consultar" />
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Detalle por Máquina  -->
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Detalle de Máquina </h3>
+            </div>
+            <div class="box-body">
+                <div id="DetMaquina"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="box box-default">
+            <div class="box-header with-border">
+                <h3 class="box-title"> Comentarios </h3>
+            </div>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <div class="col-md-4">
+                                <label class="form-control no-border">Comentarios: </label>
+                            </div>
+                            <div class="col-md-8">
+                                <textarea name="the-textarea" class="form-control" id="txtComentariosCab"
+                                          onKeyUp="count_it()" maxlength="254" rows="5" cols="30"
+                                          placeholder="Enter your message here... "></textarea>
+                                <span id="count" class="counter"> <label for="message_area">No more than 254 characters</label> </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <div class="row">
+            <div class="box box-default">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Otros Registros </h3>
+                </div>
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border"> Turno: </label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" id="txtSelectDetTurno" />
+                                    <input type="text" id="txtDetTurno" hidden />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Cargo: </label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" id="txtSelectCargo" />
+                                    <input type="text" id="txtCargo" hidden />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Empleado: </label>
+                                </div>
+                                <div class="col-md-8">
+                                    <input type="text" id="txtSelectEmpleado" />
+                                    <input type="text" id="txtEmpleado" hidden />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <div class="col-md-4">
+                                    <label class="form-control no-border">Observación: </label>
+                                </div>
+                                <div class="col-md-8">
+                                    <textarea name="the-textarea" class="form-control" id="txtObsercacionOtr"
+                                              onKeyUp="count_it()" maxlength="254" rows="5" cols="30"
+                                              placeholder="Enter your message here... "></textarea>
+                                    <span id="count" class="counter"> <label for="message_area">No more than 254 characters</label> </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <input type="button" class="btn btn-primary" id="btnAgregaOtros" value="Agregar" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div id="DetOtros">
+                                <table id="tblDetOtrosRegistros" class="table table-striped table-bordered dt-responsive nowrap">
+                                    <thead>
+                                        <tr>
+                                            <th>No.</th>
+                                            <th>Cod Cargo</th>
+                                            <th>Cargo</th>
+                                            <th>Cod Turno</th>
+                                            <th>Turno</th>
+                                            <th>CodEmpleado</th>
+                                            <th>Empleado</th>
+                                            <th>Turno</th>
+                                            <th>Comentario</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="box box-default">
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnGrabar" value="Grabar" />
+                </div>
+            </div>
+        </div>
+
+
+
+
+    </div>

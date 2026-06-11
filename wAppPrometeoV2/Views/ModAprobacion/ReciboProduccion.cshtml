@@ -1,0 +1,191 @@
+﻿
+@using System
+@using System.Web.Helpers
+@model IEnumerable<Prometeo.TblProDetReciboProduccion>
+@using Microsoft.AspNet.Identity
+
+
+
+@if (!Request.IsAuthenticated)
+{
+    Response.Redirect("~/Account/Login");
+}
+
+<style>
+    .ui-autocomplete {
+        max-height: 200px;
+        overflow-y: auto;
+        /* prevent horizontal scrollbar */
+        overflow-x: hidden;
+        /* add padding to account for vertical scrollbar */
+        padding-right: 20px;
+        background: #faa;
+    }
+
+    .ui-menu .ui-menu-item-wrapper:hover,
+    .ui-menu .ui-menu-item-wrapper.ui-state-active {
+        color: #ffffff;
+        background-color: #3380ff;
+        border: #fff 1px solid;
+    }
+</style>
+
+<div class="content">
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnNuevo" value="Nuevo" />
+                    @*<input type="button" class="btn btn-primary" id="btnGenerar" value="Grabar" />*@
+                    @*<input type="button" class="btn btn-primary" id="btnKgRep" value="Ingresar Kg Rep" />*@
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col">
+            <div class="box box-default" id="boxCons">
+                <div class="box-header with-border">
+                    <h3 class="box-title">Consultar Recibos Produccion </h3>
+                </div>
+
+                <div class="box-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">Maquina:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="text" id="txtSelectMaquina" />
+                                        <input type="text" id="txtMaquina" name="txtMaquina" value="" hidden />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">OF SAP / Artículo:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="text" id="txtSelectOFArt" />
+                                        <input type="text" id="txtOFArt" value="0" hidden />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="form-group">
+                                    <div class="col-md-4">
+                                        <label class="form-control no-border">Visualizar OF:</label>
+                                    </div>
+                                    <div class="col-md-8">
+                                        <input type="checkbox" name="chkEstado" id="cboxCons" data-toggle="toggle"
+                                               data-on="Cerradas" data-off="Abiertas" @*checked*@ />
+                                    </div>
+                                    @*<div class="col-md-1">
+                                        <label class="form-control no-border" id="lblOFC"><input type="checkbox" id="cboxCons"></label>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-control no-border" id="lblOFC2"> Visualizar OF Cerradas</label>
+                                    </div>*@
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div class="box-footer">
+                    <button type="button" id="btnConsultar" class="btn btn-primary"><i class="fa fas fa-search"></i> Consultar</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <div class="box box-default">
+                <div class="box-body">
+                    @*<input type="button" class="btn btn-primary" id="btnApruebaRecibos" value="Aprueba Recibo(s)" />*@
+                    <button type="button" id="btnApruebaRecibos" class="btn btn-primary"><i class="glyphicon glyphicon-ok"></i> Aprueba Recibo(s) </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col">
+            <div class="box box-default" id="boxRecibos">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Recibos de Producción No Aprobados  </h3>
+                </div>
+
+                <div class="box-body">
+                    <input type="button" class="btn btn-primary" id="btnSelectTodo" value="Seleccionar Todo" />
+                    <input type="button" class="btn btn-primary" id="btnBorrarSelec" value="Borrar Selección" />
+
+                    <br /> <br />
+                    <table id="tblDetRPNoAprobados" class="display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Máquina</th>
+                                <th>Id OF</th>
+                                <th>DocNum</th>
+                                <th>Id Recibo</th>
+                                <th>Unidades Buenas</th>
+                                <th>Turno</th>
+                                <th>Operador</th>
+                                <th>Ayudante</th>
+                                <th>Fecha Registro</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+
+            </div>
+
+
+        </div>
+    </div>
+
+    @* Aprobados *@
+    <div class="row">
+        <div class="col">
+            <div class="box box-default" id="boxRecibos">
+                <div class="box-header with-border">
+                    <h3 class="box-title"> Recibos de Producción Aprobados  </h3>
+                </div>
+
+                <div class="box-body">
+                    <table id="tblDetRPAprobados" class="display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Máquina</th>
+                                <th>Id OF</th>
+                                <th>DocNum</th>
+                                <th>Id Recibo</th>
+                                <th>Unidades Buenas</th>
+                                <th>Turno</th>
+                                <th>Operador</th>
+                                <th>Ayudante</th>
+                                <th>Fecha Registro</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+
+<script src="~/Scripts/ModAprobacion/ModApruebaRP.js"></script>
